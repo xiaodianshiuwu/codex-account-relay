@@ -58,7 +58,7 @@ for line in sys.stdin:
     method=request.get('method')
     if method=='initialize':result={}
     elif method=='account/rateLimits/read':
-        result={'rateLimitsByLimitId':{'codex':{'primary':{'usedPercent':10,'resetsAt':int(time.time())+3600,'windowDurationMins':300}}}}
+        result={'rateLimitsByLimitId':{'fixture':{'primary':{'usedPercent':10,'resetsAt':int(time.time())+3600,'windowDurationMins':300}}}}
     else:raise RuntimeError('unexpected fake RPC: '+str(method))
     print(json.dumps({'id':request['id'],'result':result}),flush=True)
 ''');cli.chmod(0o755)
@@ -125,12 +125,13 @@ for line in sys.stdin:
             STATE['turns'][0]['status']='inProgress'
             STATE['threadRuntimeStatus']={'type':'active','activeFlags':[]}
             call('settings','--file',str(config))
-            started=json.loads(call('background',THREAD).stdout)
+            # Use the fake CLI for quotas even if the real desktop is running.
+            started=json.loads(call('background',THREAD,'--limit-id','fixture').stdout)
             time.sleep(.4)  # parent has exited; frozen worker must own its runtime
             records=json.loads(call('status').stdout)
             assert records[0]['monitoring'] is True
             assert records[0]['configuration']['continuation']==prompt.strip()
-            assert call('background',THREAD,ok=False).returncode!=0
+            assert call('background',THREAD,'--limit-id','fixture',ok=False).returncode!=0
             call('stop',THREAD)
             deadline=time.monotonic()+6
             while time.monotonic()<deadline:
