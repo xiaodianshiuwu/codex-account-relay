@@ -326,13 +326,13 @@ def switch(
 
         _progress(progress, "backup", "正在备份凭据与状态")
         backup = store.backup("switch")
-        launch_started = datetime.now()
-        launch_epoch = time.time()
         _progress(progress, "write", "正在写入目标账号凭据")
         written = _snapshot_and_write(store, target)
         if options.mode == "desktop" and options.restart:
             _progress(progress, "launch", "正在启动 ChatGPT App")
             launch_attempted = True
+            launch_epoch = time.time()
+            launch_started = datetime.fromtimestamp(launch_epoch)
             codex_env.launch_desktop()
             restarted = True
             app_server = codex_env.wait_for_desktop_app_server(
@@ -345,9 +345,9 @@ def switch(
             if thread_id:
                 _progress(progress, "renderer", "正在等待桌面界面就绪")
                 if not codex_env.wait_for_desktop_renderer(launch_epoch, timeout=30.0):
-                    notes.append("未检测到 renderer RPC 就绪信号，仍尝试打开深链接")
+                    raise RelayError("未确认 ChatGPT 界面就绪，已取消恢复会话")
                 _progress(progress, "resume", "正在恢复原会话")
-                codex_env.open_thread_deeplink(thread_id, repeat=2)
+                codex_env.open_thread_deeplink(thread_id, expected_server=app_server)
                 store.state["last_thread_id"] = thread_id
 
         final_auth = read_auth(store.paths.auth_path)

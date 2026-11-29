@@ -452,6 +452,7 @@
 "总缓存" = "Total cached";
 "恢复会话" = "Restore session";
 "恢复会话 {thread_id}（--no-daemon，账号 {alias}）" = "Restoring session {thread_id} (--no-daemon, account {alias})";
+"恢复会话时 ChatGPT 的 app-server 已退出或重启" = "The ChatGPT app-server exited or restarted while opening the conversation.";
 "恢复原会话（桌面深链接或 codex --no-daemon resume）" = "Restore the original session (desktop deep link or codex --no-daemon resume)";
 "恢复阈值（%）" = "Recovery threshold (%)";
 "恢复默认头像" = "Reset avatar";
@@ -579,13 +580,13 @@
 "未找到文档" = "Documentation not found";
 "未找到桌面内置 codex CLI" = "No embedded Codex CLI found in the desktop app";
 "未指定" = "Not specified";
-"未检测到 renderer RPC 就绪信号，仍尝试打开深链接" = "No renderer RPC ready signal was detected; still trying the deep link";
 "未检测到执行中的聊天" = "No running chats detected";
 "未检测到桌面 App；请使用 CLI 或切换账号。" = "Desktop app not detected; use the CLI or switch accounts.";
 "未检测到活动账号" = "No active account detected";
 "未登录 Codex" = "Not signed in to Codex";
 "未知" = "Unknown";
 "未知错误" = "Unknown error";
+"未确认 ChatGPT 界面就绪，已取消恢复会话" = "The ChatGPT interface did not become ready. Opening the conversation was canceled.";
 "未管理账号" = "Unmanaged account";
 "未纳入账号仓库" = "Not in account store";
 "未触碰任何进程或凭据。实际执行请加 --allow-chatgpt-restart。" = "No process or credential was touched. Add --allow-chatgpt-restart to actually run it.";

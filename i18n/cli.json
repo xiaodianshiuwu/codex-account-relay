@@ -1157,6 +1157,12 @@
     "zh-Hans": "打开",
     "zh-Hant": "開啟"
   },
+  "恢复会话时 ChatGPT 的 app-server 已退出或重启": {
+    "en": "The ChatGPT app-server exited or restarted while opening the conversation.",
+    "ja": "会話を開く間に ChatGPT の app-server が終了または再起動しました。",
+    "zh-Hans": "恢复会话时 ChatGPT 的 app-server 已退出或重启",
+    "zh-Hant": "恢復對話時 ChatGPT 的 app-server 已結束或重新啟動"
+  },
   "打开会话深链接失败：{error}": {
     "en": "Failed to open the session deep link: {error}",
     "ja": "セッションのディープリンクを開けませんでした：{error}",
@@ -1421,11 +1427,11 @@
     "zh-Hans": "未指定",
     "zh-Hant": "未指定"
   },
-  "未检测到 renderer RPC 就绪信号，仍尝试打开深链接": {
-    "en": "No renderer RPC ready signal was detected; still trying the deep link",
-    "ja": "renderer RPC の準備完了信号を検出できませんでした。それでもディープリンクを試します",
-    "zh-Hans": "未检测到 renderer RPC 就绪信号，仍尝试打开深链接",
-    "zh-Hant": "未偵測到 renderer RPC 就緒訊號，仍嘗試開啟深層連結"
+  "未确认 ChatGPT 界面就绪，已取消恢复会话": {
+    "en": "The ChatGPT interface did not become ready. Opening the conversation was canceled.",
+    "ja": "ChatGPT の画面準備を確認できなかったため、会話を開く処理を中止しました。",
+    "zh-Hans": "未确认 ChatGPT 界面就绪，已取消恢复会话",
+    "zh-Hant": "未確認 ChatGPT 介面就緒，已取消恢復對話"
   },
   "未管理账号": {
     "en": "Unmanaged account",

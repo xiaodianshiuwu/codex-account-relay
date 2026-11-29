@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import call, patch
 
@@ -374,6 +374,55 @@ class MacDesktopLifecycleTests(unittest.TestCase):
             self.assertFalse(codex_env.wait_for_launch_services_release(timeout=0.0))
         with patch.object(codex_env, "IS_MACOS", False):
             self.assertTrue(codex_env.wait_for_launch_services_release(timeout=0.0))
+
+    def test_macos_renderer_requires_ready_line_from_current_main_process(self) -> None:
+        ready = "info [electron-message-handler] Handled 'ready' message, sent ide-context-updated"
+        epoch = datetime.now().timestamp()
+        started = datetime.fromtimestamp(int(epoch))
+        main = codex_env.ProcessInfo(9004, 1, started, "ChatGPT", "desktop-main")
+        stale = codex_env.ProcessInfo(
+            9003, 1, datetime.fromtimestamp(int(epoch) - 60), "ChatGPT", "desktop-main"
+        )
+        date = datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y/%m/%d")
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            codex_env, "IS_MACOS", True
+        ), patch.object(codex_env.Path, "home", return_value=Path(directory)), patch.object(
+            codex_env, "desktop_main_processes", return_value=[stale, main]
+        ):
+            logs = Path(directory) / "Library/Logs/com.openai.codex" / date
+            logs.mkdir(parents=True)
+            (logs / "codex-desktop-fixture-9003-t0-i1-test-0.log").write_text(ready + "\n")
+            current = logs / "codex-desktop-fixture-9004-t0-i1-test-0.log"
+            current.write_text("info [startup] Host startup critical-path phases completed\n")
+            self.assertFalse(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
+
+            current.write_text(ready + "\n")
+            self.assertTrue(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
+
+            current.write_text(ready + "\ninfo [app-server-host] App server utility exited code=0\n")
+            self.assertFalse(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
+
+    def test_post_restart_link_is_sent_once_and_checks_original_server(self) -> None:
+        server = codex_env.ProcessInfo(4242, 1, datetime.now(), "codex", "desktop-app-server")
+        with patch.object(codex_env, "_refuse_in_test_mode"), patch.object(
+            codex_env, "_require_process_control"
+        ), patch.object(codex_env.time, "sleep"), patch.object(
+            codex_env, "desktop_app_server_processes", side_effect=[[], [server], [server], []]
+        ), patch.object(
+            codex_env, "_open_url", side_effect=[
+                subprocess.CompletedProcess([], 1, "", "open failed"),
+                subprocess.CompletedProcess([], 0, "", ""),
+            ]
+        ) as open_url:
+            with self.assertRaisesRegex(RelayError, "app-server 已退出或重启"):
+                codex_env.open_thread_deeplink("fixture", expected_server=server)
+            open_url.assert_not_called()
+            with self.assertRaisesRegex(RelayError, "open failed"):
+                codex_env.open_thread_deeplink("fixture", expected_server=server)
+            open_url.assert_called_once_with("codex://threads/fixture")
+            with self.assertRaisesRegex(RelayError, "app-server 已退出或重启"):
+                codex_env.open_thread_deeplink("fixture", expected_server=server)
+            self.assertEqual(open_url.call_count, 2)
 
     def test_quit_succeeds_when_launch_services_wait_times_out(self) -> None:
         process = codex_env.ProcessInfo(

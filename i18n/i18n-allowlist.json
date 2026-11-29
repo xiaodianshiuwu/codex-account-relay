@@ -154,6 +154,7 @@
     "所选对话暂未连接到 App",
     "所选应用不是可识别的 Codex App",
     "所选聊天已经归档",
+    "恢复会话时 ChatGPT 的 app-server 已退出或重启",
     "打开会话深链接失败：{error}",
     "找不到 codex CLI，请先安装 Codex",
     "找不到 codex CLI，请先安装 Codex 或设置 CODEX_RELAY_CODEX",

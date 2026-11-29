@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from contextlib import ExitStack
 import unittest
 from datetime import datetime
 from unittest.mock import patch
@@ -112,6 +113,27 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(self.store.state["active_profile_id"], self.profile_a["id"])
         last = self.store.journal_tail(1)[0]
         self.assertFalse(last["ok"])
+
+    def test_switch_rolls_back_without_opening_chat_when_renderer_is_unready(self) -> None:
+        with ExitStack() as stack:
+            for mock in self._common_patches():
+                stack.enter_context(mock)
+            stack.enter_context(patch(
+                "codex_relay.switch.resolve_thread", return_value="selected-chat"
+            ))
+            stack.enter_context(patch(
+                "codex_relay.switch.codex_env.wait_for_desktop_renderer", return_value=False
+            ))
+            deeplink = stack.enter_context(patch("codex_relay.switch.codex_env.open_thread_deeplink"))
+            with self.assertRaisesRegex(RelayError, "未确认 ChatGPT 界面就绪"):
+                switch(
+                    self.store,
+                    SwitchOptions(target="b", mode="desktop", verify=False,
+                                  confirmed_idle=True, allow_chatgpt_restart=True),
+                )
+        deeplink.assert_not_called()
+        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
+        self.assertFalse(self.store.journal_tail(1)[0]["ok"])
 
     def test_rollback_without_backup_restarts_if_app_was_stopped(self) -> None:
         with patch("codex_relay.switch.codex_env.launch_desktop") as launch:

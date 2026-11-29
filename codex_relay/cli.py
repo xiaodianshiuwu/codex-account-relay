@@ -634,8 +634,8 @@ def cmd_restart(args: argparse.Namespace, store: Store) -> int:
     with codex_env.process_control_allowed(True):
         notes = codex_env.quit_desktop(timeout=20.0, force=args.force)
     progress("quit-done", t("ChatGPT App 已退出"))
-    launch_started = datetime.now()
     launch_epoch = time.time()
+    launch_started = datetime.fromtimestamp(launch_epoch)
     progress("launch", t("正在启动 ChatGPT App"))
     with codex_env.process_control_allowed(True):
         codex_env.launch_desktop(desktop)
@@ -646,10 +646,10 @@ def cmd_restart(args: argparse.Namespace, store: Store) -> int:
     if thread_id:
         progress("renderer", t("正在等待桌面界面就绪"))
         if not codex_env.wait_for_desktop_renderer(launch_epoch, timeout=30.0):
-            notes.append(t("未检测到 renderer RPC 就绪信号，仍尝试打开深链接"))
+            raise RelayError(t("未确认 ChatGPT 界面就绪，已取消恢复会话"))
         progress("resume", t("正在恢复原会话"))
         with codex_env.process_control_allowed(True):
-            codex_env.open_thread_deeplink(thread_id, repeat=2)
+            codex_env.open_thread_deeplink(thread_id, expected_server=server)
         store.state["last_thread_id"] = thread_id
     store.journal(
         {

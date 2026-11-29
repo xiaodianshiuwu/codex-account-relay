@@ -17,7 +17,7 @@ import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -685,14 +685,42 @@ def _codex_home() -> Path:
     ).expanduser()
 
 
-def wait_for_desktop_renderer(launch_epoch: float, timeout: float = 30.0) -> bool:
-    """Wait until the renderer has issued an app-server RPC after launch.
+def _macos_renderer_ready(launch_epoch: float) -> bool:
+    # The shared SQLite log can receive RPCs from other app-server processes.
+    # Match the renderer's ready event in the current desktop main process log.
+    launch_second = int(launch_epoch)
+    started_at = datetime.fromtimestamp(launch_second)
+    log_root = Path.home() / "Library/Logs/com.openai.codex"
+    dates = {
+        datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y/%m/%d")
+        for epoch in (launch_epoch, time.time())
+    }
+    for desktop in desktop_main_processes():
+        if desktop.started is None or desktop.started < started_at:
+            continue
+        ready = False
+        for date in dates:
+            for log in (log_root / date).glob(f"codex-desktop-*-{desktop.pid}-t0-*.log"):
+                try:
+                    if log.stat().st_mtime < launch_second:
+                        continue
+                    with log.open("rb") as lines:
+                        for line in lines:
+                            if b"[app-server-host] App server utility exited" in line:
+                                return False
+                            if b"[electron-message-handler] Handled 'ready' message," in line:
+                                ready = True
+                except OSError:
+                    continue
+        if ready:
+            return True
+    return False
 
-    The desktop app logs `app-server request: config/read` / `model/list` at
-    TRACE level. Those rows are a reliable readiness signal that the UI can
-    process a codex:// deep link. If the log DB is unavailable, fall back to a
-    short fixed delay.
-    """
+
+def wait_for_desktop_renderer(launch_epoch: float, timeout: float = 30.0) -> bool:
+    """Wait for a renderer startup signal before opening a post-restart link."""
+    if IS_MACOS:
+        return wait_until(lambda: _macos_renderer_ready(launch_epoch), timeout, interval=0.5)
     log_db = _codex_home() / "logs_2.sqlite"
     if not log_db.exists():
         time.sleep(3.0)
@@ -731,24 +759,42 @@ def _open_url(url: str) -> subprocess.CompletedProcess:
     return run_capture(["xdg-open", url], timeout=10, env=_child_process_env())
 
 
-def open_thread_deeplink(thread_id: str, retries: int = 2, repeat: int = 1) -> None:
+def open_thread_deeplink(
+    thread_id: str,
+    retries: int = 2,
+    *,
+    expected_server: Optional[ProcessInfo] = None,
+) -> None:
     _refuse_in_test_mode("open a deep link in")
     _require_process_control("open")
+
+    def check_app_server() -> None:
+        if expected_server is not None and not any(
+            (proc.pid, proc.started) == (expected_server.pid, expected_server.started)
+            for proc in desktop_app_server_processes()
+        ):
+            raise RelayError("恢复会话时 ChatGPT 的 app-server 已退出或重启")
+
     url = f"codex://threads/{thread_id}"
     last_error = ""
-    for _ in range(max(1, repeat)):
-        for attempt in range(retries + 1):
-            try:
-                result = _open_url(url)
-                if result.returncode == 0:
-                    break
-                last_error = result.stderr.strip() or result.stdout.strip()
-            except RelayError as exc:
-                last_error = str(exc)
-            time.sleep(1.0 + attempt)
+    # A failed OS request can still deliver the URL. After a restart, send it
+    # only once, and do not let a new instance count as the verified launch.
+    attempts = 1 if expected_server is not None else retries + 1
+    for attempt in range(attempts):
+        check_app_server()
+        try:
+            result = _open_url(url)
+        except RelayError as exc:
+            last_error = str(exc)
         else:
-            raise RelayError(f"打开会话深链接失败：{last_error}")
-        time.sleep(0.8)
+            if result.returncode == 0:
+                time.sleep(0.8)
+                check_app_server()
+                return
+            last_error = result.stderr.strip() or result.stdout.strip()
+        if attempt + 1 < attempts:
+            time.sleep(1.0 + attempt)
+    raise RelayError(f"打开会话深链接失败：{last_error}")
 
 
 def daemon_socket() -> Path:
