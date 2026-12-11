@@ -61,12 +61,19 @@ def resolve_thread(store: Store, thread_option: Optional[str]) -> Optional[str]:
     return thread.id
 
 
-def preflight_processes(mode: str, force: bool) -> List[str]:
-    notes: List[str] = []
+def _check_local_monitors() -> None:
     from .guard_cli import default_state_dir
     from desktop_guard.store import statuses
     if any(item.get('monitoring') and item.get('hostId', 'local') == 'local' for item in statuses(default_state_dir())):
         raise RelayError("本机原聊天额度守护正在运行；请先停止守护再切换账号")
+
+
+def preflight_processes(mode: str, force: bool) -> List[str]:
+    notes: List[str] = []
+    if not codex_env.IS_WINDOWS:
+        _check_local_monitors()
+    elif mode == "desktop" and not codex_env.discover_desktop().installed:
+        raise RelayError("未找到 ChatGPT/Codex 桌面 App")
     cli = codex_env.other_codex_processes(exclude_desktop=True)
     if mode != "desktop" and codex_env.desktop_bundle_processes():
         if not force:
@@ -181,6 +188,8 @@ def switch(
     target = store.resolve(options.target)
     target_auth = store.read_secret(str(target["id"]))
     target_identity = validate_auth(target_auth)
+    if target_identity.get("account_id") != target.get("account_id"):
+        raise RelayError("目标账号凭据与账号元数据不一致，拒绝切换")
     thread_id = resolve_thread(store, options.thread)
     _progress(progress, "resolve", f"已找到账号 {target.get('alias')}")
 

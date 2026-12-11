@@ -199,7 +199,7 @@ class Store:
         state = _default_state()
         state.update(data)
         if not isinstance(state.get("profiles"), list):
-            state["profiles"] = []
+            raise RelayError(f"状态文件结构异常：{self.paths.state_path}")
         settings = state.get("settings")
         if not isinstance(settings, dict):
             settings = {}
@@ -276,6 +276,10 @@ class Store:
         profile_id = _safe_component(account_id)
 
         existing = self.get_profile(profile_id)
+        if existing and existing.get("account_id") != account_id:
+            raise RelayError("账号 ID 与已有记录冲突")
+        if not existing and any(str(p.get("id")).casefold() == profile_id.casefold() for p in self.profiles()):
+            raise RelayError("账号目录名称冲突")
         now = now_iso()
         profiles = self.profiles()
         display_name = (identity.get("name") or "").strip()
@@ -404,6 +408,9 @@ class Store:
         would leave ~/.codex/auth.json holding an already-rotated refresh token.
         """
         profile_id = str(profile["id"])
+        stored = self.get_profile(profile_id)
+        if not stored or validate_auth(auth).get("account_id") != stored.get("account_id"):
+            raise RelayError("目标账号凭据与账号元数据不一致，拒绝切换")
         self.write_secret(profile_id, auth)
         self.update_secret_metadata(profile_id, auth)
         try:
@@ -510,10 +517,10 @@ class Store:
                 shutil.rmtree(staging, ignore_errors=True)
         keep = self.state.get("settings", {}).get("backup_keep", 0)
         if isinstance(keep, int) and not isinstance(keep, bool) and keep > 0:
-            self.prune_backups(keep)
+            self.prune_backups(keep, newest=target)
         return target
 
-    def prune_backups(self, keep: int = 0) -> None:
+    def prune_backups(self, keep: int = 0, newest: Optional[Path] = None) -> None:
         if keep <= 0 or not self.paths.backups_dir.exists():
             return
         entries = sorted(
@@ -522,7 +529,7 @@ class Store:
                 for p in self.paths.backups_dir.iterdir()
                 if p.is_dir() and not p.name.startswith(".")
             ],
-            key=lambda p: (p.stat().st_mtime_ns, p.name),
+            key=lambda p: (p == newest, p.stat().st_mtime_ns, p.name),
         )
         for old in entries[:-keep]:
             shutil.rmtree(old, ignore_errors=True)

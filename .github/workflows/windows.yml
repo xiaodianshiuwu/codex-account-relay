@@ -1,0 +1,56 @@
+name: Windows desktop
+on:
+  push:
+    paths:
+      - "windows/**"
+      - "codex_relay/**"
+      - "desktop_guard/**"
+      - "i18n/**"
+      - "tests/**"
+      - "tools/build_windows.py"
+      - ".github/workflows/windows.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CODEX_RELAY_TEST_MODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.x"
+          cache-dependency-path: windows/go.sum
+      - name: Test shared core and Windows bridge
+        run: |
+          python -m unittest -v tests.test_dual_desktop tests.test_store tests.test_threads tests.test_auto tests.test_jwt
+      - name: Build x64 GUI and embedded runtime
+        run: python tools/build_windows.py
+      - name: Exercise the extracted executable and WebView2 UI
+        run: |
+          $env:CODEX_HOME = "$env:RUNNER_TEMP\mock codex"
+          $env:CODEX_RELAY_HOME = "$env:RUNNER_TEMP\mock relay"
+          Expand-Archive dist/CodexRelay-Windows-x64.zip "$env:RUNNER_TEMP\bundle"
+          $app = "$env:RUNNER_TEMP\bundle\Codex Relay"
+          foreach ($mode in @('--self-test','--ui-test')) {
+            $proc = Start-Process -FilePath "$app\CodexRelay.exe" -ArgumentList $mode -PassThru -Wait
+            if ($proc.ExitCode -ne 0) {
+              if (Test-Path "$app\ui-failure.txt") { Get-Content "$app\ui-failure.txt" }
+              throw "$mode failed with exit code $($proc.ExitCode)"
+            }
+            Write-Host "$mode passed"
+          }
+          Get-FileHash dist/CodexRelay-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexRelay-Windows-x64
+          path: dist/CodexRelay-Windows-x64.zip
+          compression-level: 0

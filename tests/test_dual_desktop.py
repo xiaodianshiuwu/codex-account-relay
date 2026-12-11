@@ -1,0 +1,108 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from argparse import Namespace
+from pathlib import Path
+from unittest.mock import patch
+
+from codex_relay import codex_env
+from codex_relay.auto_config import load_auto_settings, save_auto_settings
+from codex_relay.authfile import write_auth
+from codex_relay.cli import _auto_once, EXIT_BLOCKED
+from codex_relay.util import RelayError
+from codex_relay.windows_bridge import dispatch
+from tests.helpers import make_auth, new_store, write_state_db
+
+
+class DesktopRegressionTests(unittest.TestCase):
+    def setUp(self):
+        self.store = new_store()
+        self.paths = self.store.paths
+        self.enterContext(patch.dict(os.environ, CODEX_HOME=str(self.paths.codex_home),
+                                     CODEX_RELAY_HOME=str(self.paths.relay_home), CODEX_RELAY_TEST_MODE="1"))
+
+    def test_packaged_process_family_and_independent_cli(self):
+        commands = [
+            '"C:/Program Files/WindowsApps/OpenAI.Codex_1_x64__test/app/Codex.exe"',
+            '"C:/Program Files/WindowsApps/OpenAI.Codex_1_x64__test/app/Codex.exe" --type=renderer',
+            'C:/Local/OpenAI/Codex/bin/hash/codex.exe app-server --listen stdio://',
+            'C:/Tools/codex.exe app-server',
+        ]
+        data = [{"ProcessId": i+1, "ParentProcessId": parent, "CommandLine": cmd}
+                for i, (parent, cmd) in enumerate(zip([0, 1, 1, 0], commands))]
+        with patch("shutil.which", return_value="powershell.exe"), patch("subprocess.run", return_value=Namespace(stdout=json.dumps(data))):
+            roles = [p.role for p in codex_env._windows_process_table()]
+        self.assertEqual(roles, ["desktop-main", "desktop-helper", "desktop-app-server", "cli-app-server"])
+
+    def test_config_corruption_is_preserved(self):
+        path = self.paths.relay_home / "auto.json"
+        for value in ("[1]", "{", '{"enabled":true,"interval":'+("9"*401)+"}"):
+            path.write_text(value)
+            self.assertFalse(load_auto_settings(path)["enabled"])
+            with self.assertRaises(RelayError):
+                save_auto_settings({"enabled": True}, path)
+            self.assertEqual(path.read_text(), value)
+
+    def test_rotation_cannot_change_profile_identity(self):
+        account = self.store.add_profile("one", make_auth("one"))
+        old = self.store.secret_path(account["id"]).read_bytes()
+        with self.assertRaises(RelayError):
+            self.store.persist_profile_auth(account, make_auth("two"))
+        self.assertEqual(self.store.secret_path(account["id"]).read_bytes(), old)
+
+    def test_damaged_state_is_not_silently_emptied(self):
+        self.paths.state_path.write_text('{"profiles":{}}')
+        with self.assertRaises(RelayError):
+            self.store.reload()
+
+    def test_latest_backup_survives_clock_change(self):
+        self.store.state["settings"]["backup_keep"] = 1
+        old = self.store.backup("old")
+        os.utime(old, (2000000000, 2000000000))
+        self.assertTrue((self.store.backup("new") / "meta.json").is_file())
+
+    def test_auto_cancels_when_account_changed_during_refresh(self):
+        a = self.store.add_profile("first", make_auth("a"))
+        b = self.store.add_profile("second", make_auth("b"))
+        a["usage"] = {"primary": {"used_percent": 99}}
+        b["usage"] = {"primary": {"used_percent": 10}}
+        self.store.save_state()
+        write_auth(self.paths.auth_path, make_auth("a"))
+        def refresh(store, profile, **kw):
+            if profile["id"] == "b":
+                write_auth(store.paths.auth_path, make_auth("b"))
+        out = io.StringIO()
+        with patch("codex_relay.cli.refresh_usage", side_effect=refresh), patch("codex_relay.cli.switch") as switch, contextlib.redirect_stdout(out):
+            result = _auto_once(self.store, Namespace(json=True, prompt="", dry_run=False, strategy="best", yes=True, allow_chatgpt_restart=True))
+        self.assertEqual(result, EXIT_BLOCKED)
+        self.assertEqual(json.loads(out.getvalue())["reason"], "accounts-changed")
+        switch.assert_not_called()
+
+    def test_bridge_real_capture_label_and_sessions(self):
+        write_auth(self.paths.auth_path, make_auth("one"))
+        self.assertTrue(dispatch(dict(op="capture", alias="work"))["captured"])
+        dispatch(dict(op="label", alias="work", name="演示" * 50))
+        item = dispatch(dict(op="list"))["profiles"][0]
+        self.assertTrue(item["active"])
+        self.assertEqual(item["display_name"], "演示" * 50)
+        tid = "11111111-1111-4111-8111-111111111111"
+        write_state_db(self.paths, [dict(id=tid, rollout_path="gone.jsonl")])
+        self.assertEqual(dispatch(dict(op="sessions"))["threads"][0]["id"], tid)
+        self.assertFalse(dispatch(dict(op="inspect", thread=tid))["available"])
+
+    def test_bridge_rejects_unconfirmed_actions(self):
+        for op in ("switch", "open", "export"):
+            with self.assertRaises(RelayError):
+                dispatch(dict(op=op))
+
+    def test_bridge_preferences_and_auto_settings(self):
+        dispatch(dict(op="prefs", lang="ja", quota="used", theme="light"))
+        dispatch(dict(op="settings", enabled=False, allow_chatgpt_restart=False,
+                      strategy="best", remaining_threshold=4.5, interval=0.75))
+        boot = dispatch(dict(op="boot"))
+        self.assertEqual(boot["prefs"]["lang"], "ja")
+        self.assertEqual(boot["auto"]["interval"], 0.75)
+        self.assertEqual(boot["dict"]["en"]["设置"], "Settings")

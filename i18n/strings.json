@@ -341,6 +341,18 @@
     "zh-Hans": "Token 统计",
     "zh-Hant": "Token 統計"
   },
+  "Windows 切换说明": {
+    "en": "With restart off, only new CLI processes use the account. Close the desktop app first.",
+    "ja": "再起動なしでは新しい CLI のみが対象です。先にデスクトップアプリを閉じてください。",
+    "zh-Hans": "取消重启后仅供新 CLI 使用，请先关闭桌面应用。",
+    "zh-Hant": "取消重啟後僅供新 CLI 使用，請先關閉桌面程式。"
+  },
+  "Windows 自动接力说明": {
+    "en": "While Relay is open, switch when quota reaches the threshold. Windows can reopen a chat, but cannot pause or send messages. Saving clears the continuation prompt.",
+    "ja": "起動中に残量がしきい値以下になると切り替えます。Windows では会話の再表示のみ可能で、中断や送信はできません。保存時に続行文が消去されます。",
+    "zh-Hans": "运行期间达到阈值会切换账号。Windows 可重新打开会话，不会中断或发送消息。保存会清空续跑提示词。",
+    "zh-Hant": "執行期間達到門檻會切換帳號。Windows 可重開對話，不會中斷或傳送訊息。儲存會清空續跑提示詞。"
+  },
   "refresh token 已失效或被撤销。请重新添加/登录后再切换。": {
     "en": "The refresh token is invalid or revoked. Sign in again before switching.",
     "ja": "refresh token が無効または取り消されています。再サインインしてから切り替えてください。",
@@ -1115,6 +1127,12 @@
     "zh-Hans": "启动登录…",
     "zh-Hant": "啟動登入…"
   },
+  "启用自动接力": {
+    "en": "Enable auto relay",
+    "ja": "自動切り替えを有効化",
+    "zh-Hans": "启用自动接力",
+    "zh-Hant": "啟用自動接力"
+  },
   "启用自动续跑": {
     "en": "Enable auto-continue",
     "ja": "自動継続を有効にする",
@@ -1138,6 +1156,12 @@
     "ja": "画像ファイル",
     "zh-Hans": "图片文件",
     "zh-Hant": "圖片檔案"
+  },
+  "在 ChatGPT 中打开会话": {
+    "en": "Open in ChatGPT",
+    "ja": "ChatGPT で開く",
+    "zh-Hans": "在 ChatGPT 中打开会话",
+    "zh-Hant": "在 ChatGPT 中開啟對話"
   },
   "在 ChatGPT 中打开会话？": {
     "en": "Open the session in ChatGPT?",
@@ -1343,6 +1367,12 @@
     "zh-Hans": "已使用",
     "zh-Hant": "已使用"
   },
+  "已保存": {
+    "en": "Saved",
+    "ja": "保存済み",
+    "zh-Hans": "已保存",
+    "zh-Hant": "已儲存"
+  },
   "已切换到": {
     "en": "Switched to",
     "ja": "切り替えました",
@@ -1450,6 +1480,12 @@
     "ja": "サインインを開始",
     "zh-Hans": "开始登录",
     "zh-Hant": "開始登入"
+  },
+  "开始诊断": {
+    "en": "Run diagnostics",
+    "ja": "診断を実行",
+    "zh-Hans": "开始诊断",
+    "zh-Hant": "開始診斷"
   },
   "异常": {
     "en": "Error",
@@ -1756,6 +1792,12 @@
     "ja": "操作に失敗しました",
     "zh-Hans": "操作失败",
     "zh-Hant": "操作失敗"
+  },
+  "操作完成": {
+    "en": "Done",
+    "ja": "完了",
+    "zh-Hans": "操作完成",
+    "zh-Hant": "操作完成"
   },
   "操作摘要": {
     "en": "Action summary",
@@ -2771,6 +2813,12 @@
     "zh-Hans": "自动恢复备份并重启 ChatGPT",
     "zh-Hant": "自動恢復備份並重新啟動 ChatGPT"
   },
+  "自动接力": {
+    "en": "Auto relay",
+    "ja": "自動切り替え",
+    "zh-Hans": "自动接力",
+    "zh-Hant": "自動接力"
+  },
   "自动接力已启用：剩余额度低于 %d%% 时将自动切换账号并重启 ChatGPT。可在设置页随时关闭。": {
     "en": "Auto-relay is enabled: when remaining quota falls below %d%%, Codex Relay will automatically switch accounts and restart ChatGPT. You can disable this anytime in Settings.",
     "ja": "自動リレー有効：残りの利用枠が %d%% を下回ると、自動でアカウントを切り替えて ChatGPT を再起動します。設定からいつでもオフにできます。",
@@ -3394,6 +3442,12 @@
     "ja": "リセット日時 // %@",
     "zh-Hans": "重置 // %@",
     "zh-Hant": "重設時間 // %@"
+  },
+  "重置时间": {
+    "en": "Resets",
+    "ja": "リセット",
+    "zh-Hans": "重置时间",
+    "zh-Hant": "重設時間"
   },
   "重试": {
     "en": "Retry",

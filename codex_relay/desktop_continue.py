@@ -8,13 +8,15 @@ import json
 import time
 import uuid
 from pathlib import Path
-from .util import RelayError, atomic_write_json
+from .util import RelayError, atomic_write_json, file_lock
 from desktop_guard.desktop import Desktop, NotDispatched, ConnectionUnavailable
 from desktop_guard.policy import task, identity
 
 
 def controller(store):
-    from .codex_env import discover_desktop
+    from .codex_env import discover_desktop, IS_WINDOWS
+    if IS_WINDOWS:
+        raise ConnectionUnavailable("Original-chat IPC is unavailable on Windows")
     from .guard_cli import local_metadata
     from argparse import Namespace
     app = discover_desktop()
@@ -30,7 +32,7 @@ def runtime_task(store, thread_id):
         return task(state), state
 
 
-def prepare_handoff(store, thread_id, execute=False, dispatch_guard=None, allow_interrupted=False):
+def prepare_handoff(store, thread_id, execute=False, dispatch_guard=None, allow_interrupted=False, expected=None):
     with controller(store) as app:
         state = app.snapshot(thread_id)
         current = task(state)
@@ -38,6 +40,8 @@ def prepare_handoff(store, thread_id, execute=False, dispatch_guard=None, allow_
             raise RelayError('Original chat is not resumable: ' + current.reason)
         context = {'thread_id': thread_id, 'turn_id': current.turn_id,
                    'identity': identity(state), 'interrupted': False}
+        if expected is not None and any(context[key] != expected[key] for key in ('thread_id', 'turn_id', 'identity')):
+            raise RelayError('Original turn or execution settings changed since preflight')
         path = store.paths.relay_home / 'continuations' / (thread_id + '.json')
         if path.exists():
             previous = json.loads(path.read_text())
@@ -49,7 +53,8 @@ def prepare_handoff(store, thread_id, execute=False, dispatch_guard=None, allow_
             atomic_write_json(path, context)
             try:
                 result = app.interrupt(thread_id, current.turn_id,
-                    lambda fresh: task(fresh).kind == 'running' and identity(fresh) == context['identity'], dispatch_guard)
+                    lambda fresh: (task(fresh).kind == 'running' and task(fresh).turn_id == current.turn_id
+                                   and identity(fresh) == context['identity']), dispatch_guard)
             except NotDispatched:
                 atomic_write_json(path, dict(context, status='not-sent'))
                 raise
@@ -68,14 +73,21 @@ def prepare_handoff(store, thread_id, execute=False, dispatch_guard=None, allow_
         return context
 
 
-def continue_desktop_thread(store, context, prompt):
+def continue_desktop_thread(store, context, prompt, dispatch_guard=None):
     thread_id = context['thread_id']
     path = store.paths.relay_home / 'continuations' / (thread_id + '.json')
-    record = json.loads(path.read_text())
-    if record.get('turn_id') != context['turn_id'] or record.get('status') in ('resume-intent', 'confirmed'):
-        raise RelayError('Continuation has an existing or uncertain receipt; not sent again')
+    def check_receipt():
+        record = json.loads(path.read_text())
+        if (not isinstance(record, dict) or record.get('turn_id') != context['turn_id']
+                or record.get('status') not in ('prepared', 'interrupted')
+                or record.get('identity') != context['identity']):
+            raise RelayError('Continuation has an existing or uncertain receipt; not sent again')
+
+    check_receipt()
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
+        if dispatch_guard is not None and not dispatch_guard():
+            raise NotDispatched('Automatic continuation cancelled before dispatch')
         app = controller(store)
         try:
             app.__enter__()
@@ -97,10 +109,13 @@ def continue_desktop_thread(store, context, prompt):
                         current.turn_id == context['turn_id'] and identity(fresh) == context['identity'])
             if not valid(state): raise RelayError('Original chat or execution settings changed; continuation not sent')
             message_id = str(uuid.uuid4())
-            atomic_write_json(path, dict(context, status='resume-intent', message_id=message_id))
+            # Another waiter may have claimed this turn while the renderer loaded.
+            with file_lock(path.with_suffix('.lock')):
+                check_receipt()
+                atomic_write_json(path, dict(context, status='resume-intent', message_id=message_id))
             app.continuation = prompt
             try:
-                turn_id = app.resume(thread_id, message_id, valid)
+                turn_id = app.resume(thread_id, message_id, valid, dispatch_guard)
             except NotDispatched:
                 atomic_write_json(path, dict(context, status='not-sent', message_id=message_id))
                 raise
@@ -147,7 +162,7 @@ def switch_and_continue(store, options, prompt, progress=None):
                 'thread_id':options.thread, 'to':{'alias':target['alias']}, 'continued':False}
     if not options.allow_chatgpt_restart:
         raise RelayError('ChatGPT restart permission is required; original chat unchanged')
-    context = prepare_handoff(store, options.thread, execute=True, allow_interrupted=True)
+    context = prepare_handoff(store, options.thread, execute=True, allow_interrupted=True, expected=context)
     result = switch(store, replace(options, verify=False), progress=progress)
     try:
         result['continued_turn_id'] = continue_desktop_thread(store, context, prompt)

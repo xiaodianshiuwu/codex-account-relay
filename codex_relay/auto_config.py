@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 from .config import relay_home
@@ -23,7 +24,7 @@ def validate(values: Dict[str, Any]) -> Dict[str, Any]:
             raise RelayError(f"{key} must be a boolean")
     for key in ("remaining_threshold", "interval"):
         value = result[key]
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or abs(value) > sys.float_info.max or not math.isfinite(value):
             raise RelayError(f"{key} must be a finite number")
     if not 0 <= result["remaining_threshold"] <= 100 or result["interval"] <= 0:
         raise RelayError("remaining_threshold must be 0–100; interval must be positive")
@@ -52,7 +53,15 @@ def load_auto_settings(path: Optional[Path] = None) -> Dict[str, Any]:
 def save_auto_settings(values: Dict[str, Any], path: Optional[Path] = None) -> Path:
     target = Path(path) if path else auto_path()
     with file_lock(target.with_suffix(".lock")):
-        current = load_auto_settings(target)
+        current = dict(DEFAULTS)
+        if target.exists():
+            try:
+                data = json.loads(target.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise RelayError(f"Cannot read {target}: {exc}") from exc
+            if not isinstance(data, dict):
+                raise RelayError(f"Invalid configuration: {target}")
+            current.update(data)
         current.update(values)
         atomic_write_json(target, validate(current), mode=0o600)
     return target

@@ -39,12 +39,22 @@ def _desktop_candidates() -> List[Path]:
         ]
     if IS_WINDOWS:
         candidates: List[Path] = []
+        # Store packages live under a versioned, non-enumerable WindowsApps folder.
+        try:
+            result = run_capture(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                "[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); "
+                "(Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1).InstallLocation"], timeout=10)
+            location = result.stdout.strip()
+            if result.returncode == 0 and location:
+                candidates.append(Path(location) / "app" / "Codex.exe")
+        except (RelayError, OSError):
+            pass
         for env_name in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"):
             root = os.environ.get(env_name)
             if not root:
                 continue
             base = Path(root)
-            for name in ("ChatGPT", "Codex"):
+            for name in ("Codex", "ChatGPT"):
                 candidates.extend(
                     [
                         base / "Programs" / name / f"{name}.exe",
@@ -221,6 +231,9 @@ def _role_for_command(command: str) -> str:
     first_lower = first.lower()
     name = Path(first).name.lower()
     lowered = normalized.lower()
+    # Electron main and renderer processes share the executable name with the CLI.
+    if re.match(r'^["\']?[a-z]:/[^"\']*?/(?:windowsapps/openai\.codex_[^/]+/app|programs/codex|program files/codex)/codex\.exe(?:["\']?)(?:\s|$)', lowered) and " app-server" not in lowered:
+        return "desktop-helper" if " --type=" in lowered else "desktop-main"
     # These are helper/runtime processes owned by the desktop app or by the
     # relay itself; they are not alternate writers of auth.json. Path matching
     # must happen before the generic `codex` executable check because several
@@ -288,7 +301,7 @@ def _windows_process_table() -> List[ProcessInfo]:
         "[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); "
         "$OutputEncoding=[Text.UTF8Encoding]::new(); "
         "Get-CimInstance Win32_Process | "
-        "Select-Object ProcessId,ParentProcessId,CommandLine | "
+        "Select-Object ProcessId,ParentProcessId,CommandLine,@{n='Started';e={$_.CreationDate.ToString('s')}} | "
         "ConvertTo-Json -Compress"
     )
     try:
@@ -329,9 +342,16 @@ def _windows_process_table() -> List[ProcessInfo]:
         role = _role_for_command(command)
         if role == "other":
             continue
-        processes.append(
-            ProcessInfo(pid=pid, ppid=ppid, started=None, command=command, role=role)
-        )
+        try:
+            started = datetime.fromisoformat(item.get("Started") or "")
+        except (TypeError, ValueError):
+            started = None
+        processes.append(ProcessInfo(pid=pid, ppid=ppid, started=started, command=command, role=role))
+    # Only claim a CLI as embedded when its parent is the desktop application.
+    owners = {p.pid for p in processes if p.role in ("desktop-main", "desktop-helper")}
+    for proc in processes:
+        if proc.ppid in owners and proc.role in ("cli-app-server", "cli"):
+            proc.role = "desktop-app-server" if proc.role == "cli-app-server" else "desktop-codex"
     return processes
 
 
@@ -510,6 +530,9 @@ def quit_desktop(timeout: float = 20.0, force: bool = False) -> List[str]:
         # registration into a new instance. Wait briefly for it to clear.
         wait_for_launch_services_release()
         return notes
+    if IS_WINDOWS:
+        for proc in desktop_main_processes():
+            _terminate_pid(proc.pid, force=False)
     if IS_MACOS:
         try:
             result = run_capture(
@@ -751,11 +774,11 @@ def _open_url(url: str) -> subprocess.CompletedProcess:
     if IS_MACOS:
         return run_capture(["open", url], timeout=10, env=_child_process_env())
     if IS_WINDOWS:
-        return run_capture(
-            ["cmd", "/c", "start", "", url],
-            timeout=10,
-            env=_child_process_env(),
-        )
+        try:
+            os.startfile(url)
+            return subprocess.CompletedProcess([url], 0, "", "")
+        except OSError as exc:
+            raise RelayError(str(exc)) from exc
     return run_capture(["xdg-open", url], timeout=10, env=_child_process_env())
 
 
@@ -863,6 +886,7 @@ def other_codex_processes(exclude_desktop: bool = True) -> List[ProcessInfo]:
     for proc in codex_processes():
         if exclude_desktop and proc.role in (
             "desktop-main",
+            "desktop-helper",
             "desktop-app-server",
             "desktop-exec-server",
             "desktop-codex",

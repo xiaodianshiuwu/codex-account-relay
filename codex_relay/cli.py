@@ -299,8 +299,9 @@ def cmd_add(args: argparse.Namespace, store: Store) -> int:
     else:
         # appserver.py owns the login flow but still prints two Chinese
         # banners; print the localized versions here and swallow its copy.
-        print(t("正在使用隔离的 CODEX_HOME 登录；不会触碰当前活动账号。"))
-        print(t("浏览器中请选择要添加的那个账号。"))
+        if not args.json:
+            print(t("正在使用隔离的 CODEX_HOME 登录；不会触碰当前活动账号。"))
+            print(t("浏览器中请选择要添加的那个账号。"))
         with contextlib.redirect_stdout(io.StringIO()):
             auth = login_in_isolated_home(
                 store.paths,
@@ -369,8 +370,6 @@ def cmd_label(args: argparse.Namespace, store: Store) -> int:
     value = (args.display_name or "").strip()
     if not value:
         raise RelayError(t("显示名称不能为空"))
-    if len(value) > 64:
-        raise RelayError(t("显示名称不能超过 64 个字符"))
     for other in store.profiles():
         if other.get("id") == profile.get("id"):
             continue
@@ -1201,7 +1200,9 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
         if not getattr(args, 'respect_settings', False): return True
         latest = load_auto_settings()
         return bool(latest['enabled'] and latest['allow_chatgpt_restart'] and
-                    latest['thread_id'] == (thread_id if thread_id != 'none' else '') and latest['prompt'] == prompt)
+                    latest['thread_id'] == (thread_id if thread_id != 'none' else '') and latest['prompt'] == prompt and
+                    latest['strategy'] == args.strategy and
+                    100.0 - latest['remaining_threshold'] == threshold)
     from .switch import preflight_processes
     force = bool(getattr(args, 'force', False))
     with lock_fn() if callable(lock_fn) else contextlib.nullcontext():
@@ -1213,10 +1214,24 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
             else:
                 print(t("自动续跑设置已变更，取消本次切换"))
             return EXIT_NOTHING
+        # Refreshes release the store lock. Never interrupt for a stale plan or
+        # resolve a removed target's alias to a different profile.
+        live_source = store.current_profile()
+        lookup = getattr(store, "get_profile", None)
+        live_target = lookup(target["id"]) if callable(lookup) else target
+        if (not live_source or live_source.get("id") != current.get("id")
+                or not live_target or live_target.get("account_id") != target.get("account_id")
+                or live_target.get("status") == "needs_relogin"):
+            if args.json:
+                _print_json({"action": "blocked", "reason": "accounts-changed"})
+            else:
+                print(t("自动续跑检查被阻止"), file=sys.stderr)
+            return EXIT_BLOCKED
+        plan["to"] = target_alias = str(live_target["alias"])
         preflight_processes('desktop', force)
         if context:
             try:
-                context = prepare_handoff(store, thread_id, execute=True, dispatch_guard=still_enabled)
+                context = prepare_handoff(store, thread_id, execute=True, dispatch_guard=still_enabled, expected=context)
             except (RuntimeError, OSError, TimeoutError, ValueError) as exc:
                 err_text = tx(str(exc))
                 if args.json:
@@ -1230,9 +1245,6 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
             else:
                 print(t("自动续跑设置已变更，取消本次切换"))
             return EXIT_NOTHING
-        get_profile_fn = getattr(store, "get_profile", None)
-        latest_target = get_profile_fn(str(target.get("id"))) if callable(get_profile_fn) and target.get("id") else target
-        target_alias = str((latest_target or target).get("alias"))
         switch_result = switch(
             store,
             SwitchOptions(
@@ -1251,7 +1263,8 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
     prompt = str(getattr(args, "prompt", "") or "")
     if prompt.strip() and plan.get("thread_id"):
         try:
-            plan['continued_turn_id'] = continue_desktop_thread(store, context, prompt)
+            guard = {"dispatch_guard": still_enabled} if getattr(args, "respect_settings", False) else {}
+            plan['continued_turn_id'] = continue_desktop_thread(store, context, prompt, **guard)
             plan["continued"] = True
         except (RelayError, RuntimeError, OSError, TimeoutError, ValueError) as exc:
             plan["continued"] = False
@@ -1289,14 +1302,14 @@ def cmd_auto(args: argparse.Namespace, store: Store) -> int:
         # overrides this for the current invocation below.
         prompt_value = getattr(args, "prompt", None)
         if prompt_value is None:
-            prompt_value = settings.get("prompt") or t("继续")
+            prompt_value = settings["prompt"] if auto_path().exists() else t("继续")
         enabled_values = {"enabled": True, "prompt": str(prompt_value)}
         if getattr(args, "remaining_threshold", None) is not None:
             enabled_values["remaining_threshold"] = float(args.remaining_threshold)
         if getattr(args, "interval", None) is not None:
             enabled_values["interval"] = float(args.interval)
         if getattr(args, 'strategy', None) is not None: enabled_values['strategy'] = args.strategy
-        if getattr(args, 'thread', None) is not None: enabled_values['thread_id'] = args.thread
+        if getattr(args, 'thread', None) is not None: enabled_values['thread_id'] = '' if args.thread == 'none' else args.thread
         if getattr(args, 'allow_chatgpt_restart', False) and getattr(args, 'yes', False):
             enabled_values['allow_chatgpt_restart'] = True
         if getattr(args, 'threshold', None) is not None:
@@ -1889,6 +1902,9 @@ def _main(argv: Optional[List[str]] = None) -> int:
     _TRANSLATOR = Translator(language)
     guard_args = _guard_argv(args_list)
     if guard_args is not None:
+        if codex_env.IS_WINDOWS:
+            print("Original-chat monitoring requires macOS desktop IPC.", file=sys.stderr)
+            return EXIT_BLOCKED
         from .guard_cli import main as guard_main
         previous_lang = os.environ.get("CODEX_RELAY_LANG")
         if explicit_lang:

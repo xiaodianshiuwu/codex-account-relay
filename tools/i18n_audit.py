@@ -208,6 +208,11 @@ def main(argv: List[str] | None = None) -> int:
     errors.extend(python_hardcoded)
 
     all_source = "\n".join(path.read_text(encoding="utf-8") for path in list(swift_sources()) + python_sources())
+    windows = (ROOT / "windows/ui/app.js").read_text(encoding="utf-8")
+    for key in re.findall(r'"([^"\n]+)"', windows):
+        if CJK.search(key) and key not in table and key not in {"简体中文", "繁體中文", "日本語"}:
+            errors.append(f"missing Windows translation: {key!r}")
+    all_source += "\n" + windows
     external = set(allowlist.get("external", []))
     unused = sorted(
         key

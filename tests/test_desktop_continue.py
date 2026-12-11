@@ -19,7 +19,9 @@ class FakeApp:
         assert valid(self.state)
         self.calls.append(('interrupt', tid, turn)); self.state = state('interrupted', tid=turn)
         return turn
-    def resume(self, tid, message, valid):
+    def resume(self, tid, message, valid, dispatch_guard=None):
+        if dispatch_guard and not dispatch_guard():
+            raise NotDispatched("disabled")
         assert valid(self.state)
         self.calls.append(('resume', tid, self.continuation))
         if self.failure: raise self.failure
@@ -32,6 +34,34 @@ class DesktopContinuationTests(unittest.TestCase):
         self.app = FakeApp(state('failed', error={'codexErrorInfo':'usageLimitExceeded'}))
         self.mock = patch('codex_relay.desktop_continue.controller', return_value=self.app)
         self.mock.start(); self.addCleanup(self.mock.stop)
+    def test_changed_turn_between_plan_and_interrupt_is_not_touched(self):
+        self.app.state = state()
+        expected = prepare_handoff(self.store, THREAD)
+        self.app.state = state(tid='different')
+        with self.assertRaises(RelayError):
+            prepare_handoff(self.store, THREAD, execute=True, expected=expected)
+        self.assertEqual(self.app.calls, [])
+
+    def test_disable_just_before_dispatch_cancels_send(self):
+        context = prepare_handoff(self.store, THREAD, execute=True)
+        checks = iter([True, False])
+        with self.assertRaises(NotDispatched):
+            continue_desktop_thread(self.store, context, 'continue', dispatch_guard=lambda: next(checks))
+        self.assertEqual(self.app.calls, [])
+        record = json.loads((self.store.paths.relay_home / 'continuations' / f'{THREAD}.json').read_text())
+        self.assertEqual(record['status'], 'not-sent')
+
+    def test_receipt_claimed_during_renderer_wait_is_not_overwritten(self):
+        context = prepare_handoff(self.store, THREAD, execute=True)
+        path = self.store.paths.relay_home / 'continuations' / f'{THREAD}.json'
+        def racing_snapshot(_):
+            path.write_text(json.dumps(dict(context, status='confirmed')))
+            return self.app.state
+        self.app.snapshot = racing_snapshot
+        with self.assertRaises(RelayError):
+            continue_desktop_thread(self.store, context, 'continue')
+        self.assertEqual(self.app.calls, [])
+
     def test_dry_preflight_never_interrupts_or_writes_receipt(self):
         self.app.state = state()
         context = prepare_handoff(self.store, THREAD)

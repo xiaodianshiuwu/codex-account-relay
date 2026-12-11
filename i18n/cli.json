@@ -419,6 +419,18 @@
     "zh-Hans": "仅文件",
     "zh-Hant": "僅檔案"
   },
+  "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。": {
+    "en": "Skip the runtime check for this switch only. The app still quits normally, validates the account and creates a backup. Automatic handoff never uses this option.",
+    "ja": "今回のみ実行状態による停止をスキップします。App の通常終了、アカウント検証、バックアップは行います。自動切り替えでは使用しません。",
+    "zh-Hans": "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。",
+    "zh-Hant": "僅本次略過執行狀態攔截；仍正常結束 App、驗證帳號並備份。自動接力不會使用此選項。"
+  },
+  "仍有运行中或待核实的聊天": {
+    "en": "Some chats are running or unconfirmed",
+    "ja": "実行中または未確認のチャットがあります",
+    "zh-Hans": "仍有运行中或待核实的聊天",
+    "zh-Hant": "仍有執行中或待核實的聊天"
+  },
   "从 auth.json 文件导入账号": {
     "en": "Import an account from an auth.json file",
     "ja": "auth.json ファイルからアカウントをインポート",
@@ -514,6 +526,12 @@
     "ja": "他の Codex プロセスがまだ実行中です：{listing}（--force）",
     "zh-Hans": "其他 Codex 进程仍在运行：{listing}（--force）",
     "zh-Hant": "其他 Codex 程序仍在執行：{listing}（--force）"
+  },
+  "其他聊天仍在运行或状态待核实，请查看检测详情。": {
+    "en": "Other chats are running or unconfirmed. Review the runtime check.",
+    "ja": "他のチャットは実行中または未確認です。確認結果をご覧ください。",
+    "zh-Hans": "其他聊天仍在运行或状态待核实，请查看检测详情。",
+    "zh-Hant": "其他聊天仍在執行或狀態待核實，請查看偵測詳情。"
   },
   "其他进程": {
     "en": "Other process",
@@ -712,6 +730,12 @@
     "ja": "引数 {argument}：値が 1 つ必要です",
     "zh-Hans": "参数 {argument}：需要一个值",
     "zh-Hant": "參數 {argument}：需要一個值"
+  },
+  "发送续跑提示词需要指定 --thread <会话 UUID>": {
+    "en": "Sending a continuation prompt requires specifying --thread <session UUID>.",
+    "ja": "再開プロンプトを送信するには --thread <セッション UUID> の指定が必要です。",
+    "zh-Hans": "发送续跑提示词需要指定 --thread <会话 UUID>",
+    "zh-Hant": "傳送續跑提示詞需要指定 --thread <工作階段 UUID>"
   },
   "另一个 codex-relay 操作正在进行（锁文件：{path}）。稍后重试。": {
     "en": "Another codex-relay operation is in progress (lock file: {path}). Try again later.",
@@ -971,6 +995,12 @@
     "zh-Hans": "已找到账号 {alias}",
     "zh-Hant": "已找到帳號 {alias}"
   },
+  "已排除 %d 条历史残留记录": {
+    "en": "Excluded %d abandoned history records",
+    "ja": "過去の残留レコードを %d 件除外しました",
+    "zh-Hans": "已排除 %d 条历史残留记录",
+    "zh-Hant": "已排除 %d 筆歷史殘留記錄"
+  },
   "已清理残留临时目录": {
     "en": "Cleaned up leftover temp directories",
     "ja": "一時ディレクトリを削除しました",
@@ -1115,11 +1145,23 @@
     "zh-Hans": "当前账号未纳入账号仓库；请先 add --capture",
     "zh-Hant": "目前帳號未納入帳號倉庫；請先執行 add --capture"
   },
+  "当前账号额度不可用，未执行切换": {
+    "en": "Active account quota is unavailable; no switch was performed.",
+    "ja": "現在のアカウントの利用枠を取得できないため、切り替えを行いませんでした。",
+    "zh-Hans": "当前账号额度不可用，未执行切换",
+    "zh-Hant": "目前帳號額度不可用，未執行切換"
+  },
   "恢复会话 {thread_id}（--no-daemon，账号 {alias}）": {
     "en": "Restoring session {thread_id} (--no-daemon, account {alias})",
     "ja": "セッション {thread_id} を復元します（--no-daemon、アカウント {alias}）",
     "zh-Hans": "恢复会话 {thread_id}（--no-daemon，账号 {alias}）",
     "zh-Hant": "還原工作階段 {thread_id}（--no-daemon，帳號 {alias}）"
+  },
+  "恢复会话时 ChatGPT 的 app-server 已退出或重启": {
+    "en": "The ChatGPT app-server exited or restarted while opening the conversation.",
+    "ja": "会話を開く間に ChatGPT の app-server が終了または再起動しました。",
+    "zh-Hans": "恢复会话时 ChatGPT 的 app-server 已退出或重启",
+    "zh-Hant": "恢復對話時 ChatGPT 的 app-server 已結束或重新啟動"
   },
   "恢复原会话（桌面深链接或 codex --no-daemon resume）": {
     "en": "Restore the original session (desktop deep link or codex --no-daemon resume)",
@@ -1132,6 +1174,18 @@
     "ja": "成功",
     "zh-Hans": "成功",
     "zh-Hant": "成功"
+  },
+  "我确认没有正在进行的聊天，仅跳过活动轮次检测": {
+    "en": "I confirm no chats are running; skip only the active-turn check",
+    "ja": "実行中のチャットがないことを確認し、実行状態の確認のみスキップ",
+    "zh-Hans": "我确认没有正在进行的聊天，仅跳过活动轮次检测",
+    "zh-Hant": "我確認沒有正在執行的聊天，僅略過活動輪次偵測"
+  },
+  "我确认没有正在进行的聊天，强制切换": {
+    "en": "I confirm no chats are running; force switch",
+    "ja": "実行中のチャットがないことを確認し、強制的に切り替える",
+    "zh-Hans": "我确认没有正在进行的聊天，强制切换",
+    "zh-Hant": "我確認沒有正在執行的聊天，強制切換"
   },
   "或使用 `codex-relay add <别名>` 登录另一个账号。": {
     "en": "or use `codex-relay add <alias>` to sign in to another account.",
@@ -1157,17 +1211,17 @@
     "zh-Hans": "打开",
     "zh-Hant": "開啟"
   },
-  "恢复会话时 ChatGPT 的 app-server 已退出或重启": {
-    "en": "The ChatGPT app-server exited or restarted while opening the conversation.",
-    "ja": "会話を開く間に ChatGPT の app-server が終了または再起動しました。",
-    "zh-Hans": "恢复会话时 ChatGPT 的 app-server 已退出或重启",
-    "zh-Hant": "恢復對話時 ChatGPT 的 app-server 已結束或重新啟動"
-  },
   "打开会话深链接失败：{error}": {
     "en": "Failed to open the session deep link: {error}",
     "ja": "セッションのディープリンクを開けませんでした：{error}",
     "zh-Hans": "打开会话深链接失败：{error}",
     "zh-Hant": "開啟工作階段深層連結失敗：{error}"
+  },
+  "执行前会再次检测；检测结果只代表当前时刻。": {
+    "en": "Checked again before execution; results describe this moment only.",
+    "ja": "実行前に再確認します。結果は現在の状態のみを示します。",
+    "zh-Hans": "执行前会再次检测；检测结果只代表当前时刻。",
+    "zh-Hant": "執行前會再次偵測；結果只代表目前時刻。"
   },
   "找不到 codex CLI": {
     "en": "Codex CLI not found",
@@ -1319,12 +1373,6 @@
     "zh-Hans": "显示名称不能为空",
     "zh-Hant": "顯示名稱不能為空"
   },
-  "显示名称不能超过 64 个字符": {
-    "en": "The display name cannot exceed 64 characters",
-    "ja": "表示名は 64 文字以内で入力してください",
-    "zh-Hans": "显示名称不能超过 64 个字符",
-    "zh-Hant": "顯示名稱不能超過 64 個字元"
-  },
   "显示名称已被其他账号使用：{name}": {
     "en": "The display name is already used by another account: {name}",
     "ja": "表示名は別のアカウントで使用されています：{name}",
@@ -1348,6 +1396,12 @@
     "ja": "切り替え記録はまだありません",
     "zh-Hans": "暂无切换记录",
     "zh-Hant": "尚無切換記錄"
+  },
+  "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。": {
+    "en": "Cannot switch accounts yet. These chats are running or their status is unconfirmed:\n{detail}\nWait for them to finish. To continue a chat, select it and enable continuation in the switch confirmation. The account has not changed.",
+    "ja": "次のチャットは実行中、または状態が未確認のため、まだアカウントを切り替えられません：\n{detail}\n終了を待ってください。続行する場合は切り替え確認画面で元のチャットを選び、続行を有効にしてください。アカウントは変更されていません。",
+    "zh-Hans": "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。",
+    "zh-Hant": "暫時無法切換帳號，以下聊天仍在執行或狀態尚未確認：\n{detail}\n請等待這些聊天結束；需要繼續時，在切換確認頁選擇原聊天並勾選續跑。帳號尚未更改。"
   },
   "更新时间: {time} · 大小 {size}": {
     "en": "Updated: {time} · size {size}",
@@ -1426,6 +1480,12 @@
     "ja": "未指定",
     "zh-Hans": "未指定",
     "zh-Hant": "未指定"
+  },
+  "未检测到执行中的聊天": {
+    "en": "No running chats detected",
+    "ja": "実行中のチャットは検出されませんでした",
+    "zh-Hans": "未检测到执行中的聊天",
+    "zh-Hant": "未偵測到執行中的聊天"
   },
   "未确认 ChatGPT 界面就绪，已取消恢复会话": {
     "en": "The ChatGPT interface did not become ready. Opening the conversation was canceled.",
@@ -1553,11 +1613,23 @@
     "zh-Hans": "桌面内置 CLI 检查仅适用于 macOS；Windows/Linux 使用独立 codex CLI",
     "zh-Hant": "桌面內建 CLI 檢查僅適用於 macOS；Windows/Linux 使用獨立 codex CLI"
   },
+  "桌面端确认运行中": {
+    "en": "Confirmed running by desktop",
+    "ja": "デスクトップで実行中を確認",
+    "zh-Hans": "桌面端确认运行中",
+    "zh-Hant": "桌面端確認執行中"
+  },
   "检查失败: {error}": {
     "en": "Check failed: {error}",
     "ja": "チェックに失敗しました：{error}",
     "zh-Hans": "检查失败: {error}",
     "zh-Hant": "檢查失敗：{error}"
+  },
+  "检查实时任务与历史残留": {
+    "en": "Check live tasks and abandoned history",
+    "ja": "実行中のタスクと過去の残留記録を確認",
+    "zh-Hans": "检查实时任务与历史残留",
+    "zh-Hant": "檢查即時任務與歷史殘留"
   },
   "检测到 Codex 正在执行一轮任务，拒绝在工具调用中途重启 App。（{detail}）\n请等待该轮结束，或确认可中断后使用 --force；已完成的工具结果和 rollout 仍会持久化，之后可恢复同一会话。": {
     "en": "Codex appears to be running a turn, so restarting the app mid-tool-call was refused. ({detail})\nWait for the turn to finish, or confirm it can be interrupted and use --force; completed tool results and the rollout are persisted, and the same session can be restored later.",
@@ -1883,6 +1955,12 @@
     "zh-Hans": "缺少必需参数：{names}",
     "zh-Hant": "缺少必要參數：{names}"
   },
+  "聊天 {thread_id} · 轮次 {turn_id} · {evidence}": {
+    "en": "Chat {thread_id} · turn {turn_id} · {evidence}",
+    "ja": "チャット {thread_id} · ターン {turn_id} · {evidence}",
+    "zh-Hans": "聊天 {thread_id} · 轮次 {turn_id} · {evidence}",
+    "zh-Hant": "聊天 {thread_id} · 輪次 {turn_id} · {evidence}"
+  },
   "自动发现可用；如需固定自定义路径，请运行 codex-relay setup --codex <路径> --codex-home <目录>。": {
     "en": "Automatic discovery works. To pin a custom path, run codex-relay setup --codex <path> --codex-home <directory>.",
     "ja": "自動検出を利用できます。カスタムパスを固定するには codex-relay setup --codex <パス> --codex-home <ディレクトリ> を実行してください。",
@@ -1912,6 +1990,12 @@
     "ja": "自動継続が有効になっていません。設定ページで有効にするか、auto.json の enabled を true にしてください。",
     "zh-Hans": "自动续跑未启用；请先在设置页启用，或把 auto.json 的 enabled 设为 true",
     "zh-Hant": "自動續跑未啟用；請先在設定頁啟用，或將 auto.json 的 enabled 設為 true"
+  },
+  "自动续跑设置已变更，取消本次切换": {
+    "en": "Auto-continue settings changed; cancelling this switch.",
+    "ja": "自動再開設定が変更されたため、今回の切り替えをキャンセルしました。",
+    "zh-Hans": "自动续跑设置已变更，取消本次切换",
+    "zh-Hant": "自動續跑設定已變更，取消本次切換"
   },
   "要恢复的会话 ID，或 last/none": {
     "en": "Session ID to restore, or last/none",
@@ -2093,6 +2177,18 @@
     "zh-Hans": "边界: {boundary}",
     "zh-Hant": "邊界：{boundary}"
   },
+  "运行状态尚未核实": {
+    "en": "Runtime status unconfirmed",
+    "ja": "実行状態は未確認",
+    "zh-Hans": "运行状态尚未核实",
+    "zh-Hant": "執行狀態尚未核實"
+  },
+  "运行状态检测": {
+    "en": "Runtime check",
+    "ja": "実行状態の確認",
+    "zh-Hans": "运行状态检测",
+    "zh-Hant": "執行狀態偵測"
+  },
   "还没有保存任何账号": {
     "en": "No accounts have been saved yet",
     "ja": "保存済みアカウントがありません",
@@ -2147,6 +2243,12 @@
     "zh-Hans": "重新启动 App 失败：{error}",
     "zh-Hant": "重新啟動 App 失敗：{error}"
   },
+  "重新检测": {
+    "en": "Check again",
+    "ja": "再確認",
+    "zh-Hans": "重新检测",
+    "zh-Hant": "重新偵測"
+  },
   "错误": {
     "en": "Error",
     "ja": "エラー",
@@ -2182,113 +2284,5 @@
     "ja": "、{time} にリセット",
     "zh-Hans": "，{time} 重置",
     "zh-Hant": "，{time} 重置"
-  },
-  "聊天 {thread_id} · 轮次 {turn_id} · {evidence}": {
-    "zh-Hans": "聊天 {thread_id} · 轮次 {turn_id} · {evidence}",
-    "zh-Hant": "聊天 {thread_id} · 輪次 {turn_id} · {evidence}",
-    "en": "Chat {thread_id} · turn {turn_id} · {evidence}",
-    "ja": "チャット {thread_id} · ターン {turn_id} · {evidence}"
-  },
-  "桌面端确认运行中": {
-    "zh-Hans": "桌面端确认运行中",
-    "zh-Hant": "桌面端確認執行中",
-    "en": "Confirmed running by desktop",
-    "ja": "デスクトップで実行中を確認"
-  },
-  "运行状态尚未核实": {
-    "zh-Hans": "运行状态尚未核实",
-    "zh-Hant": "執行狀態尚未核實",
-    "en": "Runtime status unconfirmed",
-    "ja": "実行状態は未確認"
-  },
-  "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。": {
-    "zh-Hans": "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。",
-    "zh-Hant": "暫時無法切換帳號，以下聊天仍在執行或狀態尚未確認：\n{detail}\n請等待這些聊天結束；需要繼續時，在切換確認頁選擇原聊天並勾選續跑。帳號尚未更改。",
-    "en": "Cannot switch accounts yet. These chats are running or their status is unconfirmed:\n{detail}\nWait for them to finish. To continue a chat, select it and enable continuation in the switch confirmation. The account has not changed.",
-    "ja": "次のチャットは実行中、または状態が未確認のため、まだアカウントを切り替えられません：\n{detail}\n終了を待ってください。続行する場合は切り替え確認画面で元のチャットを選び、続行を有効にしてください。アカウントは変更されていません。"
-  },
-  "我确认没有正在进行的聊天，仅跳过活动轮次检测": {
-    "zh-Hans": "我确认没有正在进行的聊天，仅跳过活动轮次检测",
-    "zh-Hant": "我確認沒有正在執行的聊天，僅略過活動輪次偵測",
-    "en": "I confirm no chats are running; skip only the active-turn check",
-    "ja": "実行中のチャットがないことを確認し、実行状態の確認のみスキップ"
-  },
-  "我确认没有正在进行的聊天，强制切换": {
-    "zh-Hans": "我确认没有正在进行的聊天，强制切换",
-    "zh-Hant": "我確認沒有正在執行的聊天，強制切換",
-    "en": "I confirm no chats are running; force switch",
-    "ja": "実行中のチャットがないことを確認し、強制的に切り替える"
-  },
-  "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。": {
-    "zh-Hans": "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。",
-    "zh-Hant": "僅本次略過執行狀態攔截；仍正常結束 App、驗證帳號並備份。自動接力不會使用此選項。",
-    "en": "Skip the runtime check for this switch only. The app still quits normally, validates the account and creates a backup. Automatic handoff never uses this option.",
-    "ja": "今回のみ実行状態による停止をスキップします。App の通常終了、アカウント検証、バックアップは行います。自動切り替えでは使用しません。"
-  },
-  "运行状态检测": {
-    "zh-Hans": "运行状态检测",
-    "zh-Hant": "執行狀態偵測",
-    "en": "Runtime check",
-    "ja": "実行状態の確認"
-  },
-  "重新检测": {
-    "zh-Hans": "重新检测",
-    "zh-Hant": "重新偵測",
-    "en": "Check again",
-    "ja": "再確認"
-  },
-  "未检测到执行中的聊天": {
-    "zh-Hans": "未检测到执行中的聊天",
-    "zh-Hant": "未偵測到執行中的聊天",
-    "en": "No running chats detected",
-    "ja": "実行中のチャットは検出されませんでした"
-  },
-  "仍有运行中或待核实的聊天": {
-    "zh-Hans": "仍有运行中或待核实的聊天",
-    "zh-Hant": "仍有執行中或待核實的聊天",
-    "en": "Some chats are running or unconfirmed",
-    "ja": "実行中または未確認のチャットがあります"
-  },
-  "已排除 %d 条历史残留记录": {
-    "zh-Hans": "已排除 %d 条历史残留记录",
-    "zh-Hant": "已排除 %d 筆歷史殘留記錄",
-    "en": "Excluded %d abandoned history records",
-    "ja": "過去の残留レコードを %d 件除外しました"
-  },
-  "执行前会再次检测；检测结果只代表当前时刻。": {
-    "zh-Hans": "执行前会再次检测；检测结果只代表当前时刻。",
-    "zh-Hant": "執行前會再次偵測；結果只代表目前時刻。",
-    "en": "Checked again before execution; results describe this moment only.",
-    "ja": "実行前に再確認します。結果は現在の状態のみを示します。"
-  },
-  "检查实时任务与历史残留": {
-    "zh-Hans": "检查实时任务与历史残留",
-    "zh-Hant": "檢查即時任務與歷史殘留",
-    "en": "Check live tasks and abandoned history",
-    "ja": "実行中のタスクと過去の残留記録を確認"
-  },
-  "其他聊天仍在运行或状态待核实，请查看检测详情。": {
-    "zh-Hans": "其他聊天仍在运行或状态待核实，请查看检测详情。",
-    "zh-Hant": "其他聊天仍在執行或狀態待核實，請查看偵測詳情。",
-    "en": "Other chats are running or unconfirmed. Review the runtime check.",
-    "ja": "他のチャットは実行中または未確認です。確認結果をご覧ください。"
-  },
-  "当前账号额度不可用，未执行切换": {
-    "en": "Active account quota is unavailable; no switch was performed.",
-    "ja": "現在のアカウントの利用枠を取得できないため、切り替えを行いませんでした。",
-    "zh-Hans": "当前账号额度不可用，未执行切换",
-    "zh-Hant": "目前帳號額度不可用，未執行切換"
-  },
-  "发送续跑提示词需要指定 --thread <会话 UUID>": {
-    "en": "Sending a continuation prompt requires specifying --thread <session UUID>.",
-    "ja": "再開プロンプトを送信するには --thread <セッション UUID> の指定が必要です。",
-    "zh-Hans": "发送续跑提示词需要指定 --thread <会话 UUID>",
-    "zh-Hant": "傳送續跑提示詞需要指定 --thread <工作階段 UUID>"
-  },
-  "自动续跑设置已变更，取消本次切换": {
-    "en": "Auto-continue settings changed; cancelling this switch.",
-    "ja": "自動再開設定が変更されたため、今回の切り替えをキャンセルしました。",
-    "zh-Hans": "自动续跑设置已变更，取消本次切换",
-    "zh-Hant": "自動續跑設定已變更，取消本次切換"
   }
 }
