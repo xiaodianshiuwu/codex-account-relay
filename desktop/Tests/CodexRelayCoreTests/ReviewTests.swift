@@ -9,6 +9,56 @@ final class ReviewTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
         return dir
     }
+    func testInvalidSettingsSurvivePartialUpdate() throws {
+        let file = try temporaryDirectory().appendingPathComponent("auto.json")
+        for value in ["[1]", "{", #"{"interval":-3,"enabled":true}"#] {
+            try Data(value.utf8).write(to: file)
+            XCTAssertThrowsError(try AutoSettingsStore.update(["prompt": "resume"], at: file))
+            XCTAssertEqual(try Data(contentsOf: file), Data(value.utf8))
+            XCTAssertTrue(AutoSettingsStore.load(at: file).isEmpty)
+        }
+    }
+
+    func testDoctorAndInspectKeepReportedFailures() throws {
+        let script = try temporaryDirectory().appendingPathComponent("backend")
+        let source = """
+        #!/bin/sh
+        if [ "$1" = doctor ]; then
+          echo '{"ok":false,"failures":1,"warnings":0,"checks":[{"check":"auth","level":"fail","message":"missing"}]}'
+        else
+          echo '{"available":false,"reason":"missing rollout"}'
+        fi
+        exit 1
+        """
+        try source.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let backend = RelayBackend(binaryPath: script.path)
+        let report = try backend.doctor()
+        XCTAssertFalse(report.ok)
+        XCTAssertEqual(report.checks.first?.check, "auth")
+        XCTAssertThrowsError(try backend.inspect(threadID: "fixture")) {
+            XCTAssertEqual($0.localizedDescription, "missing rollout")
+        }
+        XCTAssertThrowsError(try backend.run(["doctor"]))
+    }
+
+    func testExpiredAndInvalidQuotasAreUnknown() {
+        let expired = RelayUsageWindow(usedPercent: 100, windowMinutes: 300, resetsAt: 10)
+        XCTAssertNil(expired.livePercent)
+        XCTAssertNil(RelayUsageWindow(usedPercent: -1, windowMinutes: 300, resetsAt: nil).livePercent)
+        let user = RelayAccount(id: "test", alias: "test", usage: RelayUsage(primary: expired))
+        XCTAssertFalse(user.isExhausted)
+    }
+
+    func testCancelledLoginCannotLaunch() {
+        let attempt = LoginAttempt()
+        attempt.cancel()
+        let backend = RelayBackend(binaryPath: "/usr/bin/true")
+        XCTAssertThrowsError(try backend.addAccount(alias: "demo", deviceAuth: false, attempt: attempt) { _ in }) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+    }
+
     func testSharedSettingsKeepIntervalStrategyAndUnknownFields() throws {
         let file = try temporaryDirectory().appendingPathComponent("auto.json")
         try AutoSettingsStore.update(["enabled": true, "interval": 1234.0, "strategy":"next", "future":"keep"], at: file)

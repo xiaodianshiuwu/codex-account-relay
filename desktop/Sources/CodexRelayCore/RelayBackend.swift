@@ -1,10 +1,40 @@
 import Foundation
 
+/// One cancellation handle per login. A cancelled attempt never owns the
+/// next attempt's process, even when cancellation precedes Process.run().
+public final class LoginAttempt: @unchecked Sendable {
+    private let lock = NSLock()
+    private var process: Process?
+    private var cancelled = false
+
+    public init() {}
+
+    public var isCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cancelled
+    }
+
+    func attach(_ child: Process) {
+        lock.lock()
+        process = child
+        let stop = cancelled
+        lock.unlock()
+        if stop, child.isRunning { child.terminate() }
+    }
+
+    public func cancel() {
+        lock.lock()
+        cancelled = true
+        let child = process
+        lock.unlock()
+        if let child, child.isRunning { child.terminate() }
+    }
+}
+
 public final class RelayBackend: @unchecked Sendable {
     public let binaryPath: String?
 
-    private let lock = NSLock()
-    private var activeAddProcess: Process?
 
     public init(binaryPath: String? = nil) {
         self.binaryPath = binaryPath ?? RelayBackend.discoverBinary()
@@ -278,27 +308,20 @@ public final class RelayBackend: @unchecked Sendable {
     public func addAccount(
         alias: String,
         deviceAuth: Bool,
+        attempt: LoginAttempt = LoginAttempt(),
         onLine: @escaping (String) -> Void
     ) throws {
         let binary = try requireBinary()
         var args = ["add"]
         if deviceAuth { args.append("--device") }
         args += ["--", alias]
-        defer {
-            lock.lock()
-            activeAddProcess = nil
-            lock.unlock()
-        }
+        if attempt.isCancelled { throw CancellationError() }
         let output = try ProcessRunner.runStreaming(
             executable: binary,
             arguments: args,
             timeout: 660,
             environment: cliEnvironment,
-            onStart: { process in
-                self.lock.lock()
-                self.activeAddProcess = process
-                self.lock.unlock()
-            },
+            onStart: { attempt.attach($0) },
             onStdoutLine: { line in
                 DispatchQueue.main.async { onLine(line) }
             },
@@ -312,13 +335,6 @@ public final class RelayBackend: @unchecked Sendable {
                 cleanCLIError(output.stderr)
             )
         }
-    }
-
-    public func cancelAdd() {
-        lock.lock()
-        let process = activeAddProcess
-        lock.unlock()
-        process?.terminate()
     }
 
     /// Opens a thread through the CLI so the explicit ChatGPT permission flag

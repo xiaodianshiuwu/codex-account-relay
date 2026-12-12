@@ -58,3 +58,24 @@ jobs:
           cd desktop
           ./build.sh
           test -x "$RUNNER_TEMP/Codex Relay.app/Contents/MacOS/CodexRelay"
+      - name: Verify packaged SwiftUI app and archive
+        env:
+          CODEX_HOME: ${{ runner.temp }}/mock-codex
+          CODEX_RELAY_HOME: ${{ runner.temp }}/mock-relay
+          CODEX_RELAY_PREFS_SUITE: io.codexrelay.fixture
+          CODEX_RELAY_TEST_MODE: "1"
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Codex Relay.app"
+          test "$(uname -m)" = arm64
+          codesign --verify --deep --strict "$APP"
+          "$APP/Contents/MacOS/CodexRelay" --self-test
+          "$APP/Contents/MacOS/CodexRelay" --i18n-self-test
+          python tools/smoke_bundle.py "$APP/Contents/Resources/codex-relay"
+          ditto -c -k --keepParent "$APP" CodexRelay-macOS-arm64.zip
+          shasum -a 256 CodexRelay-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexRelay-macOS-arm64
+          path: CodexRelay-macOS-arm64.zip
+          compression-level: 0

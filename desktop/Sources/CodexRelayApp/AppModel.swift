@@ -105,6 +105,7 @@ final class AppModel: ObservableObject {
     private var lastFullUsageSync: Date?
     @Published var switchStage = "准备中…"
     @Published var switchLog: [String] = []
+    private var login: LoginAttempt?
     @Published var isAdding = false
     @Published var showingAddSheet = false
     @Published var addLog: [String] = []
@@ -436,6 +437,10 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func snapshot<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async -> Result<T, Error> {
+        await Task.detached(priority: .userInitiated) { Result { try work() } }.value
+    }
+
     private func detached<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
         try await Task.detached(priority: .userInitiated) { try work() }.value
     }
@@ -446,32 +451,41 @@ final class AppModel: ObservableObject {
         defer { isRefreshing = false }
         let backend = self.backend
         let generation = dataGeneration
-        do {
-            async let accountList = detached { try backend.listAccounts(refresh: false) }
-            async let statusValue = detached { try backend.status() }
-            async let sessionList = detached { try backend.sessions(limit: 0) }
-            let (newAccounts, newStatus, newSessions) = try await (accountList, statusValue, sessionList)
-            // Do not overwrite a usage refresh that finished while we were reading
-            // the local state snapshot.
+        // A locked or unavailable session database must not hide healthy
+        // account and desktop status reads. Keep the last good value per source.
+        async let accountList = snapshot { try backend.listAccounts(refresh: false) }
+        async let statusValue = snapshot { try backend.status() }
+        async let sessionList = snapshot { try backend.sessions(limit: 0) }
+        let (profiles, state, threads) = await (accountList, statusValue, sessionList)
+        var issues: [String] = []
+        switch state {
+        case .success(let value): status = value
+        case .failure(let error): issues.append(error.relayLocalizedDescription)
+        }
+        switch profiles {
+        case .success(let values):
             if generation == dataGeneration {
-                accounts = newAccounts
+                accounts = values
                 dataGeneration += 1
             }
-            status = newStatus
-            sessions = newSessions
             if !accounts.contains(where: { $0.id == selectedAccountID }) {
                 selectedAccountID = currentAccount?.id ?? accounts.first?.id
             }
             if let accountFilter, !accounts.contains(where: { $0.alias == accountFilter }) {
                 self.accountFilter = nil
             }
-            if let selectedSessionID, !newSessions.contains(where: { $0.id == selectedSessionID }) {
+        case .failure(let error): issues.append(error.relayLocalizedDescription)
+        }
+        switch threads {
+        case .success(let values):
+            sessions = values
+            if let selectedSessionID, !values.contains(where: { $0.id == selectedSessionID }) {
                 self.selectedSessionID = nil
             }
-        } catch {
-            if !silent {
-                presentError(L10n.text("刷新失败"), error.relayLocalizedDescription)
-            }
+        case .failure(let error): issues.append(error.relayLocalizedDescription)
+        }
+        if !silent, !issues.isEmpty {
+            presentError(L10n.text("刷新失败"), issues.joined(separator: "\n"))
         }
     }
 
@@ -855,26 +869,36 @@ final class AppModel: ObservableObject {
             return
         }
         guard !isAdding else { return }
+        let attempt = LoginAttempt()
+        login = attempt
         isAdding = true
         addLog = ["正在启动官方登录流程…", "浏览器打开后，请选择要添加的那个 ChatGPT 账号。"]
         let backend = self.backend
         Task {
             do {
                 try await Task.detached(priority: .userInitiated) {
-                    try backend.addAccount(alias: trimmed, deviceAuth: deviceAuth) { line in
+                    try backend.addAccount(alias: trimmed, deviceAuth: deviceAuth, attempt: attempt) { line in
                         Task { @MainActor in
+                            guard self.login === attempt, !attempt.isCancelled else { return }
                             self.addLog.append(line)
                             if self.addLog.count > 80 { self.addLog.removeFirst(20) }
                         }
                     }
                 }.value
+                login = nil
                 isAdding = false
+                if attempt.isCancelled {
+                    await refreshAll(silent: true)
+                    return
+                }
                 showingAddSheet = false
                 toast = L10n.format("账号 %@ 已添加", trimmed)
                 clearToastLater()
                 await refreshAll()
             } catch {
+                login = nil
                 isAdding = false
+                guard !attempt.isCancelled else { return }
                 addLog.append(error.relayLocalizedDescription)
                 presentError(L10n.text("添加账号失败"), error.relayLocalizedDescription)
             }
@@ -882,8 +906,8 @@ final class AppModel: ObservableObject {
     }
 
     func cancelAdd() {
-        backend.cancelAdd()
-        isAdding = false
+        guard let login, !login.isCancelled else { return }
+        login.cancel()
         addLog.append("已取消登录")
     }
 
