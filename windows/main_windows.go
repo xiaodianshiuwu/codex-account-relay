@@ -79,6 +79,8 @@ func main() {
 		panic(err)
 	}
 	token := hex.EncodeToString(b)
+	cleanup := installTray(w, token)
+	defer cleanup()
 	err = w.Bind("relayNative", func(key string, id int, data json.RawMessage) error {
 		if key != token {
 			return errors.New("Invalid window")

@@ -80,7 +80,7 @@
 "Token 统计" = "Token 统计";
 "Tokens" = "Tokens";
 "Windows 切换说明" = "取消重启后仅供新 CLI 使用，请先关闭桌面应用。";
-"Windows 自动接力说明" = "运行期间达到阈值会切换账号。Windows 可重新打开会话，不会中断或发送消息。保存会清空续跑提示词。";
+"Windows 自动接力说明" = "留空只切号。填写提示词后，需选择要续跑的原聊天。";
 "access token 已过期；下次启动会尝试刷新" = "access token 已过期；下次启动会尝试刷新";
 "app-server 在等待 {method} 响应时退出（code={code}）。stderr：\n{tail}" = "app-server 在等待 {method} 响应时退出（code={code}）。stderr：\n{tail}";
 "app-server 已退出。stderr：\n{tail}" = "app-server 已退出。stderr：\n{tail}";
@@ -580,6 +580,7 @@
 "末输入" = "末输入";
 "本地文件" = "本地文件";
 "本地监控记录格式不兼容；请保留记录并检查，不会自动重试" = "本地监控记录格式不兼容；请保留记录并检查，不会自动重试";
+"本机" = "本机";
 "本轮已中断" = "本轮已中断";
 "本轮正常结束，停止监控" = "本轮正常结束，停止监控";
 "来源" = "来源";

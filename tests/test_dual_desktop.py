@@ -134,3 +134,27 @@ class DesktopRegressionTests(unittest.TestCase):
         packed.write_bytes(b"broken")
         with self.assertRaises(RelayError):
             inspect_thread(self.store, "thread")
+
+    def test_windows_guard_prompt_and_avatar(self):
+        import base64
+        from tests.guard.fixture import THREAD
+        args = dict(op="settings", enabled=False, allow_chatgpt_restart=False, thread=THREAD,
+                    interval=3.5, remaining_threshold=3, strategy="best", prompt="继续\n第二行")
+        self.assertEqual(dispatch(args)["prompt"], args["prompt"])
+        with patch("codex_relay.windows_bridge.invoke", return_value={}) as invoke:
+            dispatch(dict(op="auto"))
+            self.assertNotIn("--prompt=", invoke.call_args.args[1])
+        with self.assertRaises(RelayError):
+            dispatch(dict(args, thread=""))
+        config = dict(threshold=4, resumeRemaining=9, interval=2.5, continuation="继续测试")
+        self.assertEqual(dispatch(dict(op="guard-settings", settings=config)), config)
+        self.assertEqual(dispatch(dict(op="guard-status")), [])
+        with self.assertRaises(RelayError):
+            dispatch(dict(op="guard-start", host="local", thread=THREAD))
+        write_auth(self.paths.auth_path, make_auth("one"))
+        profile = dispatch(dict(op="capture",alias="profile"))["profile"]
+        image = base64.b64encode(b"\x89PNG\r\n\x1a\n").decode()
+        dispatch(dict(op="avatar",id=profile["id"],image=image))
+        self.assertEqual(dispatch(dict(op="list"))["profiles"][0]["avatar"], image)
+        dispatch(dict(op="avatar",id=profile["id"],image=""))
+        self.assertNotIn("avatar",dispatch(dict(op="list"))["profiles"][0])

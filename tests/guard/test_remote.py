@@ -60,7 +60,7 @@ class RemoteViewTests(unittest.TestCase):
             self.assertNotIn(dangerous, command[-1])
         direct = dict(DESCRIPTOR, alias=False, target='user@example', port=2222, identity='/synthetic/space key')
         command = ssh_command(direct)
-        self.assertEqual(command[command.index('-i') + 1], '/synthetic/space key')
+        self.assertEqual(command[command.index('-i') + 1], str(Path('/synthetic/space key')))
         self.assertEqual(command[command.index('-p') + 1], '2222')
 
     def test_remote_rpc_refuses_all_mutation_methods_before_transport(self):

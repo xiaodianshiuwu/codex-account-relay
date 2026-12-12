@@ -48,3 +48,7 @@ dialog::backdrop{background:#090f235c;backdrop-filter:blur(5px)}
 #notice.fail{color:var(--red)}
 @media(max-width:1010px){body{grid-template-columns:178px minmax(0,1fr)}aside{padding:20px 10px}.brand{font-size:16px}.dial{width:70px}.dial b{font-size:18px}.quota{gap:12px;padding:16px}.hero{align-items:flex-start;flex-wrap:wrap}}
 @media(max-width:800px){body{grid-template-columns:70px minmax(0,1fr)}.brand,nav button{font-size:0;gap:0}footer{display:none}.duo{grid-template-columns:1fr}}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+textarea{min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;padding:12px;width:100%}
+.avatar img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+dialog{overflow-wrap:anywhere}.item button{flex:none}label{min-width:0}.identity{min-width:0}

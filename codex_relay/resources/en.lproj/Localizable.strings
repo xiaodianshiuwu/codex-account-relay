@@ -80,7 +80,7 @@
 "Token 统计" = "Token statistics";
 "Tokens" = "Tokens";
 "Windows 切换说明" = "With restart off, only new CLI processes use the account. Close the desktop app first.";
-"Windows 自动接力说明" = "While Relay is open, switch when quota reaches the threshold. Windows can reopen a chat, but cannot pause or send messages. Saving clears the continuation prompt.";
+"Windows 自动接力说明" = "Leave blank to switch only. Select the original chat when entering a continuation prompt.";
 "access token 已过期；下次启动会尝试刷新" = "The access token has expired; the next launch will try to refresh it";
 "app-server 在等待 {method} 响应时退出（code={code}）。stderr：\n{tail}" = "The app-server exited while waiting for {method} (code={code}). stderr:\n{tail}";
 "app-server 已退出。stderr：\n{tail}" = "The app-server exited. stderr:\n{tail}";
@@ -580,6 +580,7 @@
 "末输入" = "Last input";
 "本地文件" = "Local file";
 "本地监控记录格式不兼容；请保留记录并检查，不会自动重试" = "Local monitor record is incompatible; retain it for inspection; no automatic retry";
+"本机" = "Local";
 "本轮已中断" = "Turn interrupted";
 "本轮正常结束，停止监控" = "Turn completed normally; monitoring stopped";
 "来源" = "Source";

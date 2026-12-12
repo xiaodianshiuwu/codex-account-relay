@@ -320,7 +320,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn('synthetic/project', saved)
         self.assertNotIn('original-model', saved)
         self.assertNotIn('synthetic', saved)
-        self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
+        if os.name != 'nt':
+            self.assertEqual(self.store.path.stat().st_mode & 0o777, 0o600)
 
 
 class PolicyTests(unittest.TestCase):

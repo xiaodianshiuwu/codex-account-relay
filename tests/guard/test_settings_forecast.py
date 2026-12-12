@@ -35,7 +35,8 @@ class SettingsTests(unittest.TestCase):
             path = Path(tmp)/'settings.json'
             settings.write(path, value)
             self.assertEqual(settings.load(tmp), value)
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            if os.name != 'nt':
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(statuses(tmp), [])
 
     def test_background_freezes_message_in_private_file_not_argv(self):
@@ -49,7 +50,8 @@ class SettingsTests(unittest.TestCase):
                 self.assertNotIn(secret, ' '.join(command))
                 cfg = Path(command[command.index('--config-file')+1])
                 self.assertEqual(json.loads(cfg.read_text())['continuation'], secret)
-                self.assertEqual(cfg.stat().st_mode & 0o777, 0o600)
+                if os.name != 'nt':
+                    self.assertEqual(cfg.stat().st_mode & 0o777, 0o600)
                 raise OSError('fixture spawn failure')
             with patch.object(guard, 'check', return_value={'canMonitor': True, 'kind': 'running'}), \
                  patch.object(guard.subprocess, 'Popen', side_effect=inspect_spawn):
