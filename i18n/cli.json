@@ -491,11 +491,11 @@
     "zh-Hans": "停止",
     "zh-Hant": "停止"
   },
-  "允许中断活动轮次、存在其他 Codex 进程，或目标账号额度已耗尽时继续": {
-    "en": "Allow continuing when a turn is active, other Codex processes run, or the target account is out of quota",
-    "ja": "実行中のターン、他の Codex プロセス、または対象アカウントの利用枠切れがあっても続行",
-    "zh-Hans": "允许中断活动轮次、存在其他 Codex 进程，或目标账号额度已耗尽时继续",
-    "zh-Hant": "允許中斷進行中的輪次、存在其他 Codex 程序，或目標帳號額度已用盡時繼續"
+  "允许中断活动轮次或在其他 Codex 进程运行时继续": {
+    "en": "Allow interrupting active turns or proceeding with other Codex processes running",
+    "ja": "進行中のターンの中断や他の Codex プロセスの実行中も続行を許可",
+    "zh-Hans": "允许中断活动轮次或在其他 Codex 进程运行时继续",
+    "zh-Hant": "允許中斷活動輪次或在其他 Codex 程序執行時繼續"
   },
   "先切换到这个账号": {
     "en": "Switch to this account first",
@@ -652,12 +652,6 @@
     "ja": "アカウントの削除には --yes が必要です",
     "zh-Hans": "删除账号需要 --yes 确认",
     "zh-Hant": "刪除帳號需要 --yes 確認"
-  },
-  "别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头": {
-    "en": "The alias may contain only letters, numbers, dots, underscores, and hyphens (1–32 characters) and must start with a letter or number",
-    "ja": "別名は英数字、ドット、アンダースコア、ハイフンのみ使用でき、長さは 1〜32 文字で、英数字で始まる必要があります",
-    "zh-Hans": "别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头",
-    "zh-Hant": "別名只能包含字母、數字、點、底線和連字號，長度 1-32，且必須以字母或數字開頭"
   },
   "别名已被使用：{alias}": {
     "en": "The alias is already in use: {alias}",
@@ -1372,12 +1366,6 @@
     "ja": "表示名を空にはできません",
     "zh-Hans": "显示名称不能为空",
     "zh-Hant": "顯示名稱不能為空"
-  },
-  "显示名称已被其他账号使用：{name}": {
-    "en": "The display name is already used by another account: {name}",
-    "ja": "表示名は別のアカウントで使用されています：{name}",
-    "zh-Hans": "显示名称已被其他账号使用：{name}",
-    "zh-Hant": "顯示名稱已被其他帳號使用：{name}"
   },
   "显示帮助并退出": {
     "en": "Show this help and exit",
@@ -2153,11 +2141,11 @@
     "zh-Hans": "跳过 {alias}: 已用 {percent}%",
     "zh-Hant": "略過 {alias}：已用 {percent}%"
   },
-  "跳过切换前的官方额度校验": {
-    "en": "Skip the official quota check before switching",
-    "ja": "切り替え前の公式利用枠チェックを省略",
-    "zh-Hans": "跳过切换前的官方额度校验",
-    "zh-Hant": "跳過切換前的官方額度驗證"
+  "跳过切换前的在线账号校验": {
+    "en": "Skip online account verification before switching",
+    "ja": "切り替え前のオンラインアカウント確認を省略",
+    "zh-Hans": "跳过切换前的在线账号校验",
+    "zh-Hant": "跳過切換前的線上帳號驗證"
   },
   "轮次（最后 12 轮）:": {
     "en": "Turns (last 12):",

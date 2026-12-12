@@ -80,6 +80,12 @@ class AppServerTests(unittest.TestCase):
         self.fake = make_fake_codex(self.store.paths.relay_home)
         self.auth = make_auth("acct-fake", "fake@example.com")
 
+    def test_identity_only_skips_limits_but_keeps_rotation(self):
+        with patch("codex_relay.appserver.which_codex", return_value=str(self.fake)):
+            usage, refreshed = fetch_usage(self.store.paths, self.auth, read_limits=False)
+        self.assertIsNone(usage["primary"])
+        self.assertEqual(refreshed["tokens"]["refresh_token"], "rotated-refresh")
+
     def test_fetch_usage_persists_rotated_token(self) -> None:
         persisted = []
         with patch("codex_relay.appserver.which_codex", return_value=str(self.fake)):

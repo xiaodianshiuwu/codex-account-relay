@@ -11,12 +11,6 @@
     "zh-Hans": "%@ 同步失败：%@",
     "zh-Hant": "%@ 同步失敗：%@"
   },
-  "%@ 当前额度已耗尽；请等待重置或先用 CLI 明确 --force。": {
-    "en": "%@ has exhausted its quota; wait for reset or use the CLI explicitly with --force.",
-    "ja": "%@ は利用枠を使い切っています。リセットを待つか、CLI で明示的に --force を指定してください。",
-    "zh-Hans": "%@ 当前额度已耗尽；请等待重置或先用 CLI 明确 --force。",
-    "zh-Hant": "%@ 目前額度已用盡；請等待重設，或先用 CLI 明確加上 --force。"
-  },
   "%@ 用量已同步": {
     "en": "%@ quota synced",
     "ja": "%@ の利用枠を同期しました",
@@ -28,12 +22,6 @@
     "ja": "%@ は再サインインが必要です",
     "zh-Hans": "%@ 需要重新登录",
     "zh-Hant": "%@ 需要重新登入"
-  },
-  "%@ 需要重新登录，暂时不能切换。": {
-    "en": "%@ needs to sign in again and cannot be switched to yet.",
-    "ja": "%@ は再サインインが必要なため、まだ切り替えられません。",
-    "zh-Hans": "%@ 需要重新登录，暂时不能切换。",
-    "zh-Hant": "%@ 需要重新登入，暫時無法切換。"
   },
   "%@。捕获后才能安全地切走并切回。": {
     "en": "%@. Capture this account before switching away and back.",
@@ -160,12 +148,6 @@
     "ja": "5秒未満",
     "zh-Hans": "< 5 秒",
     "zh-Hant": "< 5 秒"
-  },
-  "CLI 会拒绝切换（除非使用 --force）；建议先换一个有额度的账号。": {
-    "en": "The CLI will reject the switch unless --force is used; choose an account with quota instead.",
-    "ja": "CLI は --force なしでは切り替えを拒否します。利用枠のあるアカウントを選んでください。",
-    "zh-Hans": "CLI 会拒绝切换（除非使用 --force）；建议先换一个有额度的账号。",
-    "zh-Hant": "CLI 會拒絕切換（除非使用 --force）；建議先換一個有額度的帳號。"
   },
   "CLI 未返回 %@ 的用量结果": {
     "en": "The CLI returned no quota result for %@",
@@ -305,18 +287,6 @@
     "zh-Hans": "运行期间达到阈值会切换账号。Windows 可重新打开会话，不会中断或发送消息。保存会清空续跑提示词。",
     "zh-Hant": "執行期間達到門檻會切換帳號。Windows 可重開對話，不會中斷或傳送訊息。儲存會清空續跑提示詞。"
   },
-  "refresh token 已失效或被撤销。请重新添加/登录后再切换。": {
-    "en": "The refresh token is invalid or revoked. Sign in again before switching.",
-    "ja": "refresh token が無効または取り消されています。再サインインしてから切り替えてください。",
-    "zh-Hans": "refresh token 已失效或被撤销。请重新添加/登录后再切换。",
-    "zh-Hant": "refresh token 已失效或被撤銷。請重新新增／登入後再切換。"
-  },
-  "refresh token 已失效，切换会失败；请先重新登录。": {
-    "en": "The refresh token is invalid and switching will fail; sign in again first.",
-    "ja": "refresh token が無効なため切り替えに失敗します。先に再サインインしてください。",
-    "zh-Hans": "refresh token 已失效，切换会失败；请先重新登录。",
-    "zh-Hant": "refresh token 已失效，切換會失敗；請先重新登入。"
-  },
   "relay 仓库": {
     "en": "Relay store",
     "ja": "Relay ストア",
@@ -454,6 +424,12 @@
     "ja": "ChatGPT のみを再起動し、アカウントは切り替えません",
     "zh-Hans": "仅重启 ChatGPT，不切换账号",
     "zh-Hant": "僅重新啟動 ChatGPT，不切換帳號"
+  },
+  "仍可切换账号。额度恢复前，新请求可能失败。": {
+    "en": "You can still switch. New requests may fail until the quota resets.",
+    "ja": "切り替えは可能です。枠が回復するまで新しいリクエストは失敗する場合があります。",
+    "zh-Hans": "仍可切换账号。额度恢复前，新请求可能失败。",
+    "zh-Hant": "仍可切換帳號。額度恢復前，新請求可能失敗。"
   },
   "仓库": {
     "en": "Stored",
@@ -755,6 +731,12 @@
     "zh-Hans": "切换并恢复",
     "zh-Hant": "切換並恢復"
   },
+  "切换时会重新校验账号。若验证失败，请重新登录。": {
+    "en": "Switching rechecks the account. Sign in again if verification fails.",
+    "ja": "切り替え時に再確認します。認証に失敗した場合は再ログインしてください。",
+    "zh-Hans": "切换时会重新校验账号。若验证失败，请重新登录。",
+    "zh-Hant": "切換時會重新驗證帳號。若驗證失敗，請重新登入。"
+  },
   "切换期间不要操作 ChatGPT。": {
     "en": "Do not interact with ChatGPT during the switch.",
     "ja": "切り替え中は ChatGPT を操作しないでください。",
@@ -815,17 +797,17 @@
     "zh-Hans": "别名",
     "zh-Hant": "別名"
   },
+  "别名不能为空、包含控制字符或以短横线开头": {
+    "en": "Enter an alias without control characters or a leading hyphen.",
+    "ja": "別名は必須です。制御文字や先頭のハイフンは使えません。",
+    "zh-Hans": "别名不能为空、包含控制字符或以短横线开头",
+    "zh-Hant": "別名不能為空、包含控制字元或以短橫線開頭"
+  },
   "别名仅用于内部识别和历史 CLI 命令；列表优先显示账号真实名称。实际身份按 chatgpt_account_id 匹配。": {
     "en": "Aliases are for internal identification and legacy CLI commands. The list prioritizes the real account name; identity is matched by chatgpt_account_id.",
     "ja": "別名は内部識別と従来の CLI コマンド用です。一覧では実際のアカウント名を優先し、身元は chatgpt_account_id で照合します。",
     "zh-Hans": "别名仅用于内部识别和历史 CLI 命令；列表优先显示账号真实名称。实际身份按 chatgpt_account_id 匹配。",
     "zh-Hant": "別名僅用於內部識別與歷史 CLI 指令；列表優先顯示帳號真實名稱。實際身分依 chatgpt_account_id 比對。"
-  },
-  "别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头。": {
-    "en": "The alias may contain letters, numbers, dots, underscores, and hyphens (1–32 characters) and must start with a letter or number.",
-    "ja": "別名は英数字、ピリオド、アンダースコア、ハイフンのみ（1～32文字）で、英数字で始める必要があります。",
-    "zh-Hans": "别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头。",
-    "zh-Hant": "別名只能包含字母、數字、點、底線和連字號，長度 1-32，且必須以字母或數字開頭。"
   },
   "别名无效": {
     "en": "Invalid alias",
@@ -1018,12 +1000,6 @@
     "ja": "名前を入力してください",
     "zh-Hans": "名称不能为空",
     "zh-Hant": "名稱不能為空"
-  },
-  "名称重复": {
-    "en": "Duplicate name",
-    "ja": "名前が重複しています",
-    "zh-Hans": "名称重复",
-    "zh-Hant": "名稱重複"
   },
   "后端网络": {
     "en": "Backend network",
@@ -1360,12 +1336,6 @@
     "ja": "経過時間 %d 秒",
     "zh-Hans": "已用时 %d 秒",
     "zh-Hant": "已用時 %d 秒"
-  },
-  "已经有账号使用「%@」，请换一个名称以便区分。": {
-    "en": "Another account already uses “%@”. Choose a different name.",
-    "ja": "「%@」は既に別のアカウントで使用されています。別の名前にしてください。",
-    "zh-Hans": "已经有账号使用「%@」，请换一个名称以便区分。",
-    "zh-Hant": "已經有帳號使用「%@」，請換一個名稱以便區分。"
   },
   "已续跑 %d 次": {
     "en": "Continued %d times",
@@ -2855,12 +2825,6 @@
     "zh-Hans": "请求",
     "zh-Hant": "請求"
   },
-  "请等待额度重置后再切换，或先选择其他有额度的账号。": {
-    "en": "Wait for the quota to reset before switching, or choose another account with remaining quota.",
-    "ja": "利用枠のリセットを待ってから切り替えるか、残量のある別のアカウントを選択してください。",
-    "zh-Hans": "请等待额度重置后再切换，或先选择其他有额度的账号。",
-    "zh-Hant": "請等待額度重設後再切換，或先選擇其他有額度的帳號。"
-  },
   "请输入一个容易辨认的账号名称。": {
     "en": "Enter a name that is easy to recognize.",
     "ja": "識別しやすいアカウント名を入力してください。",
@@ -2932,12 +2896,6 @@
     "ja": "アカウント、利用枠、元セッションの引き継ぎ状況",
     "zh-Hans": "账号、额度与原会话接力状态",
     "zh-Hant": "帳號、額度與原工作階段接力狀態"
-  },
-  "账号不可用": {
-    "en": "Account unavailable",
-    "ja": "アカウントを利用できません",
-    "zh-Hans": "账号不可用",
-    "zh-Hant": "帳號無法使用"
   },
   "账号仓库": {
     "en": "Account store",

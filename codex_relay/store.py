@@ -29,7 +29,7 @@ from .util import (
 )
 
 
-ALIAS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
+ALIAS_RE = re.compile(r"^(?!-)[^\x00-\x1f\x7f]+\Z")
 PROFILE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 
 _LOCK_REGISTRY_GUARD = threading.Lock()
@@ -270,7 +270,7 @@ class Store:
     ) -> Dict[str, Any]:
         alias = alias.strip()
         if not ALIAS_RE.match(alias):
-            raise RelayError("别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头")
+            raise RelayError("别名不能为空、包含控制字符或以短横线开头")
         identity = validate_auth(auth)
         account_id = str(identity["account_id"])
         profile_id = _safe_component(account_id)
@@ -462,7 +462,7 @@ class Store:
         suffix = 2
         while alias.lower() in existing_aliases:
             tail = f"-{suffix}"
-            alias = f"{base[: 32 - len(tail)]}{tail}"
+            alias = f"{base}{tail}"
             suffix += 1
         profile = self.add_profile(alias, auth, adopt=True)
         self.state["active_profile_id"] = profile["id"]

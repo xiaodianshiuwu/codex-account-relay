@@ -605,12 +605,6 @@ final class AppModel: ObservableObject {
             presentError(L10n.text("名称不能为空"), L10n.text("请输入一个容易辨认的账号名称。"))
             return
         }
-        if accounts.contains(where: {
-            $0.id != account.id && $0.preferredName.caseInsensitiveCompare(value) == .orderedSame
-        }) {
-            presentError(L10n.text("名称重复"), L10n.format("已经有账号使用「%@」，请换一个名称以便区分。", value))
-            return
-        }
         guard !isRenamingAccount else { return }
         isRenamingAccount = true
         defer { isRenamingAccount = false }
@@ -650,14 +644,6 @@ final class AppModel: ObservableObject {
             return
         }
         guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
-        guard !account.needsRelogin else {
-            presentError(L10n.text("账号不可用"), L10n.format("%@ 需要重新登录，暂时不能切换。", account.preferredName))
-            return
-        }
-        guard !account.isExhausted else {
-            presentError(L10n.text("额度已耗尽"), L10n.format("%@ 当前额度已耗尽；请等待重置或先用 CLI 明确 --force。", account.preferredName))
-            return
-        }
         pendingProcessAction = PendingProcessAction(
             account: account,
             threadID: threadID ?? bestThreadID,
@@ -864,8 +850,8 @@ final class AppModel: ObservableObject {
 
     func addAccount(alias: String, deviceAuth: Bool) {
         let trimmed = alias.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"#, options: .regularExpression) != nil else {
-            presentError(L10n.text("别名无效"), L10n.text("别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头。"))
+        guard !trimmed.isEmpty, !trimmed.hasPrefix("-"), trimmed.rangeOfCharacter(from: .controlCharacters) == nil else {
+            presentError(L10n.text("别名无效"), L10n.text("别名不能为空、包含控制字符或以短横线开头"))
             return
         }
         guard !isAdding else { return }

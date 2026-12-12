@@ -113,6 +113,22 @@ class DesktopContinuationTests(unittest.TestCase):
         self.assertEqual(record['status'],'not-sent')
 
 class ManualRelayTests(unittest.TestCase):
+    def test_manual_continuation_does_not_require_quota(self):
+        from codex_relay.desktop_continue import switch_and_continue
+        from codex_relay.switch import SwitchOptions
+        from tests.helpers import new_store, make_auth
+        store = new_store()
+        target = store.add_profile("target", make_auth("acct-target"))
+        target["usage"] = {"primary": {"used_percent": 100}}
+        with patch("codex_relay.switch.verify_profile") as verify, \
+             patch("codex_relay.usage.refresh_usage", side_effect=AssertionError("quota requested")), \
+             patch("codex_relay.desktop_continue.prepare_handoff"), \
+             patch("codex_relay.switch.preflight_processes"), \
+             patch("codex_relay.usage.idle_check", return_value={"idle": True}):
+            result = switch_and_continue(store, SwitchOptions(target="target", thread=THREAD, dry_run=True), "continue")
+        self.assertTrue(result["ok"])
+        self.assertFalse(verify.call_args.kwargs["read_limits"])
+
     def test_dry_run_never_interrupts_switches_or_sends(self):
         from codex_relay.desktop_continue import switch_and_continue
         from codex_relay.switch import SwitchOptions

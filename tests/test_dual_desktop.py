@@ -93,6 +93,15 @@ class DesktopRegressionTests(unittest.TestCase):
         self.assertEqual(dispatch(dict(op="sessions"))["threads"][0]["id"], tid)
         self.assertFalse(dispatch(dict(op="inspect", thread=tid))["available"])
 
+    def test_optional_alias_unicode_and_duplicate_display_names(self):
+        for i, alias in enumerate(["", "工作 账号" * 30]):
+            write_auth(self.paths.auth_path, make_auth(f"user-{i}"))
+            result = dispatch(dict(op="capture", alias=alias))
+            actual = result["profile"]["alias"]
+            self.assertEqual(actual, alias or "account1")
+            dispatch(dict(op="label", alias=actual, name="同名"))
+        self.assertEqual(len(dispatch(dict(op="list"))["profiles"]), 2)
+
     def test_bridge_rejects_unconfirmed_actions(self):
         for op in ("switch", "open", "export"):
             with self.assertRaises(RelayError):

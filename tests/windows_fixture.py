@@ -21,7 +21,7 @@ def seed():
         profile = store.add_profile(alias, auth)
         profile["display_name"] = alias
         profile["usage"] = {key: {"used_percent": percent, "resets_at": int(time.time()) + 36000}
-                            for key, percent in [("primary", 28+i*18), ("secondary", 57-i*20)]}
+                            for key, percent in [("primary", 100 if i else 28), ("secondary", 57-i*20)]}
         if not i:
             write_auth(paths.auth_path, auth)
     store.save_state()

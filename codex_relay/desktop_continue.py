@@ -128,8 +128,8 @@ def continue_desktop_thread(store, context, prompt, dispatch_guard=None):
 
 def switch_and_continue(store, options, prompt, progress=None):
     from dataclasses import replace
-    from .switch import switch, preflight_processes, _identity_of
-    from .usage import refresh_usage, idle_check, idle_blocked_message, usage_known, max_used_percent
+    from .switch import switch, preflight_processes, _identity_of, verify_manual_target
+    from .usage import idle_check, idle_blocked_message
     if options.mode != 'desktop' or options.thread in (None, 'none', 'last') or not prompt.strip():
         raise RelayError('Continuation requires an exact local chat and a nonempty prompt')
     target = store.resolve(options.target)
@@ -149,9 +149,7 @@ def switch_and_continue(store, options, prompt, progress=None):
             'notes': [],
         }
     if options.verify:
-        usage = refresh_usage(store, target)
-        if not usage_known(usage) or max_used_percent(usage) >= 100:
-            raise RelayError('Target account quota is unavailable; original chat unchanged')
+        verify_manual_target(store, target, progress)
     context = prepare_handoff(store, options.thread, allow_interrupted=True)
     idle = idle_check(store, ignore_thread_id=options.thread)
     if not idle['idle'] and not options.confirmed_idle:

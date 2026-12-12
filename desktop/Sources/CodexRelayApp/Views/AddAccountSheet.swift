@@ -12,10 +12,6 @@ struct AddAccountSheet: View {
         return trimmed.isEmpty ? model.nextNumberedAlias(prefix: "account") : trimmed
     }
 
-    private var aliasValid: Bool {
-        effectiveAlias.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"#, options: .regularExpression) != nil
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
@@ -134,7 +130,7 @@ struct AddAccountSheet: View {
                 }
                 .buttonStyle(HudButtonStyle(primary: true))
                 .keyboardShortcut(.defaultAction)
-                .disabled(!aliasValid || model.isAdding)
+                .disabled(model.isAdding)
             }
         }
         .padding(22)

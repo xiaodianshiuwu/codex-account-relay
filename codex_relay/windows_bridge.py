@@ -64,7 +64,14 @@ def dispatch(data):
     if op == "label":
         return call("label", "--", data["alias"], data["name"])
     if op in ("add", "capture"):
-        return call("add", *(["--capture"] if op == "capture" else []), "--", data["alias"])
+        alias = data["alias"].strip()
+        if not alias:
+            aliases = {p["alias"].lower() for p in call("list")["profiles"]}
+            number = len(aliases) + 1
+            while f"account{number}" in aliases:
+                number += 1
+            alias = f"account{number}"
+        return call("add", *(["--capture"] if op == "capture" else []), "--", alias)
     if data.get("confirmed") is True:
         thread = str(uuid.UUID(data["thread"])) if data.get("thread") else "none"
         if op == "open" and thread != "none":

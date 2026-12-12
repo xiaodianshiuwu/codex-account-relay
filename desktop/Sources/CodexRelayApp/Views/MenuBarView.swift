@@ -38,7 +38,7 @@ struct MenuBarView: View {
                         } ?? L10n.text("未刷新"))
                     }
                 }
-                .disabled(account.isActive || account.needsRelogin || account.isExhausted || model.isOpeningProcess)
+                .disabled(account.isActive || model.isOpeningProcess)
             }
         }
 

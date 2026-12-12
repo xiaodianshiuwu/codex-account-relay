@@ -275,7 +275,7 @@ def cmd_add(args: argparse.Namespace, store: Store) -> int:
     from .store import ALIAS_RE
 
     if not ALIAS_RE.match(alias):
-        raise RelayError(t("别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头"))
+        raise RelayError(t("别名不能为空、包含控制字符或以短横线开头"))
     configured_store = codex_env.configured_auth_store(store.paths.config_path)
     if configured_store == "keyring":
         raise RelayError(
@@ -370,12 +370,6 @@ def cmd_label(args: argparse.Namespace, store: Store) -> int:
     value = (args.display_name or "").strip()
     if not value:
         raise RelayError(t("显示名称不能为空"))
-    for other in store.profiles():
-        if other.get("id") == profile.get("id"):
-            continue
-        other_name = str(other.get("display_name") or other.get("name") or other.get("alias") or "")
-        if other_name.casefold() == value.casefold():
-            raise RelayError(t("显示名称已被其他账号使用：{name}", name=value))
     profile["display_name"] = value
     profile["updated_at"] = now_iso()
     store.save_state()
@@ -1709,10 +1703,10 @@ def build_parser(translator_: Optional[Translator] = None) -> argparse.ArgumentP
     switch_parser.add_argument(
         "--force",
         action="store_true",
-        help=tr.t("允许中断活动轮次、存在其他 Codex 进程，或目标账号额度已耗尽时继续"),
+        help=tr.t("允许中断活动轮次或在其他 Codex 进程运行时继续"),
     )
     switch_parser.add_argument("--confirm-idle", action="store_true", help=tr.t("我确认没有正在进行的聊天，仅跳过活动轮次检测"))
-    switch_parser.add_argument("--no-verify", action="store_true", help=tr.t("跳过切换前的官方额度校验"))
+    switch_parser.add_argument("--no-verify", action="store_true", help=tr.t("跳过切换前的在线账号校验"))
     switch_parser.add_argument(
         "--allow-chatgpt-restart",
         action="store_true",

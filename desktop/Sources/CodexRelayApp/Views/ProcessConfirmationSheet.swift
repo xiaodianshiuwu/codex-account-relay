@@ -68,8 +68,8 @@ struct ProcessConfirmationSheet: View {
                                     Text((account.isExhausted ? "目标账号额度已耗尽" : "目标账号需要重新登录").localized(locale: locale))
                                         .font(.callout.weight(.semibold))
                                     Text((account.isExhausted
-                                         ? "CLI 会拒绝切换（除非使用 --force）；建议先换一个有额度的账号。"
-                                         : "refresh token 已失效，切换会失败；请先重新登录。").localized(locale: locale))
+                                         ? "仍可切换账号。额度恢复前，新请求可能失败。"
+                                         : "切换时会重新校验账号。若验证失败，请重新登录。").localized(locale: locale))
                                         .font(.caption)
                                         .foregroundStyle(RelayTheme.textMuted)
                                 }
@@ -185,7 +185,7 @@ struct ProcessConfirmationSheet: View {
                 }
                 .buttonStyle(HudButtonStyle(primary: true))
                 .keyboardShortcut(.defaultAction)
-                .disabled(!confirmed || (continueAfterSwitch && (selectedThreadID == "none" || continuationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)) || (!action.kind.isOpen && (action.account?.needsRelogin == true || action.account?.isExhausted == true)))
+                .disabled(!confirmed || (continueAfterSwitch && (selectedThreadID == "none" || continuationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)))
             }
         }
         .padding(22)

@@ -13,7 +13,7 @@ from .appserver import verify_profile
 from .authfile import auth_summary, read_auth, validate_auth, write_auth
 from .store import Store
 from .threads import get_thread, most_recent_thread
-from .usage import idle_check, idle_blocked_message, max_used_percent, usage_known
+from .usage import idle_check, idle_blocked_message
 from .util import RelayError, now_iso, redact, safe_unlink
 
 
@@ -173,6 +173,31 @@ def _progress(callback: Optional[ProgressCallback], stage: str, message: str) ->
             pass
 
 
+def verify_manual_target(store: Store, target: Dict[str, Any], progress: Optional[ProgressCallback] = None) -> None:
+    """Verify credentials before downtime, independently of quota availability."""
+    _progress(progress, "verify", "正在校验目标账号")
+    target_id = str(target["id"])
+    with store.profile_refresh_lock(target_id):
+        auth = store.read_secret(target_id)
+        identity = validate_auth(auth)
+        if identity.get("account_id") != target.get("account_id"):
+            raise RelayError("目标账号凭据与账号元数据不一致，拒绝切换")
+
+        def persist(new_auth: Dict[str, Any]) -> None:
+            if new_auth != auth:
+                store.persist_profile_auth(target, new_auth)
+
+        verify_profile(store.paths, auth, force_refresh=bool(identity.get("access_expired")),
+                       read_limits=False, persist_callback=persist)
+    # Preserve quota and its original timestamp until an actual usage refresh.
+    if target.get("status") == "needs_relogin":
+        target["status"] = "ok"
+        target.pop("last_error", None)
+        target.pop("last_error_at", None)
+        store.save_state()
+    _progress(progress, "verified", "目标账号校验通过")
+
+
 def switch(
     store: Store,
     options: SwitchOptions,
@@ -205,49 +230,7 @@ def switch(
         )
 
     if options.verify and not target_is_active:
-        # Verify before any downtime. If the access token is expired, force a
-        # refresh; otherwise let the app-server refresh only if it needs to.
-        _progress(progress, "verify", "正在通过隔离 app-server 校验目标账号与额度")
-        target_id = str(target["id"])
-        with store.profile_refresh_lock(target_id):
-            target_auth = store.read_secret(target_id)
-            target_identity = validate_auth(target_auth)
-
-            def _persist_verified(new_auth: Dict[str, Any]) -> None:
-                if new_auth != target_auth:
-                    store.persist_profile_auth(target, new_auth)
-
-            usage, refreshed = verify_profile(
-                store.paths,
-                target_auth,
-                force_refresh=bool(target_identity.get("access_expired")),
-                persist_callback=_persist_verified,
-            )
-        target_auth = refreshed
-        target["usage"] = usage
-        target["last_verified_at"] = now_iso()
-        target["status"] = "ok"
-        target.pop("last_error", None)
-        target.pop("last_error_at", None)
-        store.save_state()
-        if not usage_known(usage):
-            message = (
-                f"目标账号 {target.get('alias')} 额度信息不可用或已过期，"
-                "无法确认是否仍有可用额度；如仍要切换请加 --force 或 --no-verify。"
-            )
-            if not options.force:
-                raise RelayError(message)
-            notes.append(message)
-        elif max_used_percent(usage) >= 100 or usage.get("rate_limit_reached_type") or usage.get("ordinary_usage_allowed") is False:
-            message = (
-                f"目标账号 {target.get('alias')} 当前额度已耗尽"
-                f"（{usage.get('primary')} / {usage.get('secondary')}）。"
-                "切换后可能无法发起新轮次；如仍要切换请加 --force。"
-            )
-            if not options.force:
-                raise RelayError(message)
-            notes.append(message)
-        _progress(progress, "verified", "目标账号校验通过")
+        verify_manual_target(store, target, progress)
 
     _progress(progress, "preflight", "正在检查运行中的 Codex 进程")
     notes.extend(preflight_processes(options.mode, options.force))

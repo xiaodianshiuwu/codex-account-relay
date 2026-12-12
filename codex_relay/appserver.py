@@ -329,6 +329,7 @@ def fetch_usage(
     *,
     timeout: float = 90.0,
     force_refresh: bool = False,
+    read_limits: bool = True,
     persist_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Fetch account identity and rate limits using an isolated official app-server.
@@ -354,10 +355,11 @@ def fetch_usage(
             account_result = process.request(
                 "account/read", {"refreshToken": bool(force_refresh)}
             )
-            limits_result = process.request(
-                "account/rateLimits/read",
-                {"excludeResetCreditDetails": True},
-            )
+            if read_limits:
+                limits_result = process.request(
+                    "account/rateLimits/read",
+                    {"excludeResetCreditDetails": True},
+                )
         except BaseException as exc:  # noqa: BLE001 - re-raised after token capture
             error = exc
         finally:
@@ -401,6 +403,7 @@ def verify_profile(
     *,
     timeout: float = 90.0,
     force_refresh: bool = False,
+    read_limits: bool = True,
     persist_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     usage, refreshed = fetch_usage(
@@ -408,6 +411,7 @@ def verify_profile(
         auth,
         timeout=timeout,
         force_refresh=force_refresh,
+        read_limits=read_limits,
         persist_callback=persist_callback,
     )
     original_identity = validate_auth(auth)

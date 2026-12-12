@@ -85,4 +85,4 @@ v0.5.4 起，切换确认页区分实时执行、待核实和已排除的历史�
 
 已亲自确认所有聊天均无正在执行的任务时，可勾选“我确认没有正在进行的聊天，强制切换”。该确认不保存到自动配置，只作用于当前手动切换；仍会正常退出并重启桌面 App。自动接力不会使用此选项。
 
-命令行诊断：`codex-relay activity --json`。手动覆盖活动检测：`codex-relay switch <alias> --desktop --confirm-idle --allow-chatgpt-restart`。`--confirm-idle` 与更广的历史 `--force` 含义不同，不会强制杀进程或绕过额度/写入进程校验。
+命令行诊断：`codex-relay activity --json`。手动覆盖活动检测：`codex-relay switch <alias> --desktop --confirm-idle --allow-chatgpt-restart`。`--confirm-idle` 与更广的历史 `--force` 含义不同，不会强制杀进程或绕过写入进程校验。手动切号不受额度限制。

@@ -473,7 +473,7 @@ private struct SessionDetailView: View {
                         Label(L10n.format("切换到 %@ 并打开", creator.preferredName), systemImage: "arrow.triangle.2.circlepath")
                     }
                     .buttonStyle(HudButtonStyle(primary: true))
-                    .disabled(creator.needsRelogin || creator.isExhausted || model.isSwitching || model.isOpeningProcess)
+                    .disabled(model.isSwitching || model.isOpeningProcess)
                 }
             }
             Spacer()

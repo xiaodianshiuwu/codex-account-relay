@@ -291,23 +291,26 @@ class SwitchTests(unittest.TestCase):
                 )
         self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
 
-    def test_exhausted_target_is_rejected_before_downtime(self) -> None:
+    def test_manual_switch_to_exhausted_target_without_force(self) -> None:
         usage = {
             "primary": {"used_percent": 100, "window_minutes": 300},
             "secondary": {"used_percent": 10, "window_minutes": 10080},
             "rate_limit_reached_type": "rate_limit_reached",
         }
-        with patch(
-            "codex_relay.switch.verify_profile",
-            return_value=(usage, self.auth_b),
-        ):
-            with self.assertRaises(RelayError) as ctx:
-                switch(
-                    self.store,
-                    SwitchOptions(target="b", mode="desktop", thread="none", verify=True, allow_chatgpt_restart=True),
-                )
-        self.assertIn("额度已耗尽", str(ctx.exception))
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
+        self.profile_b["usage"] = usage
+        self.store.save_state()
+        with ExitStack() as stack:
+            for item in self._common_patches():
+                stack.enter_context(item)
+            stack.enter_context(patch("codex_relay.switch.idle_check", return_value={"idle": True}))
+            stack.enter_context(patch("codex_relay.switch.codex_env.daemon_running", return_value=False))
+            verify = stack.enter_context(patch("codex_relay.switch.verify_profile", return_value=({}, self.auth_b)))
+            result = switch(self.store, SwitchOptions(target="b", mode="desktop", thread="none",
+                                                      allow_chatgpt_restart=True))
+        self.assertFalse(verify.call_args.kwargs["read_limits"])
+        self.assertTrue(result["changed"])
+        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-b")
+        self.assertEqual(self.store.current_profile()["usage"], usage)
 
     def test_requires_explicit_chatgpt_restart_permission(self) -> None:
         with self.assertRaises(RelayError) as ctx:

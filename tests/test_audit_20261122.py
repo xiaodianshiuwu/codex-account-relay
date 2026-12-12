@@ -347,8 +347,8 @@ class LockScopeAndUsageTests(unittest.TestCase):
         self.assertIsNone(store.get_profile(prof_a["id"]).get("last_error"))
         self.assertIsNone(store.get_profile(prof_a["id"]).get("last_error_at"))
 
-        # 3. switch() verify clears last_error
-        prof_b["status"] = "error"
+        # 3. Credential validation clears stale login errors.
+        prof_b["status"] = "needs_relogin"
         prof_b["last_error"] = "old error"
         prof_b["last_error_at"] = "2026-01-01T00:00:00Z"
         store.save_state()
@@ -363,7 +363,7 @@ class LockScopeAndUsageTests(unittest.TestCase):
         self.assertIsNone(refreshed_b.get("last_error"))
         self.assertIsNone(refreshed_b.get("last_error_at"))
 
-    def test_switch_rejects_unknown_usage_without_force(self) -> None:
+    def test_switch_accepts_unknown_usage_without_force(self) -> None:
         store = new_store()
         auth_a = make_auth("acct-a", "a@example.com")
         auth_b = make_auth("acct-b", "b@example.com")
@@ -371,17 +371,11 @@ class LockScopeAndUsageTests(unittest.TestCase):
         store.add_profile("b", auth_b)
         write_auth(store.paths.auth_path, auth_a)
 
-        stale_usage = {"primary": {"used_percent": float("nan"), "window_minutes": 300}}
-        with patch("codex_relay.switch.verify_profile", return_value=(stale_usage, auth_b)):
-            with self.assertRaises(RelayError) as ctx:
-                switch(store, SwitchOptions(target="b", mode="desktop", thread="none", verify=True, allow_chatgpt_restart=True))
-        self.assertIn("额度信息不可用", str(ctx.exception))
-
-        # With --force and dry_run it records a note rather than raising
-        with patch("codex_relay.switch.verify_profile", return_value=(stale_usage, auth_b)), \
+        with patch("codex_relay.switch.verify_profile", return_value=({}, auth_b)) as verify, \
              patch("codex_relay.switch.preflight_processes", return_value=[]):
-            res = switch(store, SwitchOptions(target="b", mode="desktop", thread="none", verify=True, force=True, dry_run=True))
-        self.assertTrue(any("额度信息不可用" in n for n in res["notes"]))
+            res = switch(store, SwitchOptions(target="b", mode="cli", thread="none", dry_run=True))
+        self.assertTrue(res["ok"])
+        self.assertFalse(verify.call_args.kwargs["read_limits"])
 
     def test_usage_finite_nan_and_bool_guards(self) -> None:
         self.assertEqual(usage._window_from_http({"limit_window_seconds": True})["window_minutes"], None)

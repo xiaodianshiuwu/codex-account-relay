@@ -11,10 +11,8 @@
 "#" = "#";
 "%@ · %@" = "%@ · %@";
 "%@ 同步失败：%@" = "%@ sync failed: %@";
-"%@ 当前额度已耗尽；请等待重置或先用 CLI 明确 --force。" = "%@ has exhausted its quota; wait for reset or use the CLI explicitly with --force.";
 "%@ 用量已同步" = "%@ quota synced";
 "%@ 需要重新登录" = "%@ needs to sign in again";
-"%@ 需要重新登录，暂时不能切换。" = "%@ needs to sign in again and cannot be switched to yet.";
 "%@。捕获后才能安全地切走并切回。" = "%@. Capture this account before switching away and back.";
 "%d 个已保存账号" = "%d saved accounts";
 "%d 个账号同步失败：%@" = "%d accounts failed to sync: %@";
@@ -45,7 +43,6 @@
 "AppleScript 退出失败，尝试发送终止信号" = "AppleScript quit failed; trying to send a termination signal.";
 "AppleScript 退出超时：{error}" = "AppleScript quit timed out: {error}";
 "CLI" = "CLI";
-"CLI 会拒绝切换（除非使用 --force）；建议先换一个有额度的账号。" = "The CLI will reject the switch unless --force is used; choose an account with quota instead.";
 "CLI 未返回 %@ 的用量结果" = "The CLI returned no quota result for %@";
 "CLI 未返回 JSON：{output}" = "CLI did not return JSON: {output}";
 "CLI 版本" = "CLI version";
@@ -96,8 +93,6 @@
 "config.toml 设置 cli_auth_credentials_store={mode}；本工具当前按 auth.json（file backend）工作，请改为 file" = "config.toml sets cli_auth_credentials_store={mode}; this tool works with auth.json (file backend); change it to file";
 "file backend（auth.json）" = "File backend (auth.json)";
 "integrity ok · {size}" = "integrity ok · {size}";
-"refresh token 已失效或被撤销。请重新添加/登录后再切换。" = "The refresh token is invalid or revoked. Sign in again before switching.";
-"refresh token 已失效，切换会失败；请先重新登录。" = "The refresh token is invalid and switching will fail; sign in again first.";
 "relay 仓库" = "Relay store";
 "rollout 文件不存在：{path}" = "Rollout file not found: {path}";
 "state 数据库缺少 threads 表" = "The state database has no threads table";
@@ -148,6 +143,7 @@
 "仅重启 ChatGPT" = "Restart ChatGPT only";
 "仅重启 ChatGPT 并恢复最近会话，不切换账号？" = "Restart ChatGPT and resume the most recent session without switching accounts?";
 "仅重启 ChatGPT，不切换账号" = "Restart ChatGPT without switching accounts";
+"仍可切换账号。额度恢复前，新请求可能失败。" = "You can still switch. New requests may fail until the quota resets.";
 "仍有运行中或待核实的聊天" = "Some chats are running or unconfirmed";
 "从 auth.json 文件导入账号" = "Import an account from an auth.json file";
 "仓库" = "Stored";
@@ -182,7 +178,7 @@
 "停止" = "stop";
 "停止守护" = "Stop guard";
 "停止阈值（%）" = "Pause threshold (%)";
-"允许中断活动轮次、存在其他 Codex 进程，或目标账号额度已耗尽时继续" = "Allow continuing when a turn is active, other Codex processes run, or the target account is out of quota";
+"允许中断活动轮次或在其他 Codex 进程运行时继续" = "Allow interrupting active turns or proceeding with other Codex processes running";
 "允许自动接力重启 ChatGPT" = "Allow automatic relay to restart ChatGPT";
 "先切换到这个账号" = "Switch to this account first";
 "先捕获当前账号，或添加另一个 ChatGPT 账号。" = "Capture the current account or add another ChatGPT account.";
@@ -228,6 +224,7 @@
 "切换完成" = "Switch complete";
 "切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。" = "The switch will replace auth.json for new CLI processes; ChatGPT will not be restarted.";
 "切换并恢复" = "Switch and restore";
+"切换时会重新校验账号。若验证失败，请重新登录。" = "Switching rechecks the account. Sign in again if verification fails.";
 "切换期间不要操作 ChatGPT。" = "Do not interact with ChatGPT during the switch.";
 "切换策略" = "Switch strategy";
 "切换账号" = "Switch account";
@@ -246,9 +243,8 @@
 "删除账号 {alias} ({email})? [y/N] " = "Delete account {alias} ({email})? [y/N] ";
 "删除账号需要 --yes 确认" = "Deleting an account requires --yes";
 "别名" = "Alias";
+"别名不能为空、包含控制字符或以短横线开头" = "Enter an alias without control characters or a leading hyphen.";
 "别名仅用于内部识别和历史 CLI 命令；列表优先显示账号真实名称。实际身份按 chatgpt_account_id 匹配。" = "Aliases are for internal identification and legacy CLI commands. The list prioritizes the real account name; identity is matched by chatgpt_account_id.";
-"别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头" = "The alias may contain only letters, numbers, dots, underscores, and hyphens (1–32 characters) and must start with a letter or number";
-"别名只能包含字母、数字、点、下划线和短横线，长度 1-32，且必须以字母或数字开头。" = "The alias may contain letters, numbers, dots, underscores, and hyphens (1–32 characters) and must start with a letter or number.";
 "别名已被使用：{alias}" = "The alias is already in use: {alias}";
 "别名已被另一个账号使用：{alias}" = "The alias is already used by another account: {alias}";
 "别名无效" = "Invalid alias";
@@ -302,7 +298,6 @@
 "同步失败" = "Sync failed";
 "同步用量失败" = "Failed to sync quota";
 "名称不能为空" = "Name is required";
-"名称重复" = "Duplicate name";
 "后端网络" = "Backend network";
 "后续窗口估算" = "Estimated future windows";
 "后续窗口按立即持续使用估算；实际可用时间以接口为准。" = "Estimates assume immediate continuous use. Actual availability follows the service.";
@@ -399,7 +394,6 @@
 "已用时 %d 秒" = "Elapsed %d s";
 "已用额度达到多少百分比时切换（与 --remaining-threshold 二选一）" = "Switch when used quota reaches this percentage (mutually exclusive with --remaining-threshold).";
 "已禁止擅自{action} ChatGPT。只有在你明确确认后，才允许执行重启/退出；CLI 请加 --allow-chatgpt-restart，GUI 请在确认框勾选。" = "Refused to {action} ChatGPT without explicit confirmation. Only restart/quit after you confirm; add --allow-chatgpt-restart in the CLI, or tick the checkbox in the GUI.";
-"已经有账号使用「%@」，请换一个名称以便区分。" = "Another account already uses “%@”. Choose a different name.";
 "已续跑 %d 次" = "Continued %d times";
 "已自动切换: {from} → {to}" = "Automatically switched: {from} → {to}";
 "已设置显示名称: {name}" = "Display name set: {name}";
@@ -528,7 +522,6 @@
 "显示 5 小时 / 每周窗口已经消耗了多少。" = "Show how much of the 5-hour / weekly window has been used.";
 "显示名称" = "Display name";
 "显示名称不能为空" = "The display name cannot be empty";
-"显示名称已被其他账号使用：{name}" = "The display name is already used by another account: {name}";
 "显示完整数字，例如 1,234,567。" = "Show full numbers, for example 1,234,567.";
 "显示帮助并退出" = "Show this help and exit";
 "显示版本" = "Show version";
@@ -828,7 +821,6 @@
 "请提供账号别名" = "Please provide an account alias";
 "请检查网络后重试，切换时会自动重新校验。" = "Check your network and retry; switching will re-verify the account automatically.";
 "请求" = "Requests";
-"请等待额度重置后再切换，或先选择其他有额度的账号。" = "Wait for the quota to reset before switching, or choose another account with remaining quota.";
 "请输入一个容易辨认的账号名称。" = "Enter a name that is easy to recognize.";
 "请选择聊天" = "Select a chat";
 "读取于 %@" = "Loaded at %@";
@@ -842,7 +834,6 @@
 "账号 ID" = "Account ID";
 "账号 ID: {account_id}" = "Account ID: {account_id}";
 "账号、额度与原会话接力状态" = "Account, quota, and original-session handoff status";
-"账号不可用" = "Account unavailable";
 "账号仓库" = "Account store";
 "账号信息" = "Account info";
 "账号凭据按 0600 保存，切换前自动备份；工具不打印 token。" = "Account credentials are stored with mode 0600 and backed up before switching; the tool never prints tokens.";
@@ -865,7 +856,7 @@
 "跨平台客户端设置会保存在 ~/.codex-relay/portable-ui.json。" = "Cross-platform client settings are stored in ~/.codex-relay/portable-ui.json.";
 "跳过 {alias}: {error}" = "Skipped {alias}: {error}";
 "跳过 {alias}: 已用 {percent}%" = "Skipped {alias}: {percent}% used";
-"跳过切换前的官方额度校验" = "Skip the official quota check before switching";
+"跳过切换前的在线账号校验" = "Skip online account verification before switching";
 "轮次与运行状态尚未同步，暂不操作" = "Turn and runtime states are not synchronized; no action taken";
 "轮次由用户或其他来源停止，不会自动重启" = "Turn stopped by the user or another source; no automatic restart";
 "轮次（最后 12 轮）:" = "Turns (last 12):";

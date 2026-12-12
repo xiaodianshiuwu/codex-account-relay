@@ -121,7 +121,7 @@ document.addEventListener("click",e=>{
   if(op==="diagnose"){report=await call("doctor");render();return}
   if(op==="add"||op==="capture"||op==="label"){
    const rename=op==="label";
-   dialog(op,i,btn.textContent,`<label>${t(rename?"重命名":"账号别名")}<input name="value" required value="${rename?esc(name(accounts[i])):""}"></label>`,btn.textContent);return
+   dialog(op,i,btn.textContent,`<label>${t(rename?"重命名":"账号别名")}<input name="value" ${rename?"required":""} value="${rename?esc(name(accounts[i])):""}"></label>`,btn.textContent);return
   }
   if(op==="inspect"){
    const s=threads.find(s=>s.id===i);

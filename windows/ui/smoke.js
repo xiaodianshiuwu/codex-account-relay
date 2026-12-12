@@ -29,6 +29,8 @@
   document.querySelector("dialog input").value="Relay QA";
   await save("dialog form");
   if(!document.querySelector("footer").innerText.includes("Relay QA")) throw Error("rename");
+  const switchButton = document.querySelector('button[data-op="switch"]');
+  if (!switchButton.closest("article").innerText.includes("0%") || switchButton.disabled) throw Error("empty quota");
   await click("switch");
   if(!document.querySelector("dialog select")) throw Error("thread picker");
   await click("cancel");

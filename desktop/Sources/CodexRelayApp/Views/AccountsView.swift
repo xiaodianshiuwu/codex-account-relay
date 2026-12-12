@@ -184,7 +184,7 @@ private struct AccountDetailView: View {
                                 .foregroundStyle(RelayTheme.red)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.text("该账号需要重新登录")).font(.callout.weight(.semibold))
-                                Text(L10n.text("refresh token 已失效或被撤销。请重新添加/登录后再切换。"))
+                                Text(L10n.text("切换时会重新校验账号。若验证失败，请重新登录。"))
                                     .font(.caption)
                                     .foregroundStyle(RelayTheme.textMuted)
                                 if let detail = account.lastError, !detail.isEmpty {
@@ -221,7 +221,7 @@ private struct AccountDetailView: View {
                                 .foregroundStyle(RelayTheme.red)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.text("当前额度已耗尽")).font(.callout.weight(.semibold))
-                                Text(L10n.text("请等待额度重置后再切换，或先选择其他有额度的账号。"))
+                                Text(L10n.text("仍可切换账号。额度恢复前，新请求可能失败。"))
                                     .font(.caption)
                                     .foregroundStyle(RelayTheme.textMuted)
                             }
@@ -256,7 +256,7 @@ private struct AccountDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             HudLabel(
-                                text: account.isActive ? "恢复会话" : "会话接力",
+                                text: "会话接力",
                                 color: RelayTheme.accent
                             )
                             Spacer()
@@ -334,7 +334,7 @@ private struct AccountDetailView: View {
                                     Label(L10n.text("切换到此账号并恢复"), systemImage: "arrow.triangle.2.circlepath")
                                 }
                                 .buttonStyle(HudButtonStyle(primary: true))
-                                .disabled(account.needsRelogin || account.isExhausted || model.isSwitching || model.isOpeningProcess)
+                                .disabled(model.isSwitching || model.isOpeningProcess)
                             }
                             Button {
                                 model.requestOpenApp()
