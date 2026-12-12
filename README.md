@@ -23,11 +23,11 @@
 
 ## 下载与安装
 
-| 平台 | v0.6.0 下载 | 安装方式 |
+| 平台 | 正式版下载 | 安装方式 |
 | --- | --- | --- |
-| **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/CodexRelay-v0.6.0-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
-| **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/CodexRelay-v0.6.0-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
-| **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256` |
+| **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.1/CodexRelay-v0.6.1-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
+| **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.1/CodexRelay-v0.6.1-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
+| **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest/download/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256` |
 
 两端均已内置运行时。请先安装并登录 [Codex CLI](https://github.com/openai/codex) 和 Codex 桌面应用。Windows 如果缺少浏览器运行时，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 包未签名，Mac 包使用临时签名，未经 Apple 公证。
 

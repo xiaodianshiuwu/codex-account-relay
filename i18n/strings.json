@@ -2945,6 +2945,12 @@
     "zh-Hans": "账号名称已更新",
     "zh-Hant": "帳號名稱已更新"
   },
+  "账号已切换，未能确认原聊天已打开": {
+    "en": "Account switched; opening the original chat could not be confirmed",
+    "ja": "アカウントは切り替わりましたが、元のチャットが開いたことを確認できませんでした",
+    "zh-Hans": "账号已切换，未能确认原聊天已打开",
+    "zh-Hant": "帳號已切換，未能確認原聊天已開啟"
+  },
   "账号已切换，原聊天未续跑": {
     "en": "Account switched; original chat not continued",
     "ja": "アカウントは切り替わりましたが元のチャットは続行していません",

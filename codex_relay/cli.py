@@ -506,6 +506,8 @@ def _do_switch(
         progress=progress,
     )
     if json_output:
+        if result.get("thread_resume_error"):
+            result["thread_resume_error"] = tx(result["thread_resume_error"])
         _print_json(result)
     else:
         if not result.get("changed"):
@@ -560,7 +562,9 @@ def cmd_switch(args: argparse.Namespace, store: Store) -> int:
                 progress=_progress_emitter() if args.progress else None)
         except (RuntimeError, OSError, ValueError) as exc:
             raise RelayError(str(exc)) from exc
-        if result.get('continue_error'): result['continue_error'] = tx(result['continue_error'])
+        for error_key in ("thread_resume_error", "continue_error"):
+            if result.get(error_key):
+                result[error_key] = tx(result[error_key])
         _print_json(result)
         return EXIT_OK
     return _do_switch(
@@ -1257,7 +1261,12 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
     plan["action"] = "switched"
     plan["thread_id"] = switch_result.get("thread_id")
     prompt = str(getattr(args, "prompt", "") or "")
-    if prompt.strip() and plan.get("thread_id"):
+    if switch_result.get("thread_resume_error"):
+        plan["continued"] = False
+        plan["thread_resume_error"] = tx(switch_result["thread_resume_error"])
+        if prompt.strip():
+            plan["continue_error"] = plan["thread_resume_error"]
+    elif prompt.strip() and plan.get("thread_id"):
         try:
             guard = {"dispatch_guard": still_enabled} if getattr(args, "respect_settings", False) else {}
             plan['continued_turn_id'] = continue_desktop_thread(store, context, prompt, **guard)
@@ -1278,8 +1287,12 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
             print(t("已发送续跑提示词"))
         elif plan.get("continue_error"):
             print(t("续跑失败：{error}", error=plan["continue_error"]), file=sys.stderr)
+        elif plan.get("thread_resume_error"):
+            print(plan["thread_resume_error"], file=sys.stderr)
     # A switch without a resumable thread is still a successful switch; the
     # caller gets a clear warning instead of a false failure.
+    if plan.get("thread_resume_error"):
+        return EXIT_OK
     return EXIT_OK if plan.get("continued") or not prompt.strip() or not plan.get("thread_id") else EXIT_ERROR
 
 

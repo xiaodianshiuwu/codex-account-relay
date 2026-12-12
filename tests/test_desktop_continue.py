@@ -153,6 +153,30 @@ class ManualRelayTests(unittest.TestCase):
             self.assertTrue(change.call_args.args[1].confirmed_idle)
             self.assertFalse(change.call_args.args[1].force)
 
+    def test_manual_continuation_does_not_dispatch_after_ui_timeout(self):
+        from codex_relay.desktop_continue import switch_and_continue
+        from codex_relay.switch import SwitchOptions
+        from tests.helpers import make_auth, new_store
+
+        store = new_store()
+        store.add_profile("target", make_auth("target"))
+        with (
+            patch("codex_relay.desktop_continue.prepare_handoff", return_value={"thread_id": THREAD}),
+            patch("codex_relay.switch.preflight_processes", return_value=[]),
+            patch("codex_relay.usage.idle_check", return_value={"idle": True}),
+            patch("codex_relay.switch.switch",
+                  return_value={"changed": True, "ok": True, "thread_resume_error": "renderer fixture timeout"}),
+            patch("codex_relay.desktop_continue.continue_desktop_thread") as send,
+        ):
+            result = switch_and_continue(
+                store, SwitchOptions(target="target", thread=THREAD, verify=False, allow_chatgpt_restart=True),
+                "continue",
+            )
+        self.assertTrue(result["changed"])
+        self.assertFalse(result["continued"])
+        self.assertEqual(result["continue_error"], "renderer fixture timeout")
+        send.assert_not_called()
+
     def test_manual_switch_reports_partial_success_when_continuation_fails(self):
         from codex_relay.desktop_continue import switch_and_continue
         from codex_relay.switch import SwitchOptions

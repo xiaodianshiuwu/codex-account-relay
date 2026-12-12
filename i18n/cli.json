@@ -1475,6 +1475,12 @@
     "zh-Hans": "未检测到执行中的聊天",
     "zh-Hant": "未偵測到執行中的聊天"
   },
+  "未能确认原聊天已打开": {
+    "en": "Opening the original chat could not be confirmed.",
+    "ja": "元のチャットが開いたことを確認できませんでした。",
+    "zh-Hans": "未能确认原聊天已打开",
+    "zh-Hant": "未能確認原聊天已開啟"
+  },
   "未确认 ChatGPT 界面就绪，已取消恢复会话": {
     "en": "The ChatGPT interface did not become ready. Opening the conversation was canceled.",
     "ja": "ChatGPT の画面準備を確認できなかったため、会話を開く処理を中止しました。",
