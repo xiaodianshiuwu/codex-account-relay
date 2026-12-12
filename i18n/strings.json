@@ -1079,6 +1079,12 @@
     "zh-Hans": "在线",
     "zh-Hant": "線上"
   },
+  "填写续跑提示词后会先中断所选轮次，再切号并发送提示词。": {
+    "en": "A prompt interrupts the selected active turn before switching and continuing the chat.",
+    "ja": "入力すると対象の実行中のターンを中断し、切り替え後にメッセージを送信します。",
+    "zh-Hans": "填写续跑提示词后会先中断所选轮次，再切号并发送提示词。",
+    "zh-Hant": "填寫續跑提示詞後會先中斷所選輪次，再切換帳號並傳送提示詞。"
+  },
   "处理中…": {
     "en": "Working…",
     "ja": "処理中…",

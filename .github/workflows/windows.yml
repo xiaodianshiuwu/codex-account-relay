@@ -1,6 +1,8 @@
 name: Windows desktop
 on:
+  workflow_call:
   push:
+    branches: ['**']
     paths:
       - "windows/**"
       - "codex_relay/**"
@@ -21,11 +23,11 @@ jobs:
       CODEX_RELAY_TEST_MODE: "1"
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: "1.25.x"
           cache-dependency-path: windows/go.sum
@@ -54,7 +56,7 @@ jobs:
             Write-Host "$mode passed"
           }
           Get-FileHash dist/CodexRelay-Windows-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: CodexRelay-Windows-x64
           path: dist/CodexRelay-Windows-x64.zip

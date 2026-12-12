@@ -1,6 +1,13 @@
 # 使用与诊断
 
-支持 macOS 14+ SwiftUI App。以下 CLI 命令供内部诊断，后端位于：
+Windows 在解压后的 Codex Relay 目录打开 PowerShell，使用内置运行时。后续示例中的 `"$RELAY"` 可替换为 `& .\runtime\python.exe -X utf8 -m codex_relay.cli`。
+
+```powershell
+& .\runtime\python.exe -X utf8 -m codex_relay.cli doctor --json
+& .\runtime\python.exe -X utf8 -m codex_relay.cli guard status
+```
+
+macOS 14+ 在终端使用应用包内的后端。
 
 ```sh
 RELAY="/Applications/Codex Relay.app/Contents/Resources/codex-relay"

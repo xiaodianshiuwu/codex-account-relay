@@ -458,17 +458,33 @@ def login_in_isolated_home(
             kwargs = {}
             if os.name == "nt":
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-            result = subprocess.run(
-                executable_command(command),
-                stdout=sys.stderr if sys.stderr is not None and hasattr(sys.stderr, "fileno") and not isinstance(sys.stderr, io.StringIO) else subprocess.DEVNULL,
-                env=env,
-                timeout=timeout,
-                check=False,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                **kwargs,
-            )
+            cancel = os.environ.get("CODEX_RELAY_LOGIN_CANCEL")
+            if cancel and os.name == "nt":
+                with subprocess.Popen(executable_command(command), stdout=sys.__stderr__, stderr=sys.__stderr__,
+                                      stdin=subprocess.DEVNULL, env=env, **kwargs) as result:
+                    deadline = time.monotonic() + timeout
+                    while result.poll() is None:
+                        if Path(cancel).exists() or time.monotonic() >= deadline:
+                            subprocess.run(["taskkill.exe", "/T", "/F", "/PID", str(result.pid)],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs)
+                            if result.poll() is None:
+                                result.kill()
+                            if Path(cancel).exists():
+                                raise RelayError("Login cancelled")
+                            raise subprocess.TimeoutExpired(command, timeout)
+                        time.sleep(0.2)
+            else:
+                result = subprocess.run(
+                    executable_command(command),
+                    stdout=sys.stderr if sys.stderr is not None and hasattr(sys.stderr, "fileno") and not isinstance(sys.stderr, io.StringIO) else subprocess.DEVNULL,
+                    env=env,
+                    timeout=timeout,
+                    check=False,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    **kwargs,
+                )
         except subprocess.TimeoutExpired as exc:
             raise RelayError(f"登录超时（{timeout:.0f}s），未保存任何凭据") from exc
         except OSError as exc:

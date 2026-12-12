@@ -1,7 +1,9 @@
 name: internal-tests
 
 on:
+  workflow_call:
   push:
+    branches: ['**']
     paths:
       - "codex_relay/**"
       - "desktop_guard/**"
@@ -29,8 +31,8 @@ jobs:
   test-and-build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - name: Test core and CLI
@@ -74,7 +76,7 @@ jobs:
           python tools/smoke_bundle.py "$APP/Contents/Resources/codex-relay"
           ditto -c -k --keepParent "$APP" CodexRelay-macOS-arm64.zip
           shasum -a 256 CodexRelay-macOS-arm64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: CodexRelay-macOS-arm64
           path: CodexRelay-macOS-arm64.zip

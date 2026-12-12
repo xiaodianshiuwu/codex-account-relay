@@ -44,7 +44,7 @@ def dispatch(data):
 
     if op == "boot":
         return {"dict": {lang: Translator(lang).messages for lang in ("zh-Hans", "zh-Hant", "ja", "en")},
-                "version": __version__, "auto": load_auto_settings(),
+                "version": __version__, "testing": os.getenv("CODEX_RELAY_TEST_MODE") == "1", "auto": load_auto_settings(),
                 "prefs": load_config().get("windows_ui", {})}
     if op == "avatar":
         path = avatar_path(data["id"])
@@ -82,6 +82,8 @@ def dispatch(data):
         return load_auto_settings()
     if op == "auto":
         return call("auto", "--once", "--respect-settings", "--allow-chatgpt-restart", "--yes")
+    if op == "usage":
+        return call("usage")
     if op == "list":
         result = call("list", *(["--refresh"] if data.get("refresh") else []))
         for profile in result["profiles"]:

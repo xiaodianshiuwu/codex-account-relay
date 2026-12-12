@@ -319,6 +319,7 @@
 "在 ChatGPT 中打开会话" = "Open in ChatGPT";
 "在 ChatGPT 中打开会话？" = "Open the session in ChatGPT?";
 "在线" = "Online";
+"填写续跑提示词后会先中断所选轮次，再切号并发送提示词。" = "A prompt interrupts the selected active turn before switching and continuing the chat.";
 "处理中…" = "Working…";
 "备份" = "Backups";
 "备份: {path}" = "Backup: {path}";

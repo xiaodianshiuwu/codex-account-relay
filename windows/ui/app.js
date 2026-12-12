@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pending = new Map();
-let seq=0, busy=false, page="home", accounts=[], threads=[], status={}, report, settings, version, dict={}, query="", prefs={lang:"zh-Hans",quota:"remaining",theme:"system"};
+let loginID=0,seq=0, busy=false, page="home", accounts=[], threads=[], status={}, report, settings, version, dict={}, query="", prefs={lang:"zh-Hans",quota:"remaining",theme:"system"};
 const t = k => dict[prefs.lang]?.[k] || k;
 window.receiveRelay = (id,result) => {
   const job=pending.get(id);
@@ -13,15 +13,19 @@ window.receiveRelay = (id,result) => {
 function call(op, data={}){
   return new Promise((resolve,reject)=>{
     const id=++seq;
+    if(op==="add")loginID=id;
     pending.set(id,{resolve,reject});
     window.relayNative("__WINDOW_KEY__",id,{op,lang:prefs.lang,...data}).catch(e=>{pending.delete(id);reject(e)});
   });
 }
+window.loginLine=(id,line)=>{
+ if(id===loginID&&$("#login-log"))$("#login-log").textContent+=line.replace(/\x1b\[[0-9;]*m/g,"");
+};
 function notice(msg="",error=false){
   $("#notice").textContent=msg;
   $("#notice").className=error?"fail":"";
 }
-let guardData, host="", guardQuery="";
+let guardData, host="", guardQuery="", creator="";
 const pages={
  home:["概览","M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z"],
  accounts:["账号","M16 21v-2a6 6 0 0 0-12 0v2 M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 4q5 3 0 6 M18 14q4 1 4 6"],
@@ -45,7 +49,7 @@ function quota(a,key,small=false){
  return `<article class="quota"><div class="dial" style="--ink:${ink};--val:${shown}%"><b>${val}</b></div><div><small>${t(prefs.quota==="remaining"?"剩余额度":"已使用")}</small><h2>${title}</h2><small>${known?t("重置时间")+" "+when(w.resets_at):t("暂无数据")}</small></div></article>`;
 }
 function sessions(recent=false){
- const list=recent?threads.slice(0,6):threads.filter(s=>[s.title,s.id,s.cwd,s.creator_alias].join(" ").toLowerCase().includes(query.toLowerCase()));
+ const list=recent?threads.slice(0,6):threads.filter(s=>(!creator||s.creator_alias===creator)&&[s.title,s.id,s.cwd,s.creator_alias].join(" ").toLowerCase().includes(query.toLowerCase()));
  return list.map(s=>`<button class="item" data-op="inspect" data-i="${esc(s.id)}"><span class="symbol">↗</span><span><strong class="cut">${esc(s.title||s.id)}</strong><small class="cut">${esc(s.creator_alias)} · ${esc(s.cwd)}</small></span><small>${when(s.updated_at)}</small></button>`).join("")||`<p>${t("暂无会话")}</p>`;
 }
 function home(){
@@ -93,14 +97,15 @@ function guard(){
  if(!guardData)return "";
  const g=guardData.settings;
  const field=(k,title)=>`<label>${t(title)}<input type="number" name="${k}" required min="0" step="any" value="${g[k]}"></label>`;
- return `<div class="duo">${guardData.hosts.map(h=>`<article><h2>${esc(h.id==="local"?t("本机"):h.name)}</h2>
+ return `<div class="duo">${guardData.hosts.filter(h=>!host||h.id===host).map(h=>`<article><h2>${esc(h.id==="local"?t("本机"):h.name)}</h2>
  <small>${esc(h.reason||h.quotaReason||t(h.connected?"已连接":"未连接"))}</small>
- ${h.windows.map(w=>`<p>${w.windowDurationMins/60} h · ${t("剩余")} ${esc(w.remaining)}%</p>`).join("")}</article>`).join("")}</div>
+ ${h.windows.map(w=>`<p>${w.windowDurationMins/60} h · ${t("剩余")} ${esc(w.remaining)}% · ${when(w.resetsAt)}</p>`).join("")}
+ ${(h.forecast?.slots||[]).map(s=>`<small>${esc(t(s.label))} · ${when(s.start)}</small>`).join("")}</article>`).join("")}</div>
  ${guardData.warnings.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}
  <article><form id="guard-settings"><div class="trio">${field("threshold","停止阈值（%）")}${field("resumeRemaining","恢复阈值（%）")}${field("interval","检查间隔（秒）")}</div>
  <label>${t("续跑提示词")}<textarea name="continuation" required>${esc(g.continuation)}</textarea></label>${submit("保存设置")}</form></article>
  <p>${t("开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。")}</p>
- ${guardData.monitors.map((m,i)=>`<article class="row"><div><b>${esc(m.hostId)} · ${esc(m.displayPhase)}</b><p>${esc(m.threadId)} · ${esc(m.reason)}</p></div>${m.monitoring?button("guard-stop","停止守护",false,i):""}</article>`).join("")}
+ ${guardData.monitors.map((m,i)=>host&&m.hostId!==host?"":`<article class="row"><div><b>${esc(m.hostId)} · ${esc(m.displayPhase)}</b><p>${esc(m.threadId)} · ${esc(m.reason)}</p></div>${m.monitoring?button("guard-stop","停止守护",false,i):""}</article>`).join("")}
  <div class="duo">${select("host","主机",[["",t("所有主机")],...guardData.hosts.map(h=>[h.id,h.id==="local"?t("本机"):h.name])],host)}
  <label>${t("会话")}<input id="guard-query" value="${esc(guardQuery)}" placeholder="${t("搜索标题、目录、ID")}"></label></div>
  <article id="guard-list">${guardList()}</article>`;
@@ -135,9 +140,10 @@ function render(){
  $("nav").innerHTML=Object.entries(pages).map(([id,[k,d]])=>`<button data-op="${id}" title="${t(k)}" class="${id===page?"active":""}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${t(k)}</button>`).join("");
  $("footer").innerHTML=`<small>${t("当前账号")}</small><strong>${esc(current()?name(current()):"—")}</strong><small>v${esc(version)}</small>`;
  $("header").innerHTML=`<div><h1>${t(pages[page][0])}</h1><p>${t(status.desktop_running?"Codex 运行中":"Codex 未运行")}</p></div><div class="action">${button("reload","刷新")}${button("add","添加账号",true)}</div>`;
- $("section").innerHTML=({home,guard,accounts:accountList,auto:autoForm,settings:preferences,doctor,sessions:()=>`<input id="query" placeholder="${t("搜索标题、目录、ID")}" value="${esc(query)}"><article id="results">${sessions()}</article>`})[page]();
+ $("section").innerHTML=({home,guard,accounts:accountList,auto:autoForm,settings:preferences,doctor,sessions:()=>`<div class="duo"><label>${t("会话")}<input id="query" placeholder="${t("搜索标题、目录、ID")}" value="${esc(query)}"></label>${select("creator","创建者",[["",t("全部账号")],...accounts.map(a=>[a.alias,name(a)+" · "+a.alias])],creator)}</div><article id="results">${sessions()}</article>`})[page]();
 }
 function dialog(op,i,title,body,key){
+ if($("dialog").open)$("dialog").close();
  const f=$("dialog form");
  f.dataset.op=op; f.dataset.i=i;
  f.innerHTML=`<h2>${esc(title)}</h2>${body}<div class="action">${button("cancel","取消")}${submit(key)}</div>`;
@@ -147,6 +153,7 @@ async function reload(refresh=false){
  if(page==="guard")guardData=await call("guard");
  const results=await Promise.allSettled([call("list",{refresh}),call("sessions"),call("status")]);
  if(results[0].value)accounts=results[0].value.profiles;
+ if(!accounts.some(a=>a.alias===creator))creator="";
  if(results[1].value)threads=results[1].value.threads;
  if(results[2].value)status=results[2].value;
  render();
@@ -171,13 +178,23 @@ window.trayAction=(op,id)=>{
 };
 document.addEventListener("input",e=>{
  if(e.target.name==="desktop")for(const item of $("dialog").querySelectorAll("select,textarea,[name=idle]"))item.disabled=!e.target.checked;
+ if(e.target.name==="creator"){creator=e.target.value;$("#results").innerHTML=sessions()}
  if(e.target.id==="query"){query=e.target.value;$("#results").innerHTML=sessions()}
  if(e.target.id==="guard-query"){guardQuery=e.target.value;$("#guard-list").innerHTML=guardList()}
- if(e.target.name==="host"){host=e.target.value;$("#guard-list").innerHTML=guardList()}
+ if(e.target.name==="host"){host=e.target.value;
+  const form=$("#guard-settings"),values=new FormData(form);
+  render();
+  if(form.dataset.dirty){for(const [k,v] of values)$("#guard-settings").elements[k].value=v;$("#guard-settings").dataset.dirty="1"}}
 });
 document.addEventListener("click",e=>{
  const btn=e.target.closest("[data-op]:is(button)"); if(!btn)return;
  const {op,i}=btn.dataset;
+ if(op==="copy"){
+  const input=document.createElement("input");input.value=i;$("dialog").append(input);input.select();
+  try{if(document.execCommand("copy"))btn.textContent=t("操作完成")}finally{input.remove()}
+  return
+ }
+ if(op==="cancel-login"){window.cancelLogin?.("__WINDOW_KEY__",loginID);return}
  if(op==="cancel")return $("dialog").close();
  run(async()=>{
   if(op==="folder"||op==="docs"){await call(op,{confirmed:true});return}
@@ -191,29 +208,40 @@ document.addEventListener("click",e=>{
    dialog(op,i,btn.textContent,`<p>${esc(s.hostName||s.hostId)} · ${esc(s.name||s.threadId)}</p><p>${esc(s.id||s.threadId)}</p>
    <p>${t("开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。")}</p>`,btn.textContent);return
   }
-  if(op==="restart"){dialog(op,i,btn.textContent,threadPicker(threads[0]?.id||""),"我确认现在退出并重启 ChatGPT");return}
-  if(Object.hasOwn(pages,op)){if(op==="guard")guardData=await call("guard");page=op;render();$("main").scrollTop=0;return}
-  if(op==="sync"||op==="reload")return reload(op==="sync");
+  if(op==="restart"){$("dialog").close();dialog(op,i,btn.textContent,threadPicker(threads.some(s=>s.id===i)?i:threads[0]?.id||""),"我确认现在退出并重启 ChatGPT");return}
+  if(Object.hasOwn(pages,op)){if(op==="auto")settings=(await call("boot")).auto;if(op==="guard")guardData=await call("guard");page=op;render();$("main").scrollTop=0;return}
+  if(op==="sync"||op==="reload"){
+   if(page==="auto")settings=(await call("boot")).auto;
+   return reload(op==="sync");
+  }
   if(op==="diagnose"){report=await call("doctor");render();return}
   if(op==="add"||op==="capture"||op==="label"){
    const rename=op==="label";
-   dialog(op,i,btn.textContent,`<label>${t(rename?"重命名":"账号别名")}<input name="value" ${rename?"required":""} value="${rename?esc(name(accounts[i])):""}"></label>`,btn.textContent);return
+   dialog(op,i,btn.textContent,`<label>${t(rename?"重命名":"账号别名")}<input name="value" ${rename?"required":""} value="${rename?esc(name(accounts[i])):""}"></label>${op==="add"?check("device","使用设备码登录（浏览器不方便打开时）"):""}`,btn.textContent);return
   }
   if(op==="inspect"){
    const s=threads.find(s=>s.id===i);
    let m;
    try{const r=await call("inspect",{thread:i});m=r.metrics||{reason:r.reason}}catch(e){m={reason:e.message}}
+   const owner=accounts.findIndex(a=>a.alias===s.creator_alias);
+   const totals=m.totals||{};
+   const fields=[["输入",totals.input_tokens],["输出",totals.output_tokens],["推理",totals.reasoning_output_tokens],["请求",totals.requests],["加密推理项",m.reasoning_encrypted_items],["推理项总数",m.reasoning_items],["压缩检查点",m.compactions?.length],["累计缓存命中率",totals.cache_ratio!=null?totals.cache_ratio+"%":null]];
    dialog("open",i,s.title||i,`<p>${esc(s.cwd)}<br>${esc(s.model)} · ${esc(s.reasoning_effort)}<br>${esc(i)}</p>
     <b>${t("累计 Token")} · ${number(s.tokens_used)}</b><small>${esc(m.reason||m.size_human)} · ${t("缓存 Token")} ${number(m.totals?.cached_input_tokens)}</small>
-    <div class="duo">${Object.entries(m.totals||{}).map(([k,v])=>`<small>${esc(k)} · ${number(v)}</small>`).join("")}</div>
-    ${(m.turns||[]).map((r,n)=>`<small>#${n+1} · ${esc(JSON.stringify(r))}</small>`).join("")}`,"在 ChatGPT 中打开会话");return
+    <div class="action">${button("copy","复制 ID",false,esc(i))}${button("inspect","重新分析",false,esc(i))}
+    ${owner>=0&&!accounts[owner].active?button("creator-switch","切换账号",false,owner):button("restart","重启并打开",false,esc(i))}</div>
+    <div class="duo">${fields.map(([k,v])=>`<small>${t(k)} · ${number(v)}</small>`).join("")}</div>
+    ${(m.turns||[]).map((r,n)=>`<details><summary>#${n+1} · ${t("请求")} ${number(r.requests)} · ${t("命中")} ${number(r.total_cache_ratio)}%</summary>
+    <small>${t("首轮输入 Token")} ${number(r.first_input_tokens)} · ${t("首轮缓存命中率")} ${number(r.first_cache_ratio)}% · ${t("末轮缓存命中率")} ${number(r.last_cache_ratio)}%</small></details>`).join("")}`,"在 ChatGPT 中打开会话");return
   }
-  if(op==="switch"){
+  if(op==="switch"||op==="creator-switch"){
+   const selected=op==="creator-switch"?$("dialog form").dataset.i:"";
+   $("dialog").close();
    const a=accounts[i],activity=await call("activity");
-   dialog(op,i,t("切换账号")+" · "+name(a),`<p>${esc(a.email)}</p>${threadPicker("")}
+   dialog("switch",i,t("切换账号")+" · "+name(a),`<p>${esc(a.email)}</p>${threadPicker(selected)}
     ${check("desktop","重启并恢复",true)}
     <label>${t("切号后继续原聊天")}<textarea name="prompt" placeholder="${t("Windows 自动接力说明")}"></textarea></label>
-    <p>${t("勾选续跑时会先确认中断所选轮次；其他活动聊天仍会阻止切号。")}</p>
+    <p>${t("填写续跑提示词后会先中断所选轮次，再切号并发送提示词。")}</p>
     <p>${t("Windows 切换说明")}</p>${activity.idle?"":`<p class="warn">${t("其他聊天仍在运行或状态待核实，请查看检测详情。")}</p>${check("idle","我确认没有正在进行的聊天，仅跳过活动轮次检测")}`}`,"切换账号");
   }
  });
@@ -239,7 +267,8 @@ document.addEventListener("submit",e=>{
   if(d.get("prompt")?.trim()&&!d.get("thread"))throw Error(t("请选择聊天"));
   $("dialog").close();
   const value=d.get("value")?.trim();
-  const result=await call(op,{confirmed:true,prompt:d.get("prompt")||"",desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:((d.has("desktop")||op==="restart")?d.get("thread"):"")});
+  if(op==="add")$("#notice").innerHTML=button("cancel-login","取消登录")+"<pre id='login-log'></pre>";
+  const result=await call(op,{confirmed:true,device:d.has("device"),prompt:d.get("prompt")||"",desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:((d.has("desktop")||op==="restart")?d.get("thread"):"")});
   await reload();if(result.continue_error)throw Error(result.continue_error);return result.changed===false?t("目标账号已经是当前账号"):t("操作完成");
  });
 });
@@ -247,13 +276,35 @@ setInterval(async()=>{
  if(busy||$("dialog").open||page!=="guard"||$("form:focus-within")||$("#guard-query:focus"))return;
  try{
   const data=await call("guard-status");
-  if(page==="guard"&&!busy&&!$("dialog").open&&!$("form:focus-within")&&!$("#guard-query:focus")&&JSON.stringify(guardData.monitors)!==JSON.stringify(data)){
+  if(page==="guard"&&!busy&&!$("dialog").open&&!$("form:focus-within")&&!$("#guard-query:focus")&&!$("#guard-settings").dataset.dirty&&JSON.stringify(guardData.monitors)!==JSON.stringify(data)){
    guardData.monitors=data;
-   if(!$("#guard-settings").dataset.dirty)render()
+   render()
   }
  }catch(e){notice(e.message,true)}
 },5000);
 document.addEventListener("input",e=>{if(e.target.form?.id==="guard-settings")e.target.form.dataset.dirty="1"});
+function startSync(){
+ let updating=false,lastFull=0;
+ async function refresh(){
+  if(busy||updating||$("dialog").open||!accounts.length)return;
+  updating=true;
+  const full=Date.now()-lastFull>=300000;
+  try{
+   if(full)lastFull=Date.now();
+   const result=await (full?call("list",{refresh:true}):call("usage"));
+   if(busy||$("dialog").open)return;
+   const map=new Map(result.profiles.map(p=>[p.id,p]));
+   for(const a of accounts){
+    const fresh=map.get(a.id);
+    if(fresh)for(const k of ["usage","last_error","last_verified_at","status"])a[k]=fresh[k]
+   }
+   if(page==="home"||page==="accounts")render();
+  }catch(e){if(!busy)notice(e.message,true)}
+  finally{updating=false}
+ }
+ setTimeout(refresh,100);
+ setInterval(refresh,10000);
+}
 let timer;
 function schedule(){
  clearTimeout(timer);
@@ -273,4 +324,5 @@ function schedule(){
 run(async()=>{
  const boot=await call("boot");dict=boot.dict;settings=boot.auto;version=boot.version;
  Object.assign(prefs,boot.prefs);render();schedule();await reload();
+ if(!boot.testing)startSync();
 });

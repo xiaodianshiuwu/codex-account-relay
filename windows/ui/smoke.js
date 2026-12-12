@@ -22,7 +22,7 @@
     if (!document.querySelector('nav [data-op="'+id+'"].active') || !document.querySelector('section').children.length) throw Error(id);
   }
   await click("add");
-  if(!document.querySelector("dialog").open)throw Error("add");
+  if(!document.querySelector("dialog").open||!$("dialog [name=device]"))throw Error("add");
   await click("cancel");
   await click("accounts");
   const canvas=document.createElement("canvas");

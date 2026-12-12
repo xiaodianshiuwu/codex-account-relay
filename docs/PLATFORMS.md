@@ -1,24 +1,33 @@
-# Codex Relay 0.6 桌面端
+# 桌面平台与运行环境
 
-| 能力 | macOS 14+ | Windows x64 |
+Codex Relay 0.6.0 提供两个桌面包，共用账号、切号、会话、续跑回执和额度守护后端。请保留整个应用目录。两端均内置 Python 运行时。
+
+| 项目 | macOS 14+ · Apple Silicon | Windows · x64 |
 |---|---|---|
-| 桌面窗口 | SwiftUI，Apple Silicon 构建 | Go + Microsoft Edge WebView2 |
-| 隔离登录、捕获当前账号、显示名称、用量、诊断 | 支持 | 支持 |
-| 搜索会话、只读分析 JSONL / Zstandard 压缩记录 | 支持 | 支持 |
-| 手动切号和选择原会话 | 支持 | 桌面模式使用 Codex 注册的 URL，CLI 模式须先关闭桌面应用 |
-| 自动接力 | 可选续跑提示词 | 阈值切号，可指定恢复窗口，不自动发言 |
-| 中断、续跑回执、本机与 SSH 额度守护 | macOS 桌面 IPC | 暂无等价通信实现 |
-| 菜单栏、自定义头像 | 支持 | 暂无 |
-| 语言与外观 | 简中、繁中、英文、日文，浅色、深色、系统 | 同左 |
+| 界面 | SwiftUI | Go 与 [WebView2](https://github.com/jchv/go-webview2) |
+| 启动 | Codex Relay.app | CodexRelay.exe 与同目录的 runtime |
+| 快捷入口 | 菜单栏 | 系统托盘，左键显示，右键打开菜单 |
+| 原聊天连接 | CODEX_HOME 下的 ipc/ipc.sock | [Codex 命名管道](https://github.com/openai/codex/blob/main/codex-rs/tui/src/ide_context/ipc.rs) |
+| 独立额度守护 | 本机、SSH | 本机、SSH |
+| 守护记录 | ~/Library/Application Support/CodexDesktopGuard | %USERPROFILE%/.codex-relay/guard |
+| 自动接力入口 | 设置 | 自动接力 |
+| 签名 | ad-hoc 临时签名，未公证 | 未签名 |
 
-## Windows 安装与使用
+## 安装与使用
 
-解压整个 CodexRelay-Windows-x64.zip，保留 CodexRelay.exe 与 runtime 目录的相对位置。缺少 Microsoft Edge WebView2 Runtime 时，请安装 [微软提供的 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。电脑上需要能运行官方 Codex CLI。桌面恢复还需要安装 Codex 桌面端。不要把独立 ChatGPT 应用或命令行程序当作桌面端。
+安装并登录官方 Codex CLI 和 Codex 桌面应用。Windows 请先检查能否在终端运行 `codex --version`，需要时安装 [微软 WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。商店版 Codex 的应用目录与 CLI 可执行文件不同，可用 CODEX_RELAY_CODEX 指定 CLI。Windows 另有 CLI 切号模式，使用前先退出桌面应用。
 
-先在官方应用登录，再在账号页捕获，也可以添加另一个账号。数据保存在当前用户的 .codex-relay 目录。CODEX_RELAY_HOME 和 CODEX_HOME 可覆盖默认路径。只在本机使用这些文件，勿将数据目录打包分享。Windows 自动接力仅在窗口运行时按设置检查，需单独启用和授权重启。保存 Windows 自动接力设置会写入空提示词。未核实运行状态时自动切换会被阻止。
+两端支持捕获及隔离登录、设备码、重命名、自定义头像、额度同步、诊断、明暗主题和四种语言。可搜索会话、查看 JSONL 或 Zstandard 压缩记录的统计信息、恢复原聊天，或在切换时指定续跑提示词。账号仓库默认位于当前用户的 .codex-relay，使用本机文件保存，未额外加密。路径覆盖和数据管理见[操作说明](OPERATIONS.md)。
 
-## 开发与验证
+## 自动化的边界
 
-在仓库根目录用 Python 3.14 和 Go 1.23+ 执行 `python tools/build_windows.py`。该脚本校验 [Python 官方嵌入包](https://www.python.org/downloads/release/python-3147/) SHA-256，编译 WebView2 桌面程序并生成 dist/CodexRelay-Windows-x64.zip。窗口内资源直接嵌入 EXE，无 HTTP 服务。Go 依赖见 windows/go.mod 和 go.sum，绑定库见 [go-webview2](https://github.com/jchv/go-webview2)。
+- 关闭主窗口后，若程序仍驻留菜单栏或托盘，自动接力仍会检查。通过菜单退出程序可结束检查。独立守护要在守护页面单独停止。
+- 原聊天功能依赖正在运行的 Codex 桌面应用与兼容的本地接口。若目标未加载、仍在等待审批、协议已变化或发送回执不确定，先检查原聊天，再决定后续操作。
+- SSH 守护需本机有 OpenSSH 客户端、已确认的主机密钥及非交互式登录，远程主机需有兼容的 shell 和 Codex 代理。先在 Codex 中打开远程聊天。远程守护不替换本机或远程登录凭据。
+- 额度数据只参与自动选号和守护。手动切到零额度账号后，服务仍可能拒绝下一次请求。
 
-GitHub Actions 的 Windows desktop 任务在 windows-latest 上构建、解压、执行内置后端与 WebView2 测试，通过后上传压缩包。隔离测试使用模拟账号与聊天记录，不执行真实登录、真实进程退出、真实切号或业务消息发送。macOS 打包方式见 DEVELOPMENT.md。两端均未进行商业签名，macOS 使用 ad-hoc 签名。Linux、Tk 和旧安装脚本保留为历史源码。
+## 构建与验证
+
+Windows 在仓库根目录使用 Python 3.14 和 Go 1.23+ 执行 `python tools/build_windows.py`，脚本验证 [Python 嵌入包](https://www.python.org/downloads/release/python-3147/) 的 SHA-256。前端打入 EXE，通过标准输入输出连接本地后端，不启动 HTTP 服务。macOS 构建和发版见[开发说明](DEVELOPMENT.md)。
+
+CI 在两种系统上运行打包程序。命名管道、Unix socket、SSH 帧、工作轮次、凭据及额度使用隔离测试数据。Windows 的独立进程测试模拟引擎单步结果，另用状态机测试核对中断和恢复决策。未在真实账号、真实 SSH 主机或完整商店版桌面环境中验证登录、切号重启及消息发送。

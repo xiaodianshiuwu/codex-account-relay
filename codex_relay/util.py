@@ -211,16 +211,11 @@ def which_codex() -> Optional[str]:
         Path("/usr/local/bin/codex"),
     ]
     if sys.platform == "win32":
-        local = os.environ.get("LOCALAPPDATA")
-        if local:
-            candidates.extend(
-                [
-                    Path(local) / "Programs" / "Codex" / "codex.exe",
-                    Path(local) / "Programs" / "codex" / "codex.exe",
-                    Path(local) / "Microsoft" / "WindowsApps" / "codex.exe",
-                ]
-            )
-        candidates.extend([Path.home() / "AppData" / "Local" / "Programs" / "Codex" / "codex.exe"])
+        # The GUI executable in Programs/Codex is not the command line client.
+        candidates.extend([Path.home() / ".local" / "bin" / "codex.exe",
+                           Path.home() / ".codex" / "bin" / "codex.exe"])
+        if os.environ.get("APPDATA"):
+            candidates.append(Path(os.environ["APPDATA"]) / "npm" / "codex.cmd")
     for candidate in candidates:
         if candidate.exists():
             return str(candidate)

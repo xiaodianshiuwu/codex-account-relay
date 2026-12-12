@@ -25,7 +25,7 @@ class ReadOnlyServer(BoundedQueries):
         for key in ('OPENAI_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_API_KEY', 'OPENAI_BASE_URL'):
             env.pop(key, None)
         # No shell, no API key handling, no login mutation and no model runs.
-        command = [self.binary, 'app-server', '--stdio']
+        command = [self.binary, 'app-server', '--listen', 'stdio://']
         if os.name == 'nt':
             from codex_relay.util import executable_command
             command = executable_command(command)

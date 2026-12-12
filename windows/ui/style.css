@@ -52,3 +52,4 @@ dialog::backdrop{background:#090f235c;backdrop-filter:blur(5px)}
 textarea{min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;padding:12px;width:100%}
 .avatar img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
 dialog{overflow-wrap:anywhere}.item button{flex:none}label{min-width:0}.identity{min-width:0}
+#login-log{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
