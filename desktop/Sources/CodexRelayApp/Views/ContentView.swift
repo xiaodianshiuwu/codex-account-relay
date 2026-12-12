@@ -9,7 +9,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             SidebarView()
-                .navigationSplitViewColumnWidth(min: 230, ideal: 260, max: 300)
+                .navigationSplitViewColumnWidth(min: 205, ideal: 226, max: 275)
         } detail: {
             ZStack {
                 HudBackground()
@@ -17,6 +17,7 @@ struct ContentView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .tint(RelayTheme.accent)
         .environment(\.locale, preferences.language.locale)
         .preferredColorScheme(preferences.preferredColorScheme)
         .task {
@@ -51,15 +52,15 @@ struct ContentView: View {
                 } label: {
                     Label(L10n.text("外观"), systemImage: preferences.appearance.icon)
                 }
-                .help("切换暗色终端 / 亮色档案")
+                .help(L10n.text("切换外观"))
                 if model.isOpeningProcess {
                     ProgressView()
                         .controlSize(.small)
-                        .help("正在打开 ChatGPT")
+                        .help(L10n.text("正在打开 ChatGPT"))
                 } else if model.isRefreshingUsage {
                     ProgressView()
                         .controlSize(.small)
-                        .help("正在刷新账号用量")
+                        .help(L10n.text("正在刷新账号用量"))
                 } else if model.usageSyncError != nil {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(RelayTheme.red)
@@ -70,13 +71,13 @@ struct ContentView: View {
                 } label: {
                     Label(L10n.text("刷新"), systemImage: "arrow.clockwise")
                 }
-                .help("刷新账号与会话")
+                .help(L10n.text("刷新账号与会话"))
                 Button {
                     model.beginAddAccount()
                 } label: {
                     Label(L10n.text("添加账号"), systemImage: "person.badge.plus")
                 }
-                .help("添加另一个 ChatGPT 账号")
+                .help(L10n.text("添加另一个 ChatGPT 账号"))
             }
         }
         .sheet(isPresented: $model.showingAddSheet) {
@@ -135,7 +136,7 @@ struct ContentView: View {
 
     private var statusIndicator: some View {
         HStack(spacing: 5) {
-            Rectangle()
+            Circle()
                 .fill(model.status?.desktopRunning == true ? RelayTheme.green : RelayTheme.amber)
                 .frame(width: 6, height: 6)
             Text((model.status?.desktopRunning == true ? "Codex 运行中" : "Codex 未运行").localized(locale: locale))
@@ -145,7 +146,7 @@ struct ContentView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(RelayTheme.panelElevated)
-        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
 
@@ -162,12 +163,12 @@ struct ToastView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
         .background(RelayTheme.panelElevated)
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(alignment: .leading) {
             Rectangle().fill(RelayTheme.green).frame(width: 2)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(RelayTheme.line.opacity(0.75), lineWidth: 0.7)
         }
         .shadow(color: RelayTheme.shadow.opacity(0.35), radius: 8, y: 3)

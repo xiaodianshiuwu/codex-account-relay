@@ -82,7 +82,8 @@ struct PendingProcessAction: Identifiable {
 
 @MainActor
 final class AppModel: ObservableObject {
-    let backend = RelayBackend()
+    let backend: RelayBackend
+    let isReview: Bool
 
     @Published var accounts: [RelayAccount] = []
     @Published var sessions: [RelaySession] = []
@@ -130,7 +131,9 @@ final class AppModel: ObservableObject {
     private var started = false
     private var dataGeneration = 0
 
-    init() {
+    init(backend: RelayBackend = RelayBackend(), isReview: Bool = false) {
+        self.backend = backend
+        self.isReview = isReview
         if let argument = CommandLine.arguments.first(where: { $0.hasPrefix("--ui-smoke=") }),
            let section = SidebarSection(rawValue: String(argument.dropFirst("--ui-smoke=".count))) {
             self.section = section
@@ -141,11 +144,9 @@ final class AppModel: ObservableObject {
     var currentAccount: RelayAccount? {
         // auth.json is the source of truth for the account ChatGPT is actually
         // using. Prefer it over a stale `active` flag left in an old cache.
-        if let activeID = status?.auth?.accountId,
-           let account = accounts.first(where: { $0.accountId == activeID }) {
-            return account
-        }
-        return accounts.first(where: \.isActive) ?? status?.currentProfile
+        guard let status else { return accounts.first(where: \.isActive) }
+        guard let activeID = status.auth?.accountId else { return nil }
+        return accounts.first(where: { $0.accountId == activeID }) ?? status.currentProfile
     }
 
     var selectedAccount: RelayAccount? {
@@ -202,7 +203,7 @@ final class AppModel: ObservableObject {
     }
 
     func start(preferences: AppPreferences? = nil) {
-        guard !started else { return }
+        guard !started, !isReview else { return }
         started = true
         autoPreferences = preferences
         let backend = self.backend
@@ -271,7 +272,7 @@ final class AppModel: ObservableObject {
               !isSwitching,
               !isOpeningProcess,
               !isLaunchingProcessAction,
-              !isAdding,
+              !isAdding, !showingAddSheet,
               !isRefreshing,
               !isRefreshingUsage,
               pendingProcessAction == nil else {
@@ -295,9 +296,13 @@ final class AppModel: ObservableObject {
                     toast = L10n.format("已切换到 %@", target)
                 }
                 clearToastLater()
+                // The CLI transaction has finished. Both refresh functions reject
+                // reads while the check is marked running.
+                autoCheckRunning = false
                 await refreshAll(silent: true)
+                selectedAccountID = currentAccount?.id
                 await refreshActiveUsage(auto: true)
-            } else if result.action == "blocked" {
+            } else if result.action == "blocked" || ["no-candidate", "no-usable-candidate"].contains(result.reason ?? "") {
                 // Never show a modal from a background check; a toast keeps
                 // the user informed without interrupting their work.
                 switch result.reason {
@@ -436,7 +441,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshAll(silent: Bool = false) async {
-        guard !isRefreshing, !isRefreshingUsage, !isSwitching, !isOpeningProcess, !isLaunchingProcessAction, !isAdding, !autoCheckRunning else { return }
+        guard !isReview, !isRefreshing, !isRefreshingUsage, !isSwitching, !isOpeningProcess, !isLaunchingProcessAction, !isAdding, !autoCheckRunning else { return }
         isRefreshing = true
         defer { isRefreshing = false }
         let backend = self.backend
@@ -454,8 +459,11 @@ final class AppModel: ObservableObject {
             }
             status = newStatus
             sessions = newSessions
-            if selectedAccountID == nil {
-                selectedAccountID = accounts.first(where: \.isActive)?.id ?? accounts.first?.id
+            if !accounts.contains(where: { $0.id == selectedAccountID }) {
+                selectedAccountID = currentAccount?.id ?? accounts.first?.id
+            }
+            if let accountFilter, !accounts.contains(where: { $0.alias == accountFilter }) {
+                self.accountFilter = nil
             }
             if let selectedSessionID, !newSessions.contains(where: { $0.id == selectedSessionID }) {
                 self.selectedSessionID = nil
@@ -475,7 +483,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshUsage(silent: Bool = false) async {
-        guard !isRefreshingUsage, !isSwitching, !isAdding, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning else { return }
+        guard !isReview, !isRefreshingUsage, !isSwitching, !isAdding, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning else { return }
         isRefreshingUsage = true
         defer { isRefreshingUsage = false }
         let backend = self.backend
@@ -506,7 +514,7 @@ final class AppModel: ObservableObject {
     /// non-active accounts use the isolated app-server path. Callers pass
     /// `auto: true` for timers and `auto: false` for explicit user actions.
     func refreshUsageForAccount(_ account: RelayAccount, auto: Bool = true) async {
-        guard !isRefreshingUsage, !isSwitching, !isAdding, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning else { return }
+        guard !isReview, !isRefreshingUsage, !isSwitching, !isAdding, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning else { return }
         isRefreshingUsage = true
         defer { isRefreshingUsage = false }
         let backend = self.backend
@@ -610,7 +618,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshDoctor() async {
-        guard !isRefreshingDoctor else { return }
+        guard !isReview, !isRefreshingDoctor else { return }
         isRefreshingDoctor = true
         defer { isRefreshingDoctor = false }
         let backend = self.backend
@@ -627,7 +635,7 @@ final class AppModel: ObservableObject {
             clearToastLater()
             return
         }
-        guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
         guard !account.needsRelogin else {
             presentError(L10n.text("账号不可用"), L10n.format("%@ 需要重新登录，暂时不能切换。", account.preferredName))
             return
@@ -649,7 +657,7 @@ final class AppModel: ObservableObject {
             clearToastLater()
             return
         }
-        guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
         pendingProcessAction = PendingProcessAction(
             account: nil,
             threadID: threadID ?? bestThreadID,
@@ -665,7 +673,7 @@ final class AppModel: ObservableObject {
             clearToastLater()
             return
         }
-        guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
         let action = PendingProcessAction(account: pending.account, threadID: threadID ?? pending.threadID, kind: pending.kind, continuationPrompt: continuationPrompt, confirmedIdle: confirmedIdle)
         // Set the launch guard BEFORE clearing pendingProcessAction so the 1s
         // auto timer or another click cannot slip in during sheet dismissal.
@@ -835,7 +843,7 @@ final class AppModel: ObservableObject {
     }
 
     func beginAddAccount() {
-        guard !isSwitching, !isLaunchingProcessAction, !autoCheckRunning, pendingProcessAction == nil else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning, pendingProcessAction == nil else { return }
         addLog = []
         showingAddSheet = true
     }
@@ -881,15 +889,19 @@ final class AppModel: ObservableObject {
 
     func captureCurrentAccount() {
         guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction, !autoCheckRunning else { return }
+        guard !isAdding, !showingAddSheet else { return }
+        isAdding = true
         let alias = nextUniqueAlias(base: "captured")
         let backend = self.backend
         Task {
             do {
                 try await Task.detached { try backend.captureCurrent(alias: alias) }.value
+                isAdding = false
                 toast = L10n.format("当前账号已捕获为 %@", alias)
                 clearToastLater()
                 await refreshAll()
             } catch {
+                isAdding = false
                 presentError(L10n.text("捕获失败"), error.relayLocalizedDescription)
             }
         }
@@ -901,7 +913,7 @@ final class AppModel: ObservableObject {
             clearToastLater()
             return
         }
-        guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
         pendingProcessAction = PendingProcessAction(
             account: nil,
             threadID: threadID,
@@ -914,7 +926,7 @@ final class AppModel: ObservableObject {
     }
 
     func inspectSession(_ session: RelaySession, reportError: Bool = true) async {
-        guard inspectingSessionID == nil else { return }
+        guard !isReview, inspectingSessionID == nil else { return }
         inspectingSessionID = session.id
         inspectionErrors[session.id] = nil
         defer { inspectingSessionID = nil }
@@ -947,9 +959,6 @@ final class AppModel: ObservableObject {
            Date().timeIntervalSince(fetched) < 300 {
             return
         }
-        if inspectionErrors[session.id] != nil, inspections[session.id] != nil {
-            return
-        }
         await inspectSession(session, reportError: false)
     }
 
@@ -959,7 +968,7 @@ final class AppModel: ObservableObject {
             clearToastLater()
             return
         }
-        guard !isSwitching, !isOpeningProcess, !isLaunchingProcessAction else { return }
+        guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
         pendingProcessAction = PendingProcessAction(
             account: nil,
             threadID: bestThreadID,
@@ -1034,13 +1043,12 @@ final class AppModel: ObservableObject {
         showingError = true
     }
 
+    private var toastTask: Task<Void, Never>?
     private func clearToastLater() {
-        let current = toast
-        Task {
-            try? await Task.sleep(nanoseconds: 3_500_000_000)
-            if toast == current {
-                toast = nil
-            }
+        toastTask?.cancel()
+        toastTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(3.5)) } catch { return }
+            self?.toast = nil
         }
     }
 }

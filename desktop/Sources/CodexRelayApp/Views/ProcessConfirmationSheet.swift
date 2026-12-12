@@ -31,7 +31,7 @@ struct ProcessConfirmationSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 12) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(RelayTheme.amber.opacity(0.14))
                                 .frame(width: 44, height: 44)
                             Image(systemName: "exclamationmark.triangle.fill")
@@ -39,7 +39,7 @@ struct ProcessConfirmationSheet: View {
                                 .foregroundStyle(RelayTheme.amber)
                         }
                         .overlay {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(RelayTheme.amber.opacity(0.30), lineWidth: 0.7)
                         }
                         VStack(alignment: .leading, spacing: 3) {
@@ -56,7 +56,7 @@ struct ProcessConfirmationSheet: View {
                         Spacer()
                     }
 
-                    HazardStripe(color: RelayTheme.amber, height: 2)
+                    HudDivider()
                         .opacity(0.7)
 
                     if !action.kind.isOpen, let account = action.account, account.isExhausted || account.needsRelogin {
@@ -113,7 +113,7 @@ struct ProcessConfirmationSheet: View {
                                     KVRow(key: "操作", value: L10n.text("仅重启 ChatGPT，不切换账号"))
                                 }
                                 Picker(L10n.text("恢复会话"), selection: $selectedThreadID) {
-                                    Text(L10n.text("仅切换账号")).tag("none")
+                                    Text(L10n.text(action.kind.isRestart ? "仅重启 ChatGPT，不切换账号" : "仅切换账号")).tag("none")
                                     if selectedThreadID != "none" && !model.sessions.contains(where: { $0.id == selectedThreadID }) {
                                         Text(selectedThreadID).tag(selectedThreadID)
                                     }
@@ -162,16 +162,16 @@ struct ProcessConfirmationSheet: View {
                         }
                     }
 
-                    Toggle(isOn: $confirmed) {
-                        Text(action.confirmationLabel(locale: locale))
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(RelayTheme.text)
-                    }
-                    .toggleStyle(.switch)
-                    .tint(RelayTheme.amber)
-
                 }
             }
+            HudDivider()
+            Toggle(isOn: $confirmed) {
+                Text(action.confirmationLabel(locale: locale))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(RelayTheme.text)
+            }
+            .toggleStyle(.switch)
+            .tint(RelayTheme.amber)
 
             HStack(spacing: 8) {
                 Button(L10n.text("取消")) {
@@ -189,7 +189,11 @@ struct ProcessConfirmationSheet: View {
             }
         }
         .padding(22)
-        .frame(width: 650, height: 720)
+        .frame(width: 650, height: min(700, (NSScreen.main?.visibleFrame.height ?? 800) - 100))
+        .onChange(of: selectedThreadID) { _, value in
+            if value == "none" { continueAfterSwitch = false }
+            confirmed = false
+        }
         .background(HudBackground())
         .interactiveDismissDisabled()
         .task { if !action.kind.isOpen && !isPreview { await refreshActivity() } }
@@ -223,7 +227,7 @@ struct ProcessConfirmationSheet: View {
                 }
                 if !confirmedIdle {
                     Text(L10n.text("执行前会再次检测；检测结果只代表当前时刻。"))
-                        .font(.caption2).foregroundStyle(RelayTheme.textMuted)
+                        .font(.caption).foregroundStyle(RelayTheme.textMuted)
                 }
             }
         }

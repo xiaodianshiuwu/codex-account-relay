@@ -9,8 +9,8 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "https://www.python.org/ftp/python/3.13.12/python-3.13.12-embed-amd64.zip"
-SHA = "76f238f606250c87c6beac75dccd35ee99070a13490555936abb6cb64ecce3d0"
+URL = "https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip"
+SHA = "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15"
 
 
 def build():

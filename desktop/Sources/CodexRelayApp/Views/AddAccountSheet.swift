@@ -20,7 +20,7 @@ struct AddAccountSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(RelayTheme.accent.opacity(0.13))
                         .frame(width: 44, height: 44)
                     Image(systemName: "person.badge.plus")
@@ -28,7 +28,7 @@ struct AddAccountSheet: View {
                         .foregroundStyle(RelayTheme.accent)
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(RelayTheme.accent.opacity(0.25), lineWidth: 0.7)
                 }
 
@@ -50,8 +50,8 @@ struct AddAccountSheet: View {
                     .textFieldStyle(HudTextFieldStyle())
                     .disabled(model.isAdding)
                 Text(L10n.text("别名仅用于内部识别和历史 CLI 命令；列表优先显示账号真实名称。实际身份按 chatgpt_account_id 匹配。"))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.caption)
+                    .foregroundStyle(RelayTheme.textMuted)
             }
 
             Toggle(L10n.text("使用设备码登录（浏览器不方便打开时）"), isOn: $deviceAuth)
@@ -97,9 +97,9 @@ struct AddAccountSheet: View {
                         }
                         .frame(height: 140)
                         .background(RelayTheme.panel)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .strokeBorder(RelayTheme.line.opacity(0.65), lineWidth: 0.7)
                         }
                         .onChange(of: model.addLog.count) { _, count in
@@ -193,8 +193,8 @@ struct SwitchProgressSheet: View {
                         .font(.hudMono(9))
                         .foregroundStyle(RelayTheme.textMuted)
                     Text(L10n.text("· 正在处理，请保持 ChatGPT 运行"))
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .font(.caption)
+                        .foregroundStyle(RelayTheme.textMuted)
                     Spacer()
                 }
                 .frame(maxWidth: 380)
@@ -221,9 +221,9 @@ struct SwitchProgressSheet: View {
                 }
                 .frame(height: 145)
                 .background(RelayTheme.panel)
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(RelayTheme.line.opacity(0.65), lineWidth: 0.7)
                 }
                 .onChange(of: model.switchLog.count) { _, count in
@@ -236,8 +236,8 @@ struct SwitchProgressSheet: View {
             }
 
             Text(L10n.text("失败会自动恢复备份并重启 ChatGPT。"))
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .font(.caption)
+                .foregroundStyle(RelayTheme.textMuted)
         }
         .padding(24)
         .frame(width: 560, height: 460)

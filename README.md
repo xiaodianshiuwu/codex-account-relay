@@ -1,10 +1,12 @@
 # Codex Relay
 
-macOS 上的 Codex 多账号管理与原聊天额度守护工具。原生 SwiftUI 界面，内置后端；支持简体中文、繁體中文、English、日本語。
+macOS 与 Windows 双端 Codex 多账号管理、额度和会话分析工具。内置运行时，支持简体中文、繁體中文、English、日本語。
+
+**0.6 开发版**　[平台差异与安装方法](docs/PLATFORMS.md) · [Windows 测试构建](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml)。Windows x64 可在切换后重开会话。中断原轮次、发送续跑文字和独立守护目前只在 macOS 提供。下方使用流程以 macOS 为例。
 
 [下载最新版本](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest) · [使用说明](docs/OPERATIONS.md) · [开发与验证](docs/DEVELOPMENT.md) · [English](#english)
 
-## 两种工作方式
+## 工作方式
 
 | 目标 | 使用入口 | 行为 |
 |---|---|---|
@@ -98,7 +100,7 @@ python3 tools/build_strings.py --check
 python3 tools/i18n_audit.py --json
 ```
 
-CLI 是 App 的内部后端，不单独发布。Windows、Linux 和 Tk 源码作为历史实现保留，不属于支持及发布范围。
+CLI 是 App 的内部后端，不单独发布。Windows 版通过 Actions 提供测试包。Linux 和 Tk 源码作为历史实现保留。
 
 ## 验证边界
 
@@ -120,7 +122,7 @@ Codex Relay combines account management and original-chat quota monitoring in a 
 - **Upgrade:** legacy `enabled=true` does not grant restart permission. Review the separate permission and exact target chat.
 - Four UI languages, shared persistent settings, atomic credentials and state, retained backups, durable operation receipts. Credential files are private local files, not an encrypted vault.
 
-Download the macOS SwiftUI archive and checksum file from [Releases](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest). Apple Silicon is the verified build target; the app is ad-hoc signed and not notarized. Windows/Linux/Tk sources are historical and unsupported.
+Download the macOS SwiftUI archive and checksum file from [Releases](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest). Apple Silicon is the verified build target; the app is ad-hoc signed and not notarized. Windows x64 builds use WebView2 and support account handoff and reopening chats. Original-chat interruption, automatic messages and quota monitoring require macOS.
 
 Validation includes isolated switch/rollback and original-chat protocol tests, plus live read-only local/SSH discovery. **No real account switch, ChatGPT restart, or business-chat continuation was performed in this audit.** Desktop IPC compatibility is checked at runtime and may change with app updates.
 

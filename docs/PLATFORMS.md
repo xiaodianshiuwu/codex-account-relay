@@ -1,31 +1,24 @@
-# 平台支持
+# Codex Relay 0.6 桌面端
 
-## 唯一支持范围
+| 能力 | macOS 14+ | Windows x64 |
+|---|---|---|
+| 桌面窗口 | SwiftUI，Apple Silicon 构建 | Go + Microsoft Edge WebView2 |
+| 隔离登录、捕获当前账号、显示名称、用量、诊断 | 支持 | 支持 |
+| 搜索会话、只读分析 JSONL / Zstandard 压缩记录 | 支持 | 支持 |
+| 手动切号和选择原会话 | 支持 | 桌面模式使用 Codex 注册的 URL，CLI 模式须先关闭桌面应用 |
+| 自动接力 | 可选续跑提示词 | 阈值切号，可指定恢复窗口，不自动发言 |
+| 中断、续跑回执、本机与 SSH 额度守护 | macOS 桌面 IPC | 暂无等价通信实现 |
+| 菜单栏、自定义头像 | 支持 | 暂无 |
+| 语言与外观 | 简中、繁中、英文、日文，浅色、深色、系统 | 同左 |
 
-| 能力 | 支持状态 |
-|---|---|
-| macOS 14+ SwiftUI App | 支持并发布 |
-| App 内置 Codex Relay 后端 | 随 App 打包 |
-| Codex CLI | 外部依赖，需用户安装并登录 |
-| Windows / Linux 桌面端 | **不支持、不发布** |
-| macOS 13 / Tk 回退 | **不支持、不发布** |
-| 独立 CLI / wheel | 仅内部源码与开发用途，不单独发布 |
+## Windows 安装与使用
 
-从 0.4.0 起，Codex Relay 只面向 **macOS 14+ 的 SwiftUI App**。发布资产只包含 `CodexRelay-<version>-macOS-SwiftUI.zip`，其中 `Codex Relay.app` 内含 Relay 后端，不要求用户另外安装 Python 包或 `codex-relay` 可执行文件。
+解压整个 CodexRelay-Windows-x64.zip，保留 CodexRelay.exe 与 runtime 目录的相对位置。缺少 Microsoft Edge WebView2 Runtime 时，请安装 [微软提供的 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。电脑上需要能运行官方 Codex CLI。桌面恢复还需要安装 Codex 桌面端。不要把独立 ChatGPT 应用或命令行程序当作桌面端。
 
-## 验证状态
+先在官方应用登录，再在账号页捕获，也可以添加另一个账号。数据保存在当前用户的 .codex-relay 目录。CODEX_RELAY_HOME 和 CODEX_HOME 可覆盖默认路径。只在本机使用这些文件，勿将数据目录打包分享。Windows 自动接力仅在窗口运行时按设置检查，需单独启用和授权重启。保存 Windows 自动接力设置会写入空提示词。未核实运行状态时自动切换会被阻止。
 
-- macOS 14+：Python 测试、Swift 测试、SwiftUI 构建、App 自检、默认窗口下的会话页/账号页实机检查已完成。
-- App 内置后端：发布构建验证了 `Contents/Resources/codex-relay` 存在且可执行。
-- Windows/Linux：**不再属于支持范围，未做目标机验收**。
-- macOS 13/Tk：**不再属于支持范围，未做目标机验收**。
+## 开发与验证
 
-## 保留的历史代码
+在仓库根目录用 Python 3.14 和 Go 1.23+ 执行 `python tools/build_windows.py`。该脚本校验 [Python 官方嵌入包](https://www.python.org/downloads/release/python-3147/) SHA-256，编译 WebView2 桌面程序并生成 dist/CodexRelay-Windows-x64.zip。窗口内资源直接嵌入 EXE，无 HTTP 服务。Go 依赖见 windows/go.mod 和 go.sum，绑定库见 [go-webview2](https://github.com/jchv/go-webview2)。
 
-`portable/`、`codex_relay/portable_gui.py`、Windows/Linux 安装脚本和独立 CLI wheel 构建仍保留在仓库中，目的是保留历史实现和内部后端代码，不代表继续提供产品支持。它们可能随代码重构而过时，不应作为下载、安装或验收入口。
-
-## 未覆盖的发布事项
-
-- Apple Developer ID 公证和正式签名。
-- 自动更新。
-- 多用户、企业分发和 App Store 分发。
+GitHub Actions 的 Windows desktop 任务在 windows-latest 上构建、解压、执行内置后端与 WebView2 测试，通过后上传压缩包。隔离测试使用模拟账号与聊天记录，不执行真实登录、真实进程退出、真实切号或业务消息发送。macOS 打包方式见 DEVELOPMENT.md。两端均未进行商业签名，macOS 使用 ad-hoc 签名。Linux、Tk 和旧安装脚本保留为历史源码。

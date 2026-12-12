@@ -111,7 +111,7 @@ public struct RelayAccount: Decodable, Identifiable, Hashable {
     public var maxUsedPercent: Double {
         guard let usage else { return 0 }
         if usage.rateLimitReachedType != nil || usage.ordinaryUsageAllowed == false { return 100 }
-        return max(usage.primary?.usedPercent ?? 0, usage.secondary?.usedPercent ?? 0)
+        return [usage.primary, usage.secondary].compactMap { $0?.livePercent }.max() ?? 0
     }
     public var isExhausted: Bool { maxUsedPercent >= 100 }
     public var statusLabel: String {
@@ -181,6 +181,12 @@ public struct RelayUsageWindow: Decodable, Hashable {
         self.usedPercent = usedPercent
         self.windowMinutes = windowMinutes
         self.resetsAt = resetsAt
+    }
+
+    public var livePercent: Double? {
+        guard let usedPercent, (0...100).contains(usedPercent),
+              resetDate.map({ $0 > Date() }) ?? true else { return nil }
+        return usedPercent
     }
 
     public var resetDate: Date? {
@@ -307,6 +313,8 @@ public struct RelayDoctorCheck: Decodable, Identifiable, Hashable {
 }
 
 public struct RelayInspectReport: Decodable {
+    public let available: Bool?
+    public let reason: String?
     public let thread: RelaySession?
     public let metrics: RelayMetrics?
 }

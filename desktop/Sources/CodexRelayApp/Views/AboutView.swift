@@ -8,30 +8,8 @@ struct AboutView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .center, spacing: 16) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [RelayTheme.accent, RelayTheme.purple],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .frame(width: 66, height: 66)
-                        Rectangle()
-                            .stroke(RelayTheme.onAccent.opacity(0.35), lineWidth: 1)
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(RelayTheme.onAccent)
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(RelayTheme.accent.opacity(0.35), lineWidth: 0.8)
-                    }
-
+                    RelayMark(size: 66)
                     VStack(alignment: .leading, spacing: 4) {
-                        HudLabel(text: "06 / 系统信息", color: RelayTheme.accent)
                         Text("Codex Relay")
                             .font(.hudDisplay(30))
                             .foregroundStyle(RelayTheme.text)
@@ -40,12 +18,9 @@ struct AboutView: View {
                             .foregroundStyle(RelayTheme.textMuted)
                         Text(L10n.format("桌面版 %@", AppVersion.display))
                             .font(.hudLabel(8))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(RelayTheme.textMuted)
                     }
                     Spacer()
-                    HazardStripe(color: RelayTheme.amber, height: 3)
-                        .frame(width: 100)
-                        .opacity(0.7)
                 }
 
                 RelayCard {

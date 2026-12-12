@@ -624,6 +624,9 @@ def cmd_restart(args: argparse.Namespace, store: Store) -> int:
             print(t("未触碰任何进程或凭据。实际执行请加 --allow-chatgpt-restart。"))
         return EXIT_OK
     _confirm_restart_permission(args, "重启")
+    if not codex_env.IS_WINDOWS:
+        from .switch import _check_local_monitors
+        _check_local_monitors()
     if not args.force:
         progress("idle", t("正在确认没有执行中的轮次"))
         idle = idle_check(store, window_seconds=45.0)
@@ -1856,6 +1859,7 @@ def _configure_stdio() -> None:
 def _extract_lang(argv: List[str]) -> Optional[str]:
     value = None
     for index, arg in enumerate(argv):
+        if arg == "--": break
         if arg == "--lang" and index + 1 < len(argv):
             value = argv[index + 1]
         elif arg.startswith("--lang="):

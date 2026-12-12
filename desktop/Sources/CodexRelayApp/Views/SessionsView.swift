@@ -42,7 +42,7 @@ struct SessionsView: View {
                                 session: session,
                                 creatorName: model.preferredName(forAlias: session.creatorAlias),
                                 selected: model.selectedSessionID == session.id,
-                                isActiveAccount: session.creatorAlias == model.currentAccount?.alias
+                                isActiveAccount: session.creatorAlias != nil && session.creatorAlias == model.currentAccount?.alias
                             ) {
                                 model.selectedSessionID = session.id
                             }
@@ -73,7 +73,6 @@ struct SessionsView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HudLabel(text: "03 / 会话档案", color: RelayTheme.accent)
                     Text(L10n.text("会话"))
                         .font(.hudDisplay(24))
                         .foregroundStyle(RelayTheme.text)
@@ -107,9 +106,9 @@ struct SessionsView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .background(RelayTheme.panelElevated)
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(RelayTheme.line.opacity(0.65), lineWidth: 0.7)
             }
 
@@ -139,7 +138,7 @@ struct SessionsView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
                 .background(RelayTheme.panelElevated)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -167,18 +166,17 @@ private struct SessionRow: View {
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(RelayTheme.text)
                         .lineLimit(1)
+                    Spacer(minLength: 2)
                     if isActiveAccount {
-                        StatusBadge(text: "当前账号", color: RelayTheme.green)
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(RelayTheme.green)
+                            .help(L10n.text("当前账号"))
                     }
-                    Spacer(minLength: 4)
-                    Text(session.shortID)
-                        .font(.hudMono(8))
-                        .foregroundStyle(.tertiary)
                 }
                 HStack(spacing: 8) {
-                    Label(creatorName ?? L10n.text("未归属"), systemImage: "person.crop.circle")
+                    Label(creatorName ?? L10n.text("未归属"), systemImage: "person.crop.circle").lineLimit(1)
                     Text("·")
-                    Text(session.updatedLocal ?? "-")
+                    Text(session.updatedLocal ?? "-").lineLimit(1)
                     Spacer()
                 }
                 .font(.hudLabel(8))
@@ -186,9 +184,9 @@ private struct SessionRow: View {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").font(.system(size: 9))
                     Text(session.cwd ?? "-")
-                        .font(.caption2)
+                        .font(.caption)
                         .lineLimit(1)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(RelayTheme.textMuted)
                 }
             }
             .padding(.horizontal, 9)
@@ -198,14 +196,9 @@ private struct SessionRow: View {
                     ? RelayTheme.accent.opacity(0.10)
                     : (hovering ? RelayTheme.hover : Color.clear)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-            .overlay(alignment: .leading) {
-                Rectangle()
-                    .fill(selected ? RelayTheme.accent : Color.clear)
-                    .frame(width: 2)
-            }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(selected ? RelayTheme.accent.opacity(0.30) : Color.clear, lineWidth: 0.7)
             }
             .contentShape(Rectangle())
@@ -262,6 +255,7 @@ private struct SessionDetailView: View {
                     }
                 }
 
+                if let error = inspectionError, inspection?.metrics != nil { analysisErrorCard(error) }
                 if let metrics = inspection?.metrics {
                     analysisHeader
                     metricsView(metrics)
@@ -286,7 +280,7 @@ private struct SessionDetailView: View {
             await model.autoInspectSession(session)
         }
         .onChange(of: model.inspectingSessionID) { _, running in
-            if running == nil, inspection == nil, inspectionError == nil {
+            if running == nil, inspectionError == nil, model.selectedSessionID == session.id {
                 Task { await model.autoInspectSession(session) }
             }
         }
@@ -322,7 +316,7 @@ private struct SessionDetailView: View {
         RelayCard {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(RelayTheme.accent.opacity(0.12))
                         .frame(width: 38, height: 38)
                     Image(systemName: "waveform.path.ecg")
@@ -416,7 +410,7 @@ private struct SessionDetailView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 13) {
             ZStack {
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(RelayTheme.accent.opacity(0.12))
                     .frame(width: 46, height: 46)
                 Image(systemName: "bubble.left.and.text.bubble.right")
@@ -424,7 +418,7 @@ private struct SessionDetailView: View {
                     .foregroundStyle(RelayTheme.accent)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(RelayTheme.accent.opacity(0.25), lineWidth: 0.7)
             }
 
@@ -534,7 +528,7 @@ private struct SessionDetailView: View {
                                     .font(.hudMono(10, weight: .medium))
                                     .foregroundStyle(RelayTheme.text)
                                 Text(compaction.timestamp ?? "-")
-                                    .font(.caption2)
+                                    .font(.caption)
                                     .foregroundStyle(RelayTheme.textMuted)
                                 Spacer()
                                 Text(L10n.format("%d 项", compaction.itemCount ?? 0))
@@ -681,8 +675,8 @@ private struct SessionDetailView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(subtitle.localized(locale: locale))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.caption)
+                    .foregroundStyle(RelayTheme.textMuted)
             }
         }
     }
@@ -696,15 +690,15 @@ private struct SessionDetailView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.62)
             Text(subtitle.localized(locale: locale))
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .font(.caption)
+                .foregroundStyle(RelayTheme.textMuted)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RelayTheme.panelElevated.opacity(0.72))
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(RelayTheme.line.opacity(0.55), lineWidth: 0.6)
         }
     }

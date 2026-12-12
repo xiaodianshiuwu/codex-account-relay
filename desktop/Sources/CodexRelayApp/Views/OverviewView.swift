@@ -6,213 +6,123 @@ struct OverviewView: View {
     @EnvironmentObject private var preferences: AppPreferences
     @Environment(\.locale) private var locale
 
-    private let columns = [
-        GridItem(.adaptive(minimum: 280, maximum: 420), spacing: 16, alignment: .top)
-    ]
-
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                pageHeader
-                safetyBanner
+            VStack(alignment: .leading, spacing: 17) {
+                HStack {
+                    HudSectionTitle(title: "概览", subtitle: "账号、额度与原会话接力状态")
+                    Spacer()
+                    if model.isRefreshing || model.isRefreshingUsage { ProgressView().controlSize(.small) }
+                    Button { Task { await model.refreshUsage() } } label: {
+                        Label(L10n.text("刷新用量"), systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(HudButtonStyle(primary: true))
+                    .disabled(model.isRefreshingUsage || model.isSwitching || model.isOpeningProcess)
+                }
+
                 if let error = model.usageSyncError {
                     HudNotice(color: RelayTheme.red) {
-                        HStack(spacing: 9) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(RelayTheme.red)
-                            Text(L10n.format("额度同步失败：%@", error))
-                                .font(.caption)
-                                .foregroundStyle(RelayTheme.textMuted)
-                            Spacer()
-                        }
+                        Label(L10n.format("额度同步失败：%@", error), systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(RelayTheme.red).textSelection(.enabled)
                     }
                 }
                 if let auth = model.unmanagedAuth {
                     unmanagedBanner(auth)
-                }
-                if let account = model.currentAccount, account.needsRelogin {
-                    reloginBanner(account)
-                } else if let account = model.currentAccount, account.hasSyncError, model.usageSyncError == nil {
-                    HudNotice(color: RelayTheme.amber) {
-                        HStack(spacing: 9) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(RelayTheme.amber)
-                            Text(L10n.format("额度同步失败：%@", account.lastError ?? L10n.text("请检查网络后重试，切换时会自动重新校验。")))
-                                .font(.caption)
-                                .foregroundStyle(RelayTheme.textMuted)
+                } else if let account = model.currentAccount {
+                    identity(account)
+                    if account.needsRelogin { reloginBanner(account) }
+                    HStack(spacing: 16) {
+                        gauge("5 小时额度", account.usage?.primary, color: RelayTheme.accent)
+                        gauge("每周额度", account.usage?.secondary, color: RelayTheme.green)
+                    }
+                } else {
+                    RelayCard {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(L10n.text("未登录 Codex")).font(.title2.bold())
+                                Text(L10n.text("请先在 ChatGPT/Codex 中登录，或添加账号。")).foregroundStyle(RelayTheme.textMuted)
+                            }
                             Spacer()
+                            Button(L10n.text("添加账号")) { model.beginAddAccount() }.buttonStyle(HudButtonStyle(primary: true))
                         }
                     }
                 }
 
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
-                    currentAccountCard
-                    usageCard(
-                        title: "5 小时额度",
-                        window: model.currentAccount?.usage?.primary
-                    )
-                    usageCard(
-                        title: "每周额度",
-                        window: model.currentAccount?.usage?.secondary
-                    )
-                    systemCard
+                if preferences.autoContinueEnabled && preferences.autoAllowRestart {
+                    HudNotice(color: RelayTheme.amber) {
+                        Label(L10n.format("自动接力已启用：剩余额度低于 %d%% 时将自动切换账号并重启 ChatGPT。可在设置页随时关闭。",
+                                          Int(preferences.autoRemainingThreshold)), systemImage: "bolt.fill")
+                    }
                 }
-
-                quickActions
                 recentSessions
+                systemCard
             }
-            .padding(24)
-            .frame(maxWidth: 1120, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .center)
-        }
-        .background(Color.clear)
+            .padding(26)
+            .frame(maxWidth: 1100)
+            .frame(maxWidth: .infinity)
+        }.foregroundStyle(RelayTheme.text)
     }
 
-    private var isAutoRestartActive: Bool {
-        preferences.autoContinueEnabled && preferences.autoAllowRestart
-    }
-
-    private var safetyBanner: some View {
-        HudNotice(color: isAutoRestartActive ? RelayTheme.amber : RelayTheme.accent) {
-            HStack(spacing: 10) {
-                Image(systemName: isAutoRestartActive ? "bolt.badge.automatic.fill" : "hand.raised.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(isAutoRestartActive ? RelayTheme.amber : RelayTheme.accent)
-                Text(
-                    isAutoRestartActive
-                        ? L10n.format(
-                            "自动接力已启用：剩余额度低于 %d%% 时将自动切换账号并重启 ChatGPT。可在设置页随时关闭。",
-                            Int(preferences.autoRemainingThreshold)
-                        )
-                        : L10n.text("安全模式：工具不会在后台自动启停 ChatGPT。每次切换/重启/打开会话都必须先确认，CLI 需显式 --allow-chatgpt-restart。")
-                )
-                .font(.caption)
-                .foregroundStyle(RelayTheme.textMuted)
-                Spacer()
-            }
-        }
-    }
-
-    private var pageHeader: some View {
-        HStack(alignment: .center) {
-            HudSectionTitle(
-                code: "01 / 概览",
-                title: "概览",
-                subtitle: "账号、额度与原会话接力状态"
-            )
-            Spacer()
-            if model.isRefreshing || model.isRefreshingUsage {
-                ProgressView().controlSize(.small)
-            }
-            if let last = model.lastUsageSync {
-                Text(L10n.format("同步 // %@", last.localizedString(locale: Locale(identifier: preferences.language.rawValue))))
-                    .font(.hudLabel(8))
-                    .foregroundStyle(RelayTheme.textMuted)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var currentAccountCard: some View {
-        RelayCard {
-            VStack(alignment: .leading, spacing: 12) {
+    private func identity(_ account: RelayAccount) -> some View {
+        HStack(spacing: 14) {
+            AccountAvatar(account: account, size: 56)
+            VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    HudLabel(text: "当前账号", color: RelayTheme.accent)
-                    Spacer()
-                    if let account = model.currentAccount {
-                        StatusBadge(
-                            text: account.isActive ? "当前" : "仓库",
-                            color: RelayTheme.accent,
-                            icon: "checkmark"
-                        )
-                    }
+                    Text(account.displayName(locale: locale)).font(.hudDisplay(21)).lineLimit(1)
+                    StatusBadge(text: "当前账号", color: RelayTheme.accent)
                 }
-                if let account = model.currentAccount {
-                    HStack(spacing: 12) {
-                        avatar(account)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(account.displayName(locale: locale))
-                                .font(.hudDisplay(19))
-                                .lineLimit(1)
-                            Text("\(account.email ?? "-") · \(account.plan?.uppercased() ?? "-")")
-                                .font(.hudLabel(8))
-                                .tracking(0.8)
-                                .foregroundStyle(RelayTheme.textMuted)
-                                .lineLimit(1)
-                        }
+                Text([account.email, account.plan?.uppercased()].compactMap { $0 }.joined(separator: " · "))
+                    .font(.callout).foregroundStyle(RelayTheme.textMuted).lineLimit(1)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 7) {
+                HStack {
+                    Button { model.selectedAccountID = account.id; model.section = .accounts } label: {
+                        Label(L10n.text("账号"), systemImage: "person.2")
                     }
-                    HudDivider()
-                    KVRow(key: "账号 ID", value: account.accountId ?? "-", monospaced: true)
-                    KVRow(
-                        key: "refresh token",
-                        value: account.isHealthy ? L10n.text("有效/可续期") : account.statusLabel.localized(locale: locale)
-                    )
-                    KVRow(key: "最近校验", value: RelayFormat.localTimestamp(account.lastVerifiedAt ?? account.usage?.checkedAt, locale: locale))
-                } else if let auth = model.status?.auth {
-                    Text(auth.email ?? "-").font(.hudDisplay(19))
-                    Text("\(auth.plan ?? "-") · \(auth.accountId ?? "-")")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(L10n.text("该账号尚未纳入账号仓库，切换前请先捕获。"))
-                        .font(.caption)
-                        .foregroundStyle(RelayTheme.orange)
-                } else {
-                    Text(L10n.text("未登录 Codex")).font(.hudDisplay(19))
-                    Text(L10n.text("请先在 ChatGPT/Codex 中登录，或添加账号。"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Button { model.requestRestart() } label: {
+                        Label(L10n.text("重启并恢复"), systemImage: "arrow.counterclockwise")
+                    }
+                }.buttonStyle(HudButtonStyle())
+                Text(L10n.format("校验 // %@", RelayFormat.localTimestamp(account.lastVerifiedAt ?? account.usage?.checkedAt, locale: locale)))
+                    .font(.caption).foregroundStyle(RelayTheme.textMuted)
+            }
+        }
+        .padding(21)
+        .background(LinearGradient(colors: [RelayTheme.panel, RelayTheme.accent.opacity(0.10)],
+                                   startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 19))
+        .overlay { RoundedRectangle(cornerRadius: 19).strokeBorder(RelayTheme.accent.opacity(0.16)) }
+    }
+
+    private func gauge(_ title: String, _ window: RelayUsageWindow?, color: Color) -> some View {
+        let value = window?.percent(for: preferences.quotaDisplayMode)
+        let level = window?.clampedUsedPercent ?? 0
+        let ink = level >= 95 ? RelayTheme.red : level >= 80 ? RelayTheme.amberFill : color
+        return RelayCard {
+            HStack(spacing: 18) {
+                ZStack {
+                    Circle().stroke(RelayTheme.track, lineWidth: 8)
+                    if let value, value > 0 {
+                        Circle().trim(from: 0, to: value / 100)
+                            .stroke(ink, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    Text(value.map { String(format: "%.0f%%", $0) } ?? "—")
+                        .font(.hudDisplay(23)).foregroundStyle(RelayTheme.text)
+                }.frame(width: 80, height: 80).padding(5)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.text(preferences.quotaDisplayMode.title)).font(.caption).foregroundStyle(ink)
+                    Text(L10n.text(title)).font(.hudDisplay(18))
+                    if let reset = window?.resetDate, value != nil {
+                        Text(L10n.format("重置 // %@", reset.localizedString(locale: locale))).font(.caption).foregroundStyle(RelayTheme.textMuted)
+                    } else if value == nil {
+                        Text(L10n.text("暂无数据")).font(.caption).foregroundStyle(RelayTheme.textMuted)
+                    }
                 }
             }
         }
     }
 
-    private func avatar(_ account: RelayAccount) -> some View {
-        AccountAvatar(account: account, size: 44)
-    }
-
-    private func usageCard(title: String, window: RelayUsageWindow?) -> some View {
-        RelayCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 4) {
-                    HudLabel(text: title, color: RelayTheme.textMuted)
-                    Text("// \(model.currentAccount?.preferredName ?? "-")")
-                        .font(.hudLabel())
-                        .foregroundStyle(RelayTheme.textMuted)
-                    Spacer()
-                    Image(systemName: "gauge.with.dots.needle.50percent")
-                        .foregroundStyle(RelayTheme.accent.opacity(0.7))
-                }
-                if let window {
-                    let used = window.clampedUsedPercent
-                    let shown = window.percent(for: preferences.quotaDisplayMode)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(shown.map { String(format: "%.0f", $0) } ?? "-")
-                            .font(.hudDisplay(42))
-                            .foregroundStyle(RelayTheme.quotaBarColor(usedPercent: used, mode: preferences.quotaDisplayMode))
-                        Text("%").font(.hudMono(14, weight: .bold)).foregroundStyle(RelayTheme.textMuted)
-                        Text(preferences.quotaDisplayMode.shortTitle.localized(locale: locale))
-                            .font(.hudLabel(8))
-                            .foregroundStyle(RelayTheme.textMuted)
-                        Spacer()
-                        Text(window.displayWindowLabel(locale: locale))
-                            .font(.hudLabel(8))
-                            .foregroundStyle(RelayTheme.textMuted)
-                    }
-                    UsageBar(title: preferences.quotaDisplayMode.title, window: window, mode: preferences.quotaDisplayMode, showsModeLabel: false)
-                    if let verified = model.currentAccount?.lastVerifiedAt ?? model.currentAccount?.usage?.checkedAt {
-                        Text(L10n.format("校验 // %@", RelayFormat.localTimestamp(verified, locale: locale)))
-                            .font(.hudLabel(8))
-                            .foregroundStyle(.tertiary)
-                    }
-                } else {
-                    Text(L10n.text("暂无数据")).font(.hudLabel(10)).foregroundStyle(RelayTheme.amber)
-                    Text(L10n.text("点击“刷新用量”通过官方接口读取。"))
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-        }
-    }
 
     private var systemCard: some View {
         RelayCard {
@@ -248,44 +158,13 @@ struct OverviewView: View {
         }
     }
 
-    private var quickActions: some View {
-        RelayCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HudLabel(text: "快捷操作", color: RelayTheme.accent)
-                HStack(spacing: 10) {
-                    actionButton("刷新用量", icon: "gauge.with.dots.needle.50percent") {
-                        Task { await model.refreshUsage() }
-                    }
-                    actionButton("重启并恢复", icon: "arrow.clockwise.circle") {
-                        model.requestRestart()
-                    }
-                    actionButton("打开最近会话", icon: "arrow.up.forward.app") {
-                        model.requestOpenApp()
-                    }
-                    actionButton("诊断", icon: "stethoscope") {
-                        model.section = .diagnostics
-                        Task { await model.refreshDoctor() }
-                    }
-                    Spacer()
-                }
-                .disabled(model.isSwitching || model.isOpeningProcess)
-            }
-        }
-    }
-
-    private func actionButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title.localized(locale: locale), systemImage: icon)
-        }
-        .buttonStyle(HudButtonStyle(primary: false))
-    }
-
     private var recentSessions: some View {
         RelayCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    HudLabel(text: "最近会话", color: RelayTheme.accent)
+                    Text(L10n.text("最近会话")).font(.title3.bold())
                     Spacer()
+                    Button(L10n.text("打开最近会话")) { model.requestOpenApp() }.buttonStyle(HudButtonStyle(compact: true))
                     Button(L10n.text("查看全部")) {
                         model.section = .sessions
                     }
@@ -296,24 +175,27 @@ struct OverviewView: View {
                 } else {
                     ForEach(model.sessions.prefix(6)) { session in
                         Button {
+                            model.accountFilter = nil
+                            model.searchText = ""
                             model.selectedSessionID = session.id
                             model.section = .sessions
                         } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: "bubble.left.and.text.bubble.right")
-                                    .foregroundStyle(.secondary)
+                                Image(systemName: "bubble.left")
+                                    .foregroundStyle(RelayTheme.accent).frame(width: 32, height: 32)
+                                    .background(RelayTheme.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(session.displayTitle(locale: locale))
                                         .font(.callout.weight(.medium))
                                         .lineLimit(1)
                                     Text(L10n.format("%@ · %@", session.creatorAlias ?? L10n.text("未归属"), session.updatedLocal ?? "-"))
-                                        .font(.caption2)
+                                        .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Text(session.shortID)
                                     .font(.caption2.monospaced())
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(RelayTheme.textMuted)
                             }
                             .contentShape(Rectangle())
                             .padding(.vertical, 4)

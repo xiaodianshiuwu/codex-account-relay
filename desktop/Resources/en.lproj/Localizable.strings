@@ -31,18 +31,10 @@
 "--last 与显式会话 ID 不能同时使用" = "--last cannot be combined with an explicit session ID";
 "--threshold 与 --remaining-threshold 只能指定一个" = "Specify only one of --threshold and --remaining-threshold.";
 "// 账号与会话接力" = "// Account & Session Handoff";
-"01 / 概览" = "01 / Overview";
-"02 / 账号" = "02 / Accounts";
-"03 / 会话档案" = "03 / Sessions";
-"04 / 诊断" = "04 / Diagnostics";
-"05 / 设置" = "05 / Settings";
-"06 / 系统信息" = "06 / System Info";
 "1 个进程" = "1 process";
 "1 周" = "1 week";
-"1 周 · %@ %@" = "1 week · %@ %@";
 "5 小时" = "5 hours";
 "5 小时 {primary} · 1 周 {secondary}" = "5h {primary} · 1w {secondary}";
-"5 小时 · %@ %@" = "5 hours · %@ %@";
 "5 小时%@ %@ · 1 周%@ %@" = "5 hours %@ %@ · 1 week %@ %@";
 "5 小时额度" = "5-hour quota";
 "5小时%@ %.0f%%" = "5h %@ %.0f%%";
@@ -149,7 +141,6 @@
 "主窗口不是可识别的小时额度，暂不操作" = "Primary window is not a recognized hourly quota; no action taken";
 "主题" = "Theme";
 "亮色" = "Light";
-"亮色档案" = "Light theme";
 "仅切换账号" = "Switch account only";
 "仅打开会话" = "Open session only";
 "仅文件" = "File only";
@@ -230,7 +221,6 @@
 "切换前最后一轮:" = "Last turn before the switch:";
 "切换前没有 auth.json，已移除新写入的文件" = "There was no auth.json before the switch; the newly written file was removed.";
 "切换后发送到原会话的续跑提示词；空字符串表示不续跑" = "Prompt sent to the original thread after switching; an empty string disables continuation.";
-"切换后界面会立即更新；语言偏好会在下次启动时保持。" = "The interface updates immediately and the language preference is remembered.";
 "切换后第一轮:" = "First turn after the switch:";
 "切换外观" = "Switch appearance";
 "切换失败" = "Switch failed";
@@ -238,7 +228,6 @@
 "切换完成" = "Switch complete";
 "切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。" = "The switch will replace auth.json for new CLI processes; ChatGPT will not be restarted.";
 "切换并恢复" = "Switch and restore";
-"切换暗色终端 / 亮色档案" = "Switch between dark and light themes";
 "切换期间不要操作 ChatGPT。" = "Do not interact with ChatGPT during the switch.";
 "切换策略" = "Switch strategy";
 "切换账号" = "Switch account";
@@ -310,7 +299,6 @@
 "可留空，自动使用 accountN" = "Leave blank to use accountN";
 "同一 CODEX_HOME 只允许一个写者；检测到其他 Codex 进程时会拒绝切换。" = "Only one writer is allowed per CODEX_HOME; switching is refused when another Codex process is detected.";
 "同步" = "Sync";
-"同步 // %@" = "Sync time // %@";
 "同步失败" = "Sync failed";
 "同步用量失败" = "Failed to sync quota";
 "名称不能为空" = "Name is required";
@@ -356,7 +344,6 @@
 "存在非窗口额度限制" = "A non-window quota restriction is active";
 "存在额外账户限制，需在 Codex 中检查" = "Additional account limits require inspection in Codex";
 "守护设置" = "Guard settings";
-"安全模式：工具不会在后台自动启停 ChatGPT。每次切换/重启/打开会话都必须先确认，CLI 需显式 --allow-chatgpt-restart。" = "Safety mode: the tool never starts or stops ChatGPT in the background. Every switch, restart, or session open requires confirmation and the CLI requires --allow-chatgpt-restart.";
 "安全边界" = "Safety boundaries";
 "安全重启 ChatGPT App 并恢复会话" = "Safely restart the ChatGPT app and restore the session";
 "安装、认证、进程、数据库、网络与切换记录" = "Installation, authentication, processes, databases, network, and switch history";
@@ -453,7 +440,6 @@
 "当前额度已耗尽" = "Current quota is exhausted";
 "当前：%@ · %@" = "Current: %@ · %@";
 "影响 Token、缓存和推理等大数字的显示方式；简写只改变展示，不改变统计数据。" = "Controls how large Token, cache, and reasoning numbers are shown. Compact mode only changes display, not statistics.";
-"快捷操作" = "Quick actions";
 "总 Token（输入 + 输出）" = "Total tokens (input + output)";
 "总缓存" = "Total cached";
 "恢复会话" = "Restore session";
@@ -536,7 +522,6 @@
 "无法读取认证文件：{path}（{error}）" = "Cannot read the auth file: {path} ({error})";
 "无法转换为 PNG 图片。" = "Could not convert the image to PNG.";
 "日本語" = "日本語";
-"日本語インターフェース" = "Japanese interface";
 "显式允许因恢复会话而退出/重启 ChatGPT" = "Explicitly allow quitting/restarting ChatGPT to restore the session";
 "显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）" = "Explicitly allow quitting/restarting ChatGPT during auto handoff (advisory by default)";
 "显式允许退出/重启 ChatGPT（非交互/自动化必须提供）" = "Explicitly allow quitting/restarting ChatGPT (required for non-interactive/automated runs)";
@@ -555,7 +540,6 @@
 "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。" = "Cannot switch accounts yet. These chats are running or their status is unconfirmed:\n{detail}\nWait for them to finish. To continue a chat, select it and enable continuation in the switch confirmation. The account has not changed.";
 "暂未核验聊天持久性，请在 Codex 中打开原聊天后刷新" = "Persistence not verified; open the original chat in Codex and refresh";
 "暗色" = "Dark";
-"暗色终端" = "Dark theme";
 "更换头像" = "Change avatar";
 "更换头像…" = "Change avatar…";
 "更新时间" = "Updated";
@@ -571,7 +555,6 @@
 "最近校验" = "Last verified";
 "最近轮次: {requests} 请求 · 首轮输入 {input} · 首轮缓存 {cached} ({ratio}%) · 末轮缓存 {last_cached} ({last_ratio}%)" = "Latest turn: {requests} requests · first input {input} · first cached {cached} ({ratio}%) · last cached {last_cached} ({last_ratio}%)";
 "有" = "Yes";
-"有效/可续期" = "Valid / refreshable";
 "有结构化额度耗尽错误" = "The turn has a structured quota-exhaustion error";
 "服务器仍报告额度限制，等待状态刷新" = "Service still reports a quota restriction; waiting for an update";
 "未刷新" = "Not refreshed";
@@ -680,11 +663,9 @@
 "活动账号每 10 秒同步；上次同步 %@。" = "Active account syncs every 10 seconds; last sync %@.";
 "活动账号每 10 秒同步；启动时及每 5 分钟全量刷新。" = "Active account syncs every 10 seconds; full refresh runs on launch and every 5 minutes.";
 "浅色" = "Light";
-"浅色档案界面" = "Light theme interface";
 "浏览器中请选择要添加的那个账号。" = "In the browser, choose the account you want to add.";
 "浏览器打开后，请选择要添加的那个 ChatGPT 账号。" = "After the browser opens, choose the ChatGPT account to add.";
 "深色" = "Dark";
-"深色战术终端" = "Dark tactical theme";
 "添加 ChatGPT 账号" = "Add ChatGPT account";
 "添加/重新登录" = "Add / sign in again";
 "添加另一个 ChatGPT 账号" = "Add another ChatGPT account";
@@ -696,10 +677,8 @@
 "清理残留临时目录" = "Clean up leftover temp directories";
 "清除手动配置，恢复自动发现" = "Clear manual settings and restore automatic discovery";
 "源文件仍可能包含凭据；确认不再需要后请自行安全删除。" = "The source file may still contain credentials; delete it securely once you no longer need it.";
-"点击“刷新用量”通过官方接口读取。" = "Click “Refresh quota” to read it through the official API.";
 "点击开始后会在浏览器打开官方登录页。请选择要添加的那个账号；建议使用无痕窗口，避免又登进当前账号。" = "A browser will open the official sign-in page. Choose the account to add; an incognito window is recommended to avoid signing in to the active account again.";
 "点击更换或恢复头像" = "Click to change or reset the avatar";
-"版本 %@" = "Version %@";
 "版本：{version}" = "Version: {version}";
 "状态" = "Status";
 "状态数据库" = "State database";
@@ -751,7 +730,6 @@
 "等待桌面端状态同步" = "Waiting for desktop state synchronization";
 "等待桌面端确认中断状态" = "Waiting for the desktop interrupt state";
 "简体中文" = "简体中文";
-"简体中文界面" = "Simplified Chinese interface";
 "简写" = "Compact";
 "简写 K/M/B" = "Compact (K/M/B)";
 "系统" = "System";
@@ -759,7 +737,6 @@
 "累计 Token" = "Total tokens";
 "累计缓存命中率" = "Overall cache hit rate";
 "繁體中文" = "繁體中文";
-"繁體中文介面" = "Traditional Chinese interface";
 "结果: {failures} 个失败 · {warnings} 个警告 · {state}" = "Result: {failures} failed · {warnings} warnings · {state}";
 "继续" = "Continue";
 "续跑前状态改变，消息未发送，请检查原聊天" = "State changed before continuation; message not sent";
@@ -841,7 +818,6 @@
 "诊断安装、认证、进程、数据库、网络" = "Diagnose installation, authentication, processes, databases, and network";
 "该会话已压缩为 .zst，当前只读分析器未内置 zstd 解压：{name}。" = "This session is compressed as .zst and the read-only analyzer has no built-in zstd support: {name}.";
 "该聊天已有监控进程；不会重复启动" = "A monitor already owns this chat; no duplicate start";
-"该账号尚未纳入账号仓库，切换前请先捕获。" = "Capture this account before switching to it.";
 "该账号的 refresh token 已被撤销或失效。切换前请重新登录。" = "This account's refresh token is revoked or invalid. Sign in again before switching.";
 "该账号的凭据已与当前活动账号隔离保存。" = "This account's credentials are stored in isolation from the active account.";
 "该账号需要重新登录" = "This account needs to sign in again";
@@ -921,12 +897,11 @@
 "选择一张图片作为 %@ 的头像" = "Choose an image for %@'s avatar";
 "选择一条原会话；切换后会重启 ChatGPT，并用目标账号打开同一会话。" = "Choose an original session. Switching restarts ChatGPT and opens the same session with the target account.";
 "选择原聊天" = "Select original chat";
-"选择后会立即应用到主窗口、弹窗、状态颜色和设置页。" = "Applies immediately to the main window, sheets, status colors, and settings.";
 "选择所有额度卡和进度条统一使用的显示方式。原始数据始终按「已使用百分比」读取，切换显示不会改变额度含义。" = "Choose how all quota cards and progress bars are displayed. Raw data is still read as used percent; changing the display does not change its meaning.";
 "选择账号头像" = "Choose account avatar";
 "选项" = "Options";
 "逐轮缓存" = "Per-turn cache";
-"逐轮缓存 // 最近 %d 轮" = "Per-turn cache // last %d turns";
+"逐轮缓存 // 最近 %d 轮" = "Per-turn cache · last %d turns";
 "逐轮缓存命中率" = "Per-turn cache hit rate";
 "通过" = "Pass";
 "通过隔离 app-server 拉取最新用量" = "Fetch the latest usage through an isolated app-server";
@@ -949,12 +924,11 @@
 "重新启动 App 失败：{error}" = "Failed to restart the app: {error}";
 "重新检测" = "Check again";
 "重置" = "Reset";
-"重置 // %@" = "Reset time // %@";
+"重置 // %@" = "Reset time · %@";
 "重置时间" = "Resets";
 "重试" = "Retry";
 "错误" = "Error";
 "阈值和间隔必须是有限数字" = "Thresholds and interval must be finite numbers";
-"随 macOS 自动切换" = "Follow macOS automatically";
 "需要处理" = "Needs attention";
 "需要重新登录" = "Sign in again";
 "需重新登录" = "Sign-in required";

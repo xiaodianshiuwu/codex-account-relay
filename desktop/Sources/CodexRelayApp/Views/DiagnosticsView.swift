@@ -147,7 +147,7 @@ struct DiagnosticsView: View {
                                         .foregroundStyle(RelayTheme.text)
                                     Spacer()
                                     Text(process.started ?? "-")
-                                        .font(.caption2)
+                                        .font(.caption)
                                         .foregroundStyle(RelayTheme.textMuted)
                                 }
                                 .padding(.vertical, 2)
@@ -171,7 +171,6 @@ struct DiagnosticsView: View {
     private var header: some View {
         HStack(alignment: .center) {
             HudSectionTitle(
-                code: "04 / 诊断",
                 title: "诊断",
                 subtitle: "安装、认证、进程、数据库、网络与切换记录"
             )

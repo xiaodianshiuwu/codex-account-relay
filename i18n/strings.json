@@ -113,42 +113,6 @@
     "zh-Hans": "// 账号与会话接力",
     "zh-Hant": "// 帳號與工作階段接力"
   },
-  "01 / 概览": {
-    "en": "01 / Overview",
-    "ja": "01 / 概要",
-    "zh-Hans": "01 / 概览",
-    "zh-Hant": "01 / 概覽"
-  },
-  "02 / 账号": {
-    "en": "02 / Accounts",
-    "ja": "02 / アカウント",
-    "zh-Hans": "02 / 账号",
-    "zh-Hant": "02 / 帳號"
-  },
-  "03 / 会话档案": {
-    "en": "03 / Sessions",
-    "ja": "03 / セッション",
-    "zh-Hans": "03 / 会话档案",
-    "zh-Hant": "03 / 工作階段檔案"
-  },
-  "04 / 诊断": {
-    "en": "04 / Diagnostics",
-    "ja": "04 / 診断",
-    "zh-Hans": "04 / 诊断",
-    "zh-Hant": "04 / 診斷"
-  },
-  "05 / 设置": {
-    "en": "05 / Settings",
-    "ja": "05 / 設定",
-    "zh-Hans": "05 / 设置",
-    "zh-Hant": "05 / 設定"
-  },
-  "06 / 系统信息": {
-    "en": "06 / System Info",
-    "ja": "06 / システム情報",
-    "zh-Hans": "06 / 系统信息",
-    "zh-Hant": "06 / 系統資訊"
-  },
   "1 个进程": {
     "en": "1 process",
     "ja": "1 個のプロセス",
@@ -161,23 +125,11 @@
     "zh-Hans": "1 周",
     "zh-Hant": "1 週"
   },
-  "1 周 · %@ %@": {
-    "en": "1 week · %@ %@",
-    "ja": "1週間 · %@ %@",
-    "zh-Hans": "1 周 · %@ %@",
-    "zh-Hant": "1 週 · %@ %@"
-  },
   "5 小时": {
     "en": "5 hours",
     "ja": "5時間",
     "zh-Hans": "5 小时",
     "zh-Hant": "5 小時"
-  },
-  "5 小时 · %@ %@": {
-    "en": "5 hours · %@ %@",
-    "ja": "5時間 · %@ %@",
-    "zh-Hans": "5 小时 · %@ %@",
-    "zh-Hant": "5 小時 · %@ %@"
   },
   "5 小时%@ %@ · 1 周%@ %@": {
     "en": "5 hours %@ %@ · 1 week %@ %@",
@@ -472,12 +424,6 @@
     "ja": "ライト",
     "zh-Hans": "亮色",
     "zh-Hant": "淺色"
-  },
-  "亮色档案": {
-    "en": "Light theme",
-    "ja": "ライトテーマ",
-    "zh-Hans": "亮色档案",
-    "zh-Hant": "淺色主題"
   },
   "仅切换账号": {
     "en": "Switch account only",
@@ -779,12 +725,6 @@
     "zh-Hans": "切换到该账号并重启 ChatGPT，随后恢复最近会话？",
     "zh-Hant": "切換到該帳號並重新啟動 ChatGPT，隨後恢復最近工作階段？"
   },
-  "切换后界面会立即更新；语言偏好会在下次启动时保持。": {
-    "en": "The interface updates immediately and the language preference is remembered.",
-    "ja": "切り替えるとすぐに反映され、次回起動時も言語設定が保持されます。",
-    "zh-Hans": "切换后界面会立即更新；语言偏好会在下次启动时保持。",
-    "zh-Hant": "切換後介面會立即更新；語言偏好會在下次啟動時保留。"
-  },
   "切换外观": {
     "en": "Switch appearance",
     "ja": "外観を切り替え",
@@ -814,12 +754,6 @@
     "ja": "切り替えて復元",
     "zh-Hans": "切换并恢复",
     "zh-Hant": "切換並恢復"
-  },
-  "切换暗色终端 / 亮色档案": {
-    "en": "Switch between dark and light themes",
-    "ja": "ダークテーマとライトテーマを切り替え",
-    "zh-Hans": "切换暗色终端 / 亮色档案",
-    "zh-Hant": "切換深色／淺色主題"
   },
   "切换期间不要操作 ChatGPT。": {
     "en": "Do not interact with ChatGPT during the switch.",
@@ -1067,12 +1001,6 @@
     "zh-Hans": "同步",
     "zh-Hant": "同步"
   },
-  "同步 // %@": {
-    "en": "Sync time // %@",
-    "ja": "同期日時 // %@",
-    "zh-Hans": "同步 // %@",
-    "zh-Hant": "同步時間 // %@"
-  },
   "同步失败": {
     "en": "Sync failed",
     "ja": "同期に失敗しました",
@@ -1282,12 +1210,6 @@
     "ja": "監視設定",
     "zh-Hans": "守护设置",
     "zh-Hant": "守護設定"
-  },
-  "安全模式：工具不会在后台自动启停 ChatGPT。每次切换/重启/打开会话都必须先确认，CLI 需显式 --allow-chatgpt-restart。": {
-    "en": "Safety mode: the tool never starts or stops ChatGPT in the background. Every switch, restart, or session open requires confirmation and the CLI requires --allow-chatgpt-restart.",
-    "ja": "安全モード：ChatGPT をバックグラウンドで自動起動・終了しません。切り替え、再起動、セッションを開くたびに確認が必要で、CLI には --allow-chatgpt-restart の明示が必要です。",
-    "zh-Hans": "安全模式：工具不会在后台自动启停 ChatGPT。每次切换/重启/打开会话都必须先确认，CLI 需显式 --allow-chatgpt-restart。",
-    "zh-Hant": "安全模式：工具不會在背景自動啟停 ChatGPT。每次切換/重新啟動/開啟工作階段都必須先確認，CLI 需明確加上 --allow-chatgpt-restart。"
   },
   "安全边界": {
     "en": "Safety boundaries",
@@ -1558,12 +1480,6 @@
     "ja": "Token、キャッシュ、推論などの大きな数値の表示方法を変更します。短縮表示は見た目だけで、統計値は変わりません。",
     "zh-Hans": "影响 Token、缓存和推理等大数字的显示方式；简写只改变展示，不改变统计数据。",
     "zh-Hant": "影響 Token、快取與推理等大數字的顯示方式；簡寫只改變顯示，不改變統計資料。"
-  },
-  "快捷操作": {
-    "en": "Quick actions",
-    "ja": "クイック操作",
-    "zh-Hans": "快捷操作",
-    "zh-Hant": "快速操作"
   },
   "总 Token（输入 + 输出）": {
     "en": "Total tokens (input + output)",
@@ -1859,12 +1775,6 @@
     "zh-Hans": "日本語",
     "zh-Hant": "日本語"
   },
-  "日本語インターフェース": {
-    "en": "Japanese interface",
-    "ja": "日本語インターフェース",
-    "zh-Hans": "日语界面",
-    "zh-Hant": "日文介面"
-  },
   "显示 5 小时 / 每周窗口已经消耗了多少。": {
     "en": "Show how much of the 5-hour / weekly window has been used.",
     "ja": "5時間枠／週間枠の使用量を表示します。",
@@ -1919,12 +1829,6 @@
     "zh-Hans": "暗色",
     "zh-Hant": "深色"
   },
-  "暗色终端": {
-    "en": "Dark theme",
-    "ja": "ダークテーマ",
-    "zh-Hans": "暗色终端",
-    "zh-Hant": "深色主題"
-  },
   "更换头像": {
     "en": "Change avatar",
     "ja": "アバターを変更",
@@ -1978,12 +1882,6 @@
     "ja": "最終検証",
     "zh-Hans": "最近校验",
     "zh-Hant": "最近驗證"
-  },
-  "有效/可续期": {
-    "en": "Valid / refreshable",
-    "ja": "有効／更新可能",
-    "zh-Hans": "有效/可续期",
-    "zh-Hant": "有效／可續期"
   },
   "有结构化额度耗尽错误": {
     "en": "The turn has a structured quota-exhaustion error",
@@ -2143,9 +2041,9 @@
   },
   "校验 // %@": {
     "en": "Verified at %@",
-    "ja": "検証日時 // %@",
-    "zh-Hans": "校验 // %@",
-    "zh-Hant": "驗證時間 // %@"
+    "ja": "検証日時 · %@",
+    "zh-Hans": "校验 · %@",
+    "zh-Hant": "驗證時間 · %@"
   },
   "桌面 App": {
     "en": "Desktop app",
@@ -2339,23 +2237,11 @@
     "zh-Hans": "活动账号每 10 秒同步；启动时及每 5 分钟全量刷新。",
     "zh-Hant": "使用中帳號每 10 秒同步；啟動時及每 5 分鐘全量重新整理。"
   },
-  "浅色档案界面": {
-    "en": "Light theme interface",
-    "ja": "ライトテーマの画面",
-    "zh-Hans": "浅色档案界面",
-    "zh-Hant": "淺色主題介面"
-  },
   "浏览器打开后，请选择要添加的那个 ChatGPT 账号。": {
     "en": "After the browser opens, choose the ChatGPT account to add.",
     "ja": "ブラウザが開いたら、追加する ChatGPT アカウントを選択してください。",
     "zh-Hans": "浏览器打开后，请选择要添加的那个 ChatGPT 账号。",
     "zh-Hant": "瀏覽器開啟後，請選擇要新增的 ChatGPT 帳號。"
-  },
-  "深色战术终端": {
-    "en": "Dark tactical theme",
-    "ja": "ダークタクティカルテーマ",
-    "zh-Hans": "深色战术终端",
-    "zh-Hant": "深色戰術主題"
   },
   "添加 ChatGPT 账号": {
     "en": "Add ChatGPT account",
@@ -2393,12 +2279,6 @@
     "zh-Hans": "清理残留临时目录",
     "zh-Hant": "清理殘留暫存目錄"
   },
-  "点击“刷新用量”通过官方接口读取。": {
-    "en": "Click “Refresh quota” to read it through the official API.",
-    "ja": "「利用枠を更新」をクリックして公式 API から取得します。",
-    "zh-Hans": "点击“刷新用量”通过官方接口读取。",
-    "zh-Hant": "點擊「重新整理額度」透過官方介面讀取。"
-  },
   "点击开始后会在浏览器打开官方登录页。请选择要添加的那个账号；建议使用无痕窗口，避免又登进当前账号。": {
     "en": "A browser will open the official sign-in page. Choose the account to add; an incognito window is recommended to avoid signing in to the active account again.",
     "ja": "開始するとブラウザで公式サインインページが開きます。追加するアカウントを選択してください。現在のアカウントに再度サインインしないよう、シークレットウィンドウを推奨します。",
@@ -2410,12 +2290,6 @@
     "ja": "クリックしてアバターを変更・リセット",
     "zh-Hans": "点击更换或恢复头像",
     "zh-Hant": "點擊更換或恢復頭像"
-  },
-  "版本 %@": {
-    "en": "Version %@",
-    "ja": "バージョン %@",
-    "zh-Hans": "版本 %@",
-    "zh-Hant": "版本 %@"
   },
   "状态": {
     "en": "Status",
@@ -2597,12 +2471,6 @@
     "zh-Hans": "简体中文",
     "zh-Hant": "简体中文"
   },
-  "简体中文界面": {
-    "en": "Simplified Chinese interface",
-    "ja": "簡体字中国語インターフェース",
-    "zh-Hans": "简体中文界面",
-    "zh-Hant": "簡體中文介面"
-  },
   "简写": {
     "en": "Compact",
     "ja": "短縮",
@@ -2638,12 +2506,6 @@
     "ja": "繁體中文",
     "zh-Hans": "繁體中文",
     "zh-Hant": "繁體中文"
-  },
-  "繁體中文介面": {
-    "en": "Traditional Chinese interface",
-    "ja": "繁体字中国語インターフェース",
-    "zh-Hans": "繁体中文界面",
-    "zh-Hant": "繁體中文介面"
   },
   "继续": {
     "en": "Continue",
@@ -2944,12 +2806,6 @@
     "ja": "このチャットには監視プロセスがあります。重複して開始しません",
     "zh-Hans": "该聊天已有监控进程；不会重复启动",
     "zh-Hant": "該聊天已有監控進程；不會重復啓動"
-  },
-  "该账号尚未纳入账号仓库，切换前请先捕获。": {
-    "en": "Capture this account before switching to it.",
-    "ja": "このアカウントは保管庫に未登録です。切り替える前に取り込んでください。",
-    "zh-Hans": "该账号尚未纳入账号仓库，切换前请先捕获。",
-    "zh-Hant": "此帳號尚未加入帳號庫，切換前請先擷取。"
   },
   "该账号的 refresh token 已被撤销或失效。切换前请重新登录。": {
     "en": "This account's refresh token is revoked or invalid. Sign in again before switching.",
@@ -3311,12 +3167,6 @@
     "zh-Hans": "选择原聊天",
     "zh-Hant": "選擇原聊天"
   },
-  "选择后会立即应用到主窗口、弹窗、状态颜色和设置页。": {
-    "en": "Applies immediately to the main window, sheets, status colors, and settings.",
-    "ja": "選択後、メインウィンドウ、シート、状態色、設定画面にすぐ反映されます。",
-    "zh-Hans": "选择后会立即应用到主窗口、弹窗、状态颜色和设置页。",
-    "zh-Hant": "選擇後會立即套用到主視窗、彈窗、狀態顏色與設定頁。"
-  },
   "选择所有额度卡和进度条统一使用的显示方式。原始数据始终按「已使用百分比」读取，切换显示不会改变额度含义。": {
     "en": "Choose how all quota cards and progress bars are displayed. Raw data is still read as used percent; changing the display does not change its meaning.",
     "ja": "すべての利用枠カードとバーで使う表示方法を選択します。元データは「使用率」のままなので、表示を変えても意味は変わりません。",
@@ -3336,10 +3186,10 @@
     "zh-Hant": "逐輪快取"
   },
   "逐轮缓存 // 最近 %d 轮": {
-    "en": "Per-turn cache // last %d turns",
-    "ja": "ターン別キャッシュ // 直近 %d ターン",
-    "zh-Hans": "逐轮缓存 // 最近 %d 轮",
-    "zh-Hant": "逐輪快取 // 最近 %d 輪"
+    "en": "Per-turn cache · last %d turns",
+    "ja": "ターン別キャッシュ · 直近 %d ターン",
+    "zh-Hans": "逐轮缓存 · 最近 %d 轮",
+    "zh-Hant": "逐輪快取 · 最近 %d 輪"
   },
   "逐轮缓存命中率": {
     "en": "Per-turn cache hit rate",
@@ -3438,10 +3288,10 @@
     "zh-Hant": "重設"
   },
   "重置 // %@": {
-    "en": "Reset time // %@",
-    "ja": "リセット日時 // %@",
-    "zh-Hans": "重置 // %@",
-    "zh-Hant": "重設時間 // %@"
+    "en": "Reset time · %@",
+    "ja": "リセット日時 · %@",
+    "zh-Hans": "重置 · %@",
+    "zh-Hant": "重設時間 · %@"
   },
   "重置时间": {
     "en": "Resets",
@@ -3460,12 +3310,6 @@
     "ja": "しきい値と間隔には有限の数値を指定してください",
     "zh-Hans": "阈值和间隔必须是有限数字",
     "zh-Hant": "閾值和間隔必須是有限數字"
-  },
-  "随 macOS 自动切换": {
-    "en": "Follow macOS automatically",
-    "ja": "macOS に自動で合わせる",
-    "zh-Hans": "随 macOS 自动切换",
-    "zh-Hant": "跟隨 macOS 自動切換"
   },
   "需要处理": {
     "en": "Needs attention",

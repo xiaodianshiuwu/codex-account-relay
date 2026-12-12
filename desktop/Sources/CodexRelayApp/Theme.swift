@@ -11,8 +11,8 @@ enum RelayAppearance: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .system: return "跟随系统"
-        case .dark: return "暗色终端"
-        case .light: return "亮色档案"
+        case .dark: return "暗色"
+        case .light: return "亮色"
         }
     }
     var shortTitle: String {
@@ -50,149 +50,33 @@ private func relayDynamic(
 }
 
 enum RelayTheme {
-    // Arknights-inspired: monochrome first, cyan action, yellow warning.
-    // Dark = terminal / operations; Light = archive / paper dossier.
-    static var background: Color {
-        relayDynamic(
-        "relay.background",
-        light: NSColor(red: 0.953, green: 0.953, blue: 0.933, alpha: 1),
-        dark: NSColor(red: 0.031, green: 0.039, blue: 0.043, alpha: 1)
-        )
+    private static func tone(_ name: String, _ day: Int, _ night: Int) -> Color {
+        func rgb(_ hex: Int) -> NSColor {
+            NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat((hex >> 8) & 255) / 255,
+                    blue: CGFloat(hex & 255) / 255, alpha: 1)
+        }
+        return relayDynamic("relay." + name, light: rgb(day), dark: rgb(night))
     }
-    static var panel: Color {
-        relayDynamic(
-        "relay.panel",
-        light: NSColor(red: 0.992, green: 0.992, blue: 0.980, alpha: 1),
-        dark: NSColor(red: 0.067, green: 0.078, blue: 0.086, alpha: 1)
-        )
-    }
-    static var panelElevated: Color {
-        relayDynamic(
-        "relay.panelElevated",
-        light: NSColor(red: 0.925, green: 0.925, blue: 0.900, alpha: 1),
-        dark: NSColor(red: 0.090, green: 0.102, blue: 0.110, alpha: 1)
-        )
-    }
-    static var line: Color {
-        relayDynamic(
-        "relay.line",
-        light: NSColor.black.withAlphaComponent(0.14),
-        dark: NSColor.white.withAlphaComponent(0.10)
-        )
-    }
-    static var text: Color {
-        relayDynamic(
-        "relay.text",
-        light: NSColor(red: 0.086, green: 0.098, blue: 0.102, alpha: 1),
-        dark: NSColor(red: 0.910, green: 0.902, blue: 0.875, alpha: 1)
-        )
-    }
-    static var textMuted: Color {
-        relayDynamic(
-        "relay.textMuted",
-        light: NSColor(red: 0.345, green: 0.380, blue: 0.395, alpha: 1),
-        dark: NSColor(red: 0.610, green: 0.650, blue: 0.670, alpha: 1)
-        )
-    }
-    static var accent: Color {
-        relayDynamic(
-        "relay.accent",
-        light: NSColor(red: 0.0, green: 0.459, blue: 0.639, alpha: 1),
-        dark: NSColor(red: 0.094, green: 0.820, blue: 1.0, alpha: 1)
-        )
-    }
-    static var accentDim: Color {
-        relayDynamic(
-        "relay.accentDim",
-        light: NSColor(red: 0.0, green: 0.373, blue: 0.525, alpha: 1),
-        dark: NSColor(red: 0.0, green: 0.596, blue: 0.863, alpha: 1)
-        )
-    }
-    static var purple: Color {
-        relayDynamic(
-        "relay.purple",
-        light: NSColor(red: 0.325, green: 0.400, blue: 0.780, alpha: 1),
-        dark: NSColor(red: 0.490, green: 0.560, blue: 1.0, alpha: 1)
-        )
-    }
-    static var green: Color {
-        relayDynamic(
-        "relay.green",
-        light: NSColor(red: 0.137, green: 0.541, blue: 0.357, alpha: 1),
-        dark: NSColor(red: 0.478, green: 0.898, blue: 0.510, alpha: 1)
-        )
-    }
-    static var amber: Color {
-        relayDynamic(
-        "relay.amber",
-        light: NSColor(red: 0.698, green: 0.463, blue: 0.0, alpha: 1),
-        dark: NSColor(red: 1.0, green: 0.831, blue: 0.161, alpha: 1)
-        )
-    }
-    static var amberText: Color {
-        relayDynamic(
-        "relay.amberText",
-        light: NSColor(red: 0.541, green: 0.365, blue: 0.0, alpha: 1),
-        dark: NSColor(red: 1.0, green: 0.831, blue: 0.161, alpha: 1)
-        )
-    }
-    static var amberFill: Color {
-        relayDynamic(
-        "relay.amberFill",
-        light: NSColor(red: 0.949, green: 0.690, blue: 0.0, alpha: 1),
-        dark: NSColor(red: 1.0, green: 0.831, blue: 0.161, alpha: 1)
-        )
-    }
-    static var orange: Color {
-        relayDynamic(
-        "relay.orange",
-        light: NSColor(red: 0.769, green: 0.353, blue: 0.071, alpha: 1),
-        dark: NSColor(red: 1.0, green: 0.541, blue: 0.239, alpha: 1)
-        )
-    }
-    static var red: Color {
-        relayDynamic(
-        "relay.red",
-        light: NSColor(red: 0.702, green: 0.196, blue: 0.196, alpha: 1),
-        dark: NSColor(red: 1.0, green: 0.353, blue: 0.373, alpha: 1)
-        )
-    }
-    static var onAccent: Color {
-        relayDynamic(
-        "relay.onAccent",
-        light: NSColor.white,
-        dark: NSColor(red: 0.024, green: 0.063, blue: 0.078, alpha: 1)
-        )
-    }
-    static var track: Color {
-        relayDynamic(
-        "relay.track",
-        light: NSColor.black.withAlphaComponent(0.08),
-        dark: NSColor.white.withAlphaComponent(0.07)
-        )
-    }
-    static var hover: Color {
-        relayDynamic(
-        "relay.hover",
-        light: NSColor.black.withAlphaComponent(0.045),
-        dark: NSColor.white.withAlphaComponent(0.035)
-        )
-    }
-    static var grid: Color {
-        relayDynamic(
-        "relay.grid",
-        light: NSColor.black.withAlphaComponent(0.055),
-        dark: NSColor.white.withAlphaComponent(0.025)
-        )
-    }
-    static var shadow: Color {
-        relayDynamic(
-        "relay.shadow",
-        light: NSColor.black.withAlphaComponent(0.12),
-        dark: NSColor.black.withAlphaComponent(0.40)
-        )
-    }
-    static let cardRadius: CGFloat = 2
+    static var background: Color { tone("canvas", 0xf4f6fb, 0x101522) }
+    static var panel: Color { tone("surface", 0xffffff, 0x192133) }
+    static var panelElevated: Color { tone("lift", 0xf7f8fc, 0x222c40) }
+    static var line: Color { tone("line", 0xdfe4ef, 0x334056) }
+    static var text: Color { tone("label", 0x182239, 0xf0f3ff) }
+    static var textMuted: Color { tone("detail", 0x626d83, 0xabb9d1) }
+    static var accent: Color { tone("action", 0x5146ce, 0xb1abff) }
+    static var accentDim: Color { tone("secondary", 0x635be6, 0x8981ee) }
+    static var purple: Color { tone("violet", 0x7562de, 0xb496fa) }
+    static var green: Color { tone("good", 0x087969, 0x65dbbf) }
+    static var amber: Color { tone("warning", 0x995902, 0xffc26d) }
+    static var amberText: Color { amber }
+    static var amberFill: Color { tone("low", 0xd48220, 0xffbc5c) }
+    static var orange: Color { amber }
+    static var red: Color { tone("error", 0xbd394c, 0xff90a0) }
+    static var onAccent: Color { tone("inverted", 0xffffff, 0x171432) }
+    static var track: Color { line }
+    static var hover: Color { accent.opacity(0.065) }
+    static var shadow: Color { Color.black.opacity(0.12) }
+    static let cardRadius: CGFloat = 17
 
     static func levelColor(_ level: String) -> Color {
         switch level {
@@ -246,178 +130,50 @@ enum RelayTheme {
 
 extension Font {
     static func hudDisplay(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        .custom("DIN Alternate", size: size).weight(weight)
+        .system(size: size, weight: weight, design: .rounded).monospacedDigit()
     }
 
     static func hudMono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(size: max(10.5, size), weight: weight, design: .monospaced)
     }
 
     static func hudLabel(_ size: CGFloat = 9) -> Font {
-        .system(size: size, weight: .semibold, design: .monospaced)
+        .system(size: max(11, size + 2.5), weight: .medium)
     }
 }
-
-// MARK: - Background
 
 struct HudBackground: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        ZStack {
-            RelayTheme.background
-            Canvas { context, size in
-                var grid = Path()
-                let step: CGFloat = 32
-                var x: CGFloat = 0
-                while x <= size.width {
-                    grid.move(to: CGPoint(x: x, y: 0))
-                    grid.addLine(to: CGPoint(x: x, y: size.height))
-                    x += step
-                }
-                var y: CGFloat = 0
-                while y <= size.height {
-                    grid.move(to: CGPoint(x: 0, y: y))
-                    grid.addLine(to: CGPoint(x: size.width, y: y))
-                    y += step
-                }
-                context.stroke(grid, with: .color(colorScheme == .dark ? .white.opacity(0.025) : .black.opacity(0.045)), lineWidth: 0.5)
-
-                // Sparse halftone dots, a nod to the printed dossier texture.
-                let dotColor = colorScheme == .dark ? Color.white.opacity(0.025) : Color.black.opacity(0.035)
-                var dotY: CGFloat = 16
-                while dotY < size.height {
-                    var dotX: CGFloat = 16
-                    while dotX < size.width {
-                        context.fill(Path(ellipseIn: CGRect(x: dotX, y: dotY, width: 1.2, height: 1.2)), with: .color(dotColor))
-                        dotX += 64
-                    }
-                    dotY += 64
-                }
-            }
-            RadialGradient(
-                colors: [RelayTheme.accent.opacity(colorScheme == .dark ? 0.07 : 0.05), .clear],
-                center: .topLeading,
-                startRadius: 20,
-                endRadius: 720
-            )
-            if colorScheme == .dark {
-                TimelineView(.animation(minimumInterval: 1.0 / 12.0)) { timeline in
-                    GeometryReader { proxy in
-                        let height = max(proxy.size.height, 1)
-                        let y = (timeline.date.timeIntervalSinceReferenceDate * 26)
-                            .truncatingRemainder(dividingBy: Double(height))
-                        Rectangle()
-                            .fill(
-                                LinearGradient(
-                                    colors: [.clear, RelayTheme.accent.opacity(0.10), .clear],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(height: 1)
-                            .offset(y: CGFloat(y))
-                    }
-                    .opacity(0.55)
-                }
-            }
-            LinearGradient(
-                colors: [.clear, RelayTheme.shadow.opacity(colorScheme == .dark ? 0.55 : 0.20)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-        }
-        .ignoresSafeArea()
-    }
-}
-
-// MARK: - Angular primitives
-
-struct HudCorner: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let length: CGFloat = 14
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + length))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX + length, y: rect.minY))
-        path.move(to: CGPoint(x: rect.maxX - length, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - length))
-        return path
-    }
+    var body: some View { RelayTheme.background.ignoresSafeArea() }
 }
 
 struct RelayCard<Content: View>: View {
-    @Environment(\.colorScheme) private var colorScheme
     var padding: CGFloat = 18
     var accented: Bool = false
     @ViewBuilder var content: Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: RelayTheme.cardRadius, style: .continuous)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    RelayTheme.panel
-                    LinearGradient(
-                        colors: [
-                            RelayTheme.panelElevated.opacity(colorScheme == .dark ? 0.42 : 0.55),
-                            RelayTheme.panel.opacity(0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .overlay(alignment: .topLeading) {
-                Rectangle()
-                    .fill(RelayTheme.accent)
-                    .frame(width: accented ? 52 : 28, height: 2)
-            }
+            .background(RelayTheme.panel, in: shape)
             .overlay {
-                if accented {
-                    HudCorner()
-                        .stroke(RelayTheme.accent.opacity(colorScheme == .dark ? 0.65 : 0.80), lineWidth: 1)
-                        .padding(5)
-                }
+                shape.strokeBorder(accented ? RelayTheme.accent.opacity(0.40) : RelayTheme.line, lineWidth: 0.8)
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .strokeBorder(RelayTheme.line.opacity(0.75), lineWidth: 0.7)
-            }
-            .shadow(
-                color: RelayTheme.shadow.opacity(colorScheme == .dark ? 0.18 : 0.06),
-                radius: 8,
-                y: 3
-            )
+            .shadow(color: RelayTheme.shadow.opacity(0.28), radius: 8, y: 3)
     }
 }
 
 struct HudSectionTitle: View {
     @Environment(\.locale) private var locale
-    let code: String
     let title: String
-    let subtitle: String?
-
-    init(code: String, title: String, subtitle: String? = nil) {
-        self.code = code
-        self.title = title
-        self.subtitle = subtitle
-    }
+    var subtitle: String? = nil
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Rectangle()
-                .fill(RelayTheme.accent)
-                .frame(width: 3, height: 38)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(code.localized(locale: locale)).font(.hudLabel()).tracking(1.8).foregroundStyle(RelayTheme.accent)
-                Text(title.localized(locale: locale)).font(.hudDisplay(28)).foregroundStyle(RelayTheme.text)
-                if let subtitle {
-                    Text(subtitle.localized(locale: locale)).font(.caption).foregroundStyle(RelayTheme.textMuted)
-                }
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title.localized(locale: locale)).font(.hudDisplay(27)).foregroundStyle(RelayTheme.text)
+            if let subtitle {
+                Text(subtitle.localized(locale: locale)).font(.body).foregroundStyle(RelayTheme.textMuted)
             }
         }
     }
@@ -430,8 +186,7 @@ struct HudLabel: View {
 
     var body: some View {
         Text(text.localized(locale: locale))
-            .font(.hudLabel())
-            .tracking(1.4)
+            .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -446,31 +201,6 @@ struct HudDivider: View {
     }
 }
 
-struct HazardStripe: View {
-    var color: Color = RelayTheme.amber
-    var height: CGFloat = 4
-
-    var body: some View {
-        Canvas { context, size in
-            let stripe: CGFloat = 8
-            var x: CGFloat = -size.height
-            while x < size.width + size.height {
-                var path = Path()
-                path.move(to: CGPoint(x: x, y: size.height))
-                path.addLine(to: CGPoint(x: x + size.height, y: 0))
-                path.addLine(to: CGPoint(x: x + size.height + stripe, y: 0))
-                path.addLine(to: CGPoint(x: x + stripe, y: size.height))
-                context.fill(path, with: .color(color.opacity(0.55)))
-                x += stripe * 2.4
-            }
-        }
-        .frame(height: height)
-        .clipped()
-    }
-}
-
-// MARK: - Badges / bars / rows
-
 struct StatusBadge: View {
     @Environment(\.locale) private var locale
     let text: String
@@ -482,11 +212,10 @@ struct StatusBadge: View {
             if let icon {
                 Image(systemName: icon).font(.system(size: 8.5, weight: .bold))
             } else {
-                Rectangle().fill(color).frame(width: 4, height: 4)
+                Circle().fill(color).frame(width: 6, height: 6)
             }
             Text(text.localized(locale: locale))
                 .font(.hudLabel(8.5))
-                .tracking(0.55)
                 .lineLimit(1)
         }
         .foregroundStyle(color)
@@ -514,7 +243,6 @@ struct UsageBar: View {
             HStack(spacing: 5) {
                 Text(title.localized(locale: locale))
                     .font(.hudLabel(compact ? 8 : 9))
-                    .tracking(0.7)
                     .foregroundStyle(RelayTheme.textMuted)
                 if showsModeLabel {
                     Text(mode.shortTitle.localized(locale: locale))
@@ -528,9 +256,9 @@ struct UsageBar: View {
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(RelayTheme.track)
-                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(
                             LinearGradient(
                                 colors: [barColor.opacity(0.72), barColor],
@@ -539,21 +267,13 @@ struct UsageBar: View {
                             )
                         )
                         .frame(width: max(0, proxy.size.width * CGFloat((shown ?? 0) / 100)))
-                    HStack(spacing: 0) {
-                        ForEach(0..<10, id: \.self) { index in
-                            Rectangle()
-                                .fill(RelayTheme.background.opacity(0.55))
-                                .frame(width: 1)
-                            if index < 9 { Spacer(minLength: 0) }
-                        }
-                    }
                 }
             }
             .frame(height: compact ? 4 : 6)
             if let reset = window?.resetDate, !compact {
                 Text(L10n.format("重置 // %@", reset.localizedString(locale: locale)))
                     .font(.hudLabel(8))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(RelayTheme.textMuted)
             }
         }
     }
@@ -569,7 +289,6 @@ struct KVRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(key.localized(locale: locale))
                 .font(.hudLabel(8))
-                .tracking(0.8)
                 .foregroundStyle(RelayTheme.textMuted)
                 .frame(minWidth: 78, maxWidth: 110, alignment: .leading)
             Spacer(minLength: 0)
@@ -599,7 +318,6 @@ struct EmptyStateView: View {
                 .foregroundStyle(RelayTheme.accent.opacity(0.75))
             Text(title.localized(locale: locale))
                 .font(.hudLabel(11))
-                .tracking(1.2)
                 .foregroundStyle(RelayTheme.text)
             Text(message.localized(locale: locale))
                 .font(.callout)
@@ -625,7 +343,6 @@ struct HudButtonStyle: ButtonStyle {
         let base = danger ? RelayTheme.red : RelayTheme.accent
         configuration.label
             .font(.hudLabel(compact ? 8 : 9))
-            .tracking(0.65)
             .foregroundStyle(primary ? RelayTheme.onAccent : (danger ? RelayTheme.red : RelayTheme.text))
             .lineLimit(2)
             .multilineTextAlignment(.center)
@@ -633,21 +350,21 @@ struct HudButtonStyle: ButtonStyle {
             .padding(.vertical, compact ? 4 : 7)
             .background {
                 if primary {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [base, base.opacity(0.80)],
+                                colors: [base, base.opacity(0.94)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
                 } else {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(RelayTheme.panelElevated)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(primary ? base.opacity(0.05) : RelayTheme.line.opacity(0.65), lineWidth: 0.7)
             }
             .shadow(color: primary ? base.opacity(0.20) : .clear, radius: 4, y: 1)
@@ -665,9 +382,9 @@ struct HudTextFieldStyle: TextFieldStyle {
             .padding(.horizontal, 11)
             .padding(.vertical, 9)
             .background(RelayTheme.panelElevated)
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(RelayTheme.line.opacity(0.65), lineWidth: 0.7)
             }
     }
@@ -686,12 +403,12 @@ struct HudNotice<Content: View>: View {
         content
             .padding(12)
             .background(color.opacity(0.075))
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay(alignment: .leading) {
                 Rectangle().fill(color.opacity(0.9)).frame(width: 2)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(color.opacity(0.22), lineWidth: 0.7)
             }
     }
@@ -744,21 +461,21 @@ struct HudProgressLine: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 1.5).fill(RelayTheme.track)
+                RoundedRectangle(cornerRadius: 4).fill(RelayTheme.track)
                 if let value {
-                    RoundedRectangle(cornerRadius: 1.5)
+                    RoundedRectangle(cornerRadius: 4)
                         .fill(LinearGradient(colors: [color.opacity(0.7), color], startPoint: .leading, endPoint: .trailing))
                         .frame(width: proxy.size.width * CGFloat(min(max(value, 0), 1)))
                 } else {
                     TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { timeline in
                         let phase = timeline.date.timeIntervalSinceReferenceDate
                             .truncatingRemainder(dividingBy: 1.8) / 1.8
-                        RoundedRectangle(cornerRadius: 1.5)
+                        RoundedRectangle(cornerRadius: 4)
                             .fill(LinearGradient(colors: [.clear, color, .clear], startPoint: .leading, endPoint: .trailing))
                             .frame(width: proxy.size.width * 0.32)
                             .offset(x: (proxy.size.width + 20) * CGFloat(phase) - 20)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 1.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
                 }
             }
         }
@@ -768,7 +485,7 @@ struct HudProgressLine: View {
 
 enum AppVersion {
     static var display: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.5.6"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.6.0"
     }
 }
 

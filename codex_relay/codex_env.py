@@ -54,7 +54,7 @@ def _desktop_candidates() -> List[Path]:
             if not root:
                 continue
             base = Path(root)
-            for name in ("Codex", "ChatGPT"):
+            for name in ("Codex",):
                 candidates.extend(
                     [
                         base / "Programs" / name / f"{name}.exe",
@@ -62,13 +62,7 @@ def _desktop_candidates() -> List[Path]:
                         base / "Programs" / name / f"{name.lower()}.exe",
                     ]
                 )
-        # Do not resolve generic `Codex.exe` from PATH: Windows is
-        # case-insensitive and that name is also used by the Codex CLI. Only
-        # explicit desktop install locations above are trusted for Codex.
-        for executable in ("ChatGPT.exe", "ChatGPT"):
-            found = shutil.which(executable)
-            if found:
-                candidates.append(Path(found))
+        # The standalone ChatGPT client and generic CLI are not Codex Desktop.
         return candidates
     # Linux does not currently ship an official ChatGPT desktop app on every
     # distribution. Support common local/AppImage-style paths when present.
@@ -300,7 +294,7 @@ def _windows_process_table() -> List[ProcessInfo]:
     script = (
         "[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); "
         "$OutputEncoding=[Text.UTF8Encoding]::new(); "
-        "Get-CimInstance Win32_Process | "
+        "Get-CimInstance Win32_Process -Filter \"Name LIKE 'codex%.exe'\" | "
         "Select-Object ProcessId,ParentProcessId,CommandLine,@{n='Started';e={$_.CreationDate.ToString('s')}} | "
         "ConvertTo-Json -Compress"
     )
@@ -384,7 +378,7 @@ def _windows_tasklist_processes() -> List[ProcessInfo]:
             pid = int(row[1].strip())
         except ValueError:
             continue
-        if image == "chatgpt.exe":
+        if image == "chatgpt.exe" and not IS_WINDOWS:
             processes.append(
                 ProcessInfo(pid=pid, ppid=0, started=None, command=row[0], role="desktop-main")
             )
@@ -651,6 +645,19 @@ def launch_desktop(desktop: Optional[DesktopInfo] = None) -> None:
         raise RelayError(f"启动桌面 App 失败：{last_error}")
     if desktop.path is None:
         raise RelayError("未找到可启动的桌面 App")
+    if IS_WINDOWS and "windowsapps" in desktop.path.as_posix().lower().split("/"):
+        # Activate a Store app via its registered AppUserModelID, not a raw
+        # executable inside the versioned WindowsApps directory.
+        command = ("$pkg=Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1; "
+                   "$app=(Get-AppxPackageManifest $pkg).Package.Applications.Application | "
+                   "Where-Object { $_.Executable -like '*Codex.exe' } | Select-Object -First 1; "
+                   "if (!$app.Id) {exit 1}; "
+                   "Start-Process explorer.exe ('shell:AppsFolder'+[char]92+$pkg.PackageFamilyName+'!'+$app.Id)")
+        result = run_capture(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                             timeout=15, env=_child_process_env())
+        if result.returncode:
+            raise RelayError("Windows could not activate Codex Desktop")
+        return
     try:
         subprocess.Popen(
             [str(desktop.path)],

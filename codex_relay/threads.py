@@ -363,6 +363,10 @@ def rollout_path_for(paths: RelayPaths, thread: ThreadInfo) -> Path:
     path = Path(thread.rollout_path)
     if not path.is_absolute():
         path = paths.codex_home / path
+    if path.suffix == ".jsonl" and not path.exists():
+        compressed = path.with_suffix(".jsonl.zst")
+        if compressed.is_file():
+            return compressed
     return path
 
 
@@ -457,9 +461,16 @@ def rollout_activity(path: Path, tail_lines: int = 500) -> Dict[str, Any]:
 
 def _read_lines(path: Path) -> Iterable[str]:
     if path.suffix == ".zst":
-        raise RelayError(
-            f"该会话已压缩为 .zst，当前只读分析器未内置 zstd 解压：{path.name}。"
-        )
+        try:
+            from compression import zstd
+        except ImportError as exc:
+            raise RelayError("Reading .zst sessions requires Python 3.14 or the packaged desktop app") from exc
+        try:
+            with zstd.open(path, "rt", encoding="utf-8", errors="replace") as handle:
+                yield from handle
+        except (zstd.ZstdError, EOFError, OSError) as exc:
+            raise RelayError(f"Cannot read compressed rollout {path.name}: {exc}") from exc
+        return
     with path.open("r", encoding="utf-8", errors="replace") as handle:
         for line in handle:
             yield line

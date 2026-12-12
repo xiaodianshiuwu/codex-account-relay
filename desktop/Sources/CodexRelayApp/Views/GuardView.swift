@@ -25,8 +25,9 @@ final class GuardViewModel: ObservableObject {
         let backend = backend
         do {
             let value = try await Task.detached { try backend.guardSnapshot() }.value
+            if settings == nil || settings == snapshot?.settings { settings = value.settings }
             snapshot = value
-            if settings == nil { settings = value.settings }
+            if !value.hosts.contains(where: { $0.id == selectedHost }) { selectedHost = "" }
             error = nil
         } catch { self.error = error.relayLocalizedDescription }
     }
@@ -75,7 +76,7 @@ struct GuardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HudSectionTitle(code: "04 / GUARD", title: "额度守护",
+                HudSectionTitle(title: "额度守护",
                                 subtitle: "小时额度低时中断，恢复后在原聊天继续；无需重启 ChatGPT")
                 HStack {
                     Picker(L10n.text("主机"), selection: $guardModel.selectedHost) {
@@ -90,7 +91,7 @@ struct GuardView: View {
                     Text(error).foregroundStyle(RelayTheme.red).textSelection(.enabled)
                 }
                 ForEach(guardModel.snapshot?.warnings ?? [], id: \.self) { Text($0).foregroundStyle(RelayTheme.amber) }
-                ForEach(guardModel.snapshot?.hosts ?? []) { host in
+                ForEach((guardModel.snapshot?.hosts ?? []).filter { guardModel.selectedHost.isEmpty || $0.id == guardModel.selectedHost }) { host in
                     RelayCard {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(host.name).font(.headline)
@@ -118,10 +119,10 @@ struct GuardView: View {
                                         Text(Date(timeIntervalSince1970: slot.start), style: .time)
                                         Text("→")
                                         Text(Date(timeIntervalSince1970: slot.end), style: .time)
-                                    }.font(.caption2).foregroundStyle(RelayTheme.textMuted)
+                                    }.font(.caption).foregroundStyle(RelayTheme.textMuted)
                                 }
                                 Text(L10n.text("后续窗口按立即持续使用估算；实际可用时间以接口为准。"))
-                                    .font(.caption2).foregroundStyle(RelayTheme.textMuted)
+                                    .font(.caption).foregroundStyle(RelayTheme.textMuted)
                             }
                         }
                     }
@@ -137,12 +138,12 @@ struct GuardView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(thread.name).lineLimit(1)
                                     Text(thread.hostName + " · " + (thread.cwd ?? thread.id))
-                                        .font(.caption2).foregroundStyle(RelayTheme.textMuted).lineLimit(1)
+                                        .font(.caption).foregroundStyle(RelayTheme.textMuted).lineLimit(1)
                                 }
                                 Spacer()
                                 Button(L10n.text("开始守护")) {
                                     Task { await guardModel.action("background", threadID: thread.id, hostID: thread.hostId) }
-                                }.disabled(
+                                }.buttonStyle(HudButtonStyle(primary: true, compact: true)).disabled(
                                     guardModel.busy
                                         || (thread.hostId == "local" && (appModel.isSwitching || (preferences.autoContinueEnabled && preferences.autoAllowRestart)))
                                         || guardModel.snapshot?.monitors.contains(where: { $0.threadId == thread.id && $0.hostId == thread.hostId && $0.monitoring }) == true
@@ -152,18 +153,18 @@ struct GuardView: View {
                         if guardModel.threads.isEmpty { Text(L10n.text("暂无可显示的聊天")).foregroundStyle(RelayTheme.textMuted) }
                     }
                 }
-                ForEach(guardModel.snapshot?.monitors ?? []) { monitor in
+                ForEach((guardModel.snapshot?.monitors ?? []).filter { guardModel.selectedHost.isEmpty || $0.hostId == guardModel.selectedHost }) { monitor in
                     RelayCard {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(monitor.threadId).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                                Text(monitor.hostId + " · " + monitor.threadId).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                                 Text(monitor.reason ?? monitor.displayPhase).font(.caption)
-                                Text(L10n.format("已续跑 %d 次", monitor.resumeCount)).font(.caption2).foregroundStyle(RelayTheme.textMuted)
+                                Text(L10n.format("已续跑 %d 次", monitor.resumeCount)).font(.caption).foregroundStyle(RelayTheme.textMuted)
                             }
                             Spacer()
                             Button(L10n.text("停止守护")) {
                                 Task { await guardModel.action("stop", threadID: monitor.threadId, hostID: monitor.hostId) }
-                            }.disabled(guardModel.busy || !monitor.monitoring)
+                            }.buttonStyle(HudButtonStyle(danger: true)).disabled(guardModel.busy || !monitor.monitoring)
                         }
                     }
                 }
@@ -194,9 +195,10 @@ struct GuardView: View {
                 Text(L10n.text("续跑提示词")).font(.caption)
                 TextEditor(text: Binding(get: { guardModel.settings?.continuation ?? "" },
                                          set: { guardModel.settings?.continuation = $0 }))
-                    .font(.body).frame(minHeight: 75)
+                    .font(.body).frame(minHeight: 75).scrollContentBackground(.hidden)
+                    .padding(8).background(RelayTheme.panelElevated, in: RoundedRectangle(cornerRadius: 10))
                 HStack {
-                    Button(L10n.text("保存设置")) { Task { await guardModel.save() } }.disabled(guardModel.busy)
+                    Button(L10n.text("保存设置")) { Task { await guardModel.save() } }.buttonStyle(HudButtonStyle(primary: true)).disabled(guardModel.busy)
                     Text(L10n.text("修改只影响下次开始的监控")).font(.caption).foregroundStyle(RelayTheme.textMuted)
                 }
             }

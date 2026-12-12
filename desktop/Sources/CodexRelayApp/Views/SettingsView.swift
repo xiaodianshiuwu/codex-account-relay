@@ -8,34 +8,20 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HudSectionTitle(
-                    code: "05 / 设置",
                     title: "设置",
                     subtitle: "让额度、数字和界面更符合你的使用习惯"
                 )
 
                 RelayCard {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HudLabel(text: "界面语言", color: RelayTheme.accent)
-                        Text(L10n.text("切换后界面会立即更新；语言偏好会在下次启动时保持。"))
-                            .font(.caption)
-                            .foregroundStyle(RelayTheme.textMuted)
-
-                        LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 190), spacing: 8)],
-                            alignment: .leading,
-                            spacing: 8
-                        ) {
-                            ForEach(AppLanguage.allCases) { option in
-                                PreferenceOption(
-                                    title: option.nativeTitle,
-                                    subtitle: languageDescription(option),
-                                    icon: option == .zhCN ? "character.book.closed" : (option == .ja ? "character" : "globe"),
-                                    selected: preferences.language == option
-                                ) {
-                                    preferences.language = option
-                                }
+                    VStack(alignment: .leading, spacing: 16) {
+                        Picker(L10n.text("界面语言"), selection: $preferences.language) {
+                            ForEach(AppLanguage.allCases) { Text($0.nativeTitle).tag($0) }
+                        }.pickerStyle(.segmented)
+                        Picker(L10n.text("外观主题"), selection: $preferences.appearance) {
+                            ForEach(RelayAppearance.allCases) { option in
+                                Label(L10n.text(option.title), systemImage: option.icon).tag(option)
                             }
-                        }
+                        }.pickerStyle(.segmented)
                     }
                 }
 
@@ -77,28 +63,6 @@ struct SettingsView: View {
                                     selected: preferences.numberFormatMode == option
                                 ) {
                                     preferences.numberFormatMode = option
-                                }
-                            }
-                        }
-                    }
-                }
-
-                RelayCard {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HudLabel(text: "外观主题", color: RelayTheme.accent)
-                        Text(L10n.text("选择后会立即应用到主窗口、弹窗、状态颜色和设置页。"))
-                            .font(.caption)
-                            .foregroundStyle(RelayTheme.textMuted)
-
-                        HStack(spacing: 8) {
-                            ForEach(RelayAppearance.allCases) { option in
-                                PreferenceOption(
-                                    title: option.title,
-                                    subtitle: appearanceDescription(option),
-                                    icon: option.icon,
-                                    selected: preferences.appearance == option
-                                ) {
-                                    preferences.appearance = option
                                 }
                             }
                         }
@@ -152,7 +116,8 @@ struct SettingsView: View {
                             Text(L10n.text("续跑提示词"))
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(RelayTheme.text)
-                            TextField(L10n.text("例如：继续"), text: $preferences.autoContinuePrompt)
+                            TextField(L10n.text("例如：继续"), text: $preferences.autoContinuePrompt, axis: .vertical)
+                                .lineLimit(2...6)
                                 .textFieldStyle(.roundedBorder)
                                 .onSubmit { preferences.flushDebouncedAutoSettings() }
                         }
@@ -171,12 +136,12 @@ struct SettingsView: View {
                                 if !editing { preferences.flushDebouncedAutoSettings() }
                             }
                             Text(L10n.text("剩余额度低于该百分比时准备切换；0% 表示只在额度耗尽时切换。"))
-                                .font(.caption2)
+                                .font(.caption)
                                 .foregroundStyle(RelayTheme.textMuted)
                         }
 
                         Text(L10n.text("自动切换会重启 ChatGPT；只有在你启用自动续跑后才会执行。"))
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundStyle(RelayTheme.textMuted)
                     }
                 }
@@ -228,15 +193,6 @@ struct SettingsView: View {
         }
     }
 
-    private func languageDescription(_ language: AppLanguage) -> String {
-        switch language {
-        case .zhCN: return "简体中文界面"
-        case .zhTW: return "繁體中文介面"
-        case .en: return "English interface"
-        case .ja: return "日本語インターフェース"
-        }
-    }
-
     private var syncDescription: String {
         if let last = model.lastUsageSync {
             return L10n.format("活动账号每 10 秒同步；上次同步 %@。", last.localizedString(locale: preferences.language.locale))
@@ -244,13 +200,7 @@ struct SettingsView: View {
         return L10n.text("活动账号每 10 秒同步；启动时及每 5 分钟全量刷新。")
     }
 
-    private func appearanceDescription(_ appearance: RelayAppearance) -> String {
-        switch appearance {
-        case .system: return "随 macOS 自动切换"
-        case .dark: return "深色战术终端"
-        case .light: return "浅色档案界面"
-        }
-    }
+
 }
 
 private struct PreferenceOption: View {
@@ -276,7 +226,7 @@ private struct PreferenceOption: View {
                 }
                 .foregroundStyle(selected ? RelayTheme.accent : RelayTheme.text)
                 Text(subtitle.localized(locale: locale))
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(RelayTheme.textMuted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -284,9 +234,9 @@ private struct PreferenceOption: View {
             .padding(11)
             .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
             .background(selected ? RelayTheme.accent.opacity(0.10) : RelayTheme.panelElevated.opacity(0.55))
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(selected ? RelayTheme.accent.opacity(0.55) : RelayTheme.line.opacity(0.6), lineWidth: 0.7)
             }
         }

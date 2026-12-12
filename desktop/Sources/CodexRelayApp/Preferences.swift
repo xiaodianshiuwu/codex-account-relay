@@ -367,7 +367,10 @@ final class AppPreferences: ObservableObject {
         numberFormatMode = NumberFormatMode(rawValue: numberRaw ?? "") ?? .full
         appearance = RelayAppearance(rawValue: appearanceRaw ?? "") ?? .dark
         language = AppLanguage(rawValue: languageRaw ?? "") ?? .systemDefault
-        let auto = AutoSettingsStore.load()
+        let auto: [String: Any]
+        let readError: String?
+        do { auto = try AutoSettingsStore.read(); readError = nil }
+        catch { auto = [:]; readError = error.localizedDescription }
         let enabled = Self.strictBool(auto["enabled"]) ?? false
         let prompt = auto["prompt"] as? String ?? ""
         let remaining = Self.strictDouble(auto["remaining_threshold"]) ?? 10
@@ -392,6 +395,7 @@ final class AppPreferences: ObservableObject {
             "thread_id": .string(threadID),
         ]
         L10n.language = language
+        settingsError = readError
         AppAppearance.apply(appearance)
     }
 
@@ -419,7 +423,7 @@ enum NumberDisplay {
     }
 
     private static func compact(_ value: Int64) -> String {
-        let absolute = abs(value)
+        let absolute = value.magnitude
         let sign = value < 0 ? "-" : ""
         let units: [(Double, String)] = [(1_000_000_000, "B"), (1_000_000, "M"), (1_000, "K")]
         for (threshold, suffix) in units where Double(absolute) >= threshold {
@@ -444,8 +448,7 @@ enum NumberDisplay {
 
 extension RelayUsageWindow {
     var clampedUsedPercent: Double? {
-        guard let usedPercent else { return nil }
-        return min(max(usedPercent, 0), 100)
+        livePercent
     }
 
     var remainingPercent: Double? {

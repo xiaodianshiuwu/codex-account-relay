@@ -6,7 +6,7 @@ struct AccountAvatar: View {
     @EnvironmentObject private var model: AppModel
     let account: RelayAccount
     var size: CGFloat = 36
-    var cornerRadius: CGFloat = 5
+    var cornerRadius: CGFloat = 12
 
     private var initial: String {
         String(account.preferredName.prefix(1)).uppercased()
@@ -32,9 +32,9 @@ struct AccountAvatar: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: max(cornerRadius, size * 0.32), style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            RoundedRectangle(cornerRadius: max(cornerRadius, size * 0.32), style: .continuous)
                 .strokeBorder(RelayTheme.accent.opacity(0.30), lineWidth: 0.8)
         }
     }

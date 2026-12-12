@@ -84,7 +84,7 @@ public final class RelayBackend: @unchecked Sendable {
         return [:]
     }
 
-    public func run(_ arguments: [String], timeout: TimeInterval = 120) throws -> String {
+    public func run(_ arguments: [String], timeout: TimeInterval = 120, reportCodes: Set<Int32> = []) throws -> String {
         let binary = try requireBinary()
         let output = try ProcessRunner.run(
             executable: binary,
@@ -92,7 +92,7 @@ public final class RelayBackend: @unchecked Sendable {
             timeout: timeout,
             environment: cliEnvironment
         )
-        guard output.exitCode == 0 else {
+        guard output.exitCode == 0 || (reportCodes.contains(output.exitCode) && !output.stdout.isEmpty) else {
             let message = output.stderr.isEmpty ? output.stdout : output.stderr
             throw RelayBackendError.commandFailed(output.exitCode, cleanCLIError(message))
         }
@@ -146,11 +146,18 @@ public final class RelayBackend: @unchecked Sendable {
     }
 
     public func doctor() throws -> RelayDoctorReport {
-        try runJSON(RelayDoctorReport.self, ["doctor", "--json"], timeout: 180)
+        // Diagnostic findings return exit 1 with a complete, actionable report.
+        let json = try run(["doctor", "--json"], timeout: 180, reportCodes: [1])
+        return try decoder().decode(RelayDoctorReport.self, from: Data(json.utf8))
     }
 
     public func inspect(threadID: String) throws -> RelayInspectReport {
-        try runJSON(RelayInspectReport.self, ["inspect", "--json", "--", threadID], timeout: 180)
+        let json = try run(["inspect", "--json", "--", threadID], timeout: 180, reportCodes: [1])
+        let report = try decoder().decode(RelayInspectReport.self, from: Data(json.utf8))
+        if report.available == false {
+            throw RelayBackendError.commandFailed(1, report.reason ?? "Missing rollout")
+        }
+        return report
     }
 
     public func setDisplayName(alias: String, displayName: String) throws -> RelayAccount {

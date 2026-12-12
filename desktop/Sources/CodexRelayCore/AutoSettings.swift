@@ -15,8 +15,17 @@ public enum AutoSettingsStore {
     }
 
     public static func load(at url: URL = url) -> [String: Any] {
-        guard let data = try? Data(contentsOf: url),
-              let values = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        (try? read(at: url)) ?? [:]
+    }
+
+    public static func read(at url: URL = url) throws -> [String: Any] {
+        let data: Data
+        do { data = try Data(contentsOf: url) }
+        catch CocoaError.fileReadNoSuchFile { return [:] }
+        guard var values = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw POSIXError(.EINVAL)
+        }
+        try validate(&values)
         return values
     }
 
@@ -55,7 +64,7 @@ public enum AutoSettingsStore {
         guard locked else { throw POSIXError(.EBUSY) }
         defer { flock(fd, LOCK_UN) }
 
-        var values = load(at: url)
+        var values = try read(at: url)
         values.merge(changes) { _, new in new }
         try validate(&values)
 

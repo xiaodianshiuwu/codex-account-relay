@@ -186,8 +186,9 @@ def _reload_store(store: Any) -> None:
 
 
 def _sync_profile_dict(target: Dict[str, Any], source: Dict[str, Any]) -> None:
-    target.clear()
-    target.update(source)
+    if target is not source:
+        target.clear()
+        target.update(source)
 
 
 def refresh_usage(

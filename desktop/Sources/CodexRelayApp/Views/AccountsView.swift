@@ -18,9 +18,6 @@ struct AccountsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: model.selectedAccountID) { _, _ in
-            Task { await model.refreshSelectedUsageIfNeeded() }
-        }
         .onAppear {
             // Refresh every profile when stale, without hammering inactive
             // accounts on every tab click.
@@ -74,7 +71,6 @@ struct AccountsView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                HudLabel(text: "02 / 账号", color: RelayTheme.accent)
                 Text(L10n.text("账号"))
                     .font(.hudDisplay(24))
                     .foregroundStyle(RelayTheme.text)
@@ -107,13 +103,13 @@ private struct AccountRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 AccountAvatar(account: account, size: 32, cornerRadius: 4)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 5) {
                         Text(account.displayName(locale: locale))
-                            .font(.hudMono(12, weight: .semibold))
+                            .font(.headline)
                             .foregroundStyle(RelayTheme.text)
                             .lineLimit(1)
                         if account.isActive {
@@ -130,28 +126,13 @@ private struct AccountRow: View {
                         }
                     }
                     Text(account.email ?? "-")
-                        .font(.caption2)
+                        .font(.caption)
                         .foregroundStyle(RelayTheme.textMuted)
                         .lineLimit(1)
-                    HStack(spacing: 10) {
-                        Text(L10n.format(
-                            "5 小时 · %@ %@",
-                            L10n.text(preferences.quotaDisplayMode.shortTitle, language: preferences.language),
-                            account.usage?.primary?.percent(for: preferences.quotaDisplayMode).map { String(format: "%.0f%%", $0) } ?? "-"
-                        ))
-                        Text(L10n.format(
-                            "1 周 · %@ %@",
-                            L10n.text(preferences.quotaDisplayMode.shortTitle, language: preferences.language),
-                            account.usage?.secondary?.percent(for: preferences.quotaDisplayMode).map { String(format: "%.0f%%", $0) } ?? "-"
-                        ))
-                    }
-                    .font(.hudLabel(8))
-                    .foregroundStyle(.tertiary)
+                    UsageBar(title: "5 小时", window: account.usage?.primary, compact: true, mode: preferences.quotaDisplayMode)
+                    UsageBar(title: "1 周", window: account.usage?.secondary, compact: true, mode: preferences.quotaDisplayMode)
                 }
                 Spacer(minLength: 4)
-                Text(account.plan?.uppercased() ?? "-")
-                    .font(.hudLabel(8))
-                    .foregroundStyle(RelayTheme.textMuted)
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 9)
@@ -160,14 +141,9 @@ private struct AccountRow: View {
                     ? RelayTheme.accent.opacity(0.10)
                     : (hovering ? RelayTheme.hover : Color.clear)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-            .overlay(alignment: .leading) {
-                Rectangle()
-                    .fill(selected ? RelayTheme.accent : Color.clear)
-                    .frame(width: 2)
-            }
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(selected ? RelayTheme.accent.opacity(0.30) : Color.clear, lineWidth: 0.7)
             }
             .contentShape(Rectangle())
@@ -213,7 +189,7 @@ private struct AccountDetailView: View {
                                     .foregroundStyle(RelayTheme.textMuted)
                                 if let detail = account.lastError, !detail.isEmpty {
                                     Text(detail)
-                                        .font(.caption2)
+                                        .font(.caption)
                                         .foregroundStyle(RelayTheme.textMuted)
                                         .textSelection(.enabled)
                                 }
@@ -332,9 +308,9 @@ private struct AccountDetailView: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 9)
                             .background(RelayTheme.panelElevated)
-                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .overlay {
-                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .strokeBorder(RelayTheme.line.opacity(0.65), lineWidth: 0.7)
                             }
                         }
@@ -370,8 +346,8 @@ private struct AccountDetailView: View {
                         }
                         if !account.isActive {
                             Text(L10n.text("切换通常需要 6–20 秒：校验账号 → 退出 App → 备份 → 写入凭据 → 重启 → 恢复会话。"))
-                                .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                                .font(.caption)
+                                .foregroundStyle(RelayTheme.textMuted)
                         }
                     }
                 }
@@ -403,31 +379,22 @@ private struct AccountDetailView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Menu {
-                Button(L10n.text("更换头像…")) {
-                    model.chooseAvatar(for: account)
-                }
-                if model.hasCustomAvatar(for: account) {
-                    Button(L10n.text("恢复默认头像"), role: .destructive) {
-                        model.resetAvatar(for: account)
-                    }
-                }
-            } label: {
-                AccountAvatar(account: account, size: 54)
+            Button { model.chooseAvatar(for: account) } label: {
+                AccountAvatar(account: account, size: 50)
                     .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(RelayTheme.onAccent)
-                            .padding(4)
-                            .background(RelayTheme.accent)
-                            .clipShape(Circle())
-                            .offset(x: 3, y: 3)
+                        Image(systemName: "camera.fill").font(.caption)
+                            .foregroundStyle(RelayTheme.onAccent).padding(4)
+                            .background(RelayTheme.accent, in: Circle())
                     }
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("点击更换或恢复头像")
+            .buttonStyle(.plain)
+            .help(L10n.text("点击更换或恢复头像"))
+            .contextMenu {
+                Button(L10n.text("更换头像…")) { model.chooseAvatar(for: account) }
+                if model.hasCustomAvatar(for: account) {
+                    Button(L10n.text("恢复默认头像"), role: .destructive) { model.resetAvatar(for: account) }
+                }
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 7) {
@@ -480,7 +447,7 @@ private struct AccountDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 4) {
                     HudLabel(text: title, color: RelayTheme.textMuted)
-                    Text("// \(account.preferredName)")
+                    Text(account.plan?.uppercased() ?? "")
                         .font(.hudLabel())
                         .foregroundStyle(RelayTheme.textMuted)
                     Spacer()
@@ -489,7 +456,7 @@ private struct AccountDetailView: View {
                     UsageBar(title: preferences.quotaDisplayMode.title, window: window, mode: preferences.quotaDisplayMode, showsModeLabel: false)
                     Text(L10n.format("校验 // %@", RelayFormat.localTimestamp(account.lastVerifiedAt ?? account.usage?.checkedAt, locale: locale)))
                         .font(.hudLabel(8))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(RelayTheme.textMuted)
                 } else {
                     Text(L10n.text("暂无数据"))
                         .font(.hudLabel(10))
@@ -522,7 +489,7 @@ private struct RenameAccountSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 11) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(RelayTheme.accent.opacity(0.13))
                         .frame(width: 42, height: 42)
                     Image(systemName: "pencil.and.outline")

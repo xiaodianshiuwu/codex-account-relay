@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import io
+import sys
 import json
 import os
 import queue
@@ -454,6 +456,7 @@ def login_in_isolated_home(
                 kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             result = subprocess.run(
                 executable_command(command),
+                stdout=sys.stderr if sys.stderr is not None and hasattr(sys.stderr, "fileno") and not isinstance(sys.stderr, io.StringIO) else subprocess.DEVNULL,
                 env=env,
                 timeout=timeout,
                 check=False,

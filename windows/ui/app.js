@@ -33,7 +33,7 @@ const button=(op,key,primary=false,i="")=>`<button type="button" data-op="${op}"
 const name=a=>a.display_name || a.name || a.alias;
 const current=()=>accounts.find(a=>a.active);
 const identity=a=>`<div class="identity"><span class="avatar">${esc(Array.from(name(a))[0].toUpperCase())}</span><div><h2>${esc(name(a))}</h2><small>${esc(a.email)} · ${esc(a.plan?.toUpperCase())}</small></div></div>`;
-const when=n=>n?new Date(n*1000).toLocaleString(prefs.lang,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const when=n=>n?new Date(n>1e11?n:n*1000).toLocaleString(prefs.lang,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
 function quota(a,key,small=false){
  const w=a?.usage?.[key], used=w?.used_percent, known=Number.isFinite(used)&&used>=0&&used<=100&&(!w.resets_at||w.resets_at>Date.now()/1000);
  const shown=known?(prefs.quota==="remaining"?100-used:used):0, val=known?Number(shown.toFixed(1))+"%":"—";
@@ -60,7 +60,7 @@ function accountList(){
 }
 const select=(key,label,items,chosen)=>`<label>${t(label)}<select name="${key}">${items.map(([v,l])=>`<option value="${esc(v)}" ${v===chosen?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
 const check=(key,label,on=false)=>`<label><input name="${key}" type="checkbox" ${on?"checked":""}>${t(label)}</label>`;
-const threadPicker=id=>select("thread","会话",[["",t("仅切换账号")],...threads.map(s=>[s.id,s.title||s.id])],id);
+const threadPicker=id=>select("thread","会话",[["",t("仅切换账号")],...(id&&!threads.some(s=>s.id===id)?[[id,id]]:[]),...threads.map(s=>[s.id,s.title||s.id])],id);
 const submit=k=>`<button class="primary">${t(k)}</button>`;
 function autoForm(){
  return `<article><form id="auto"><p>${t("Windows 自动接力说明")}</p>
@@ -110,7 +110,7 @@ async function run(fn){
  try{notice(await fn()||"")}catch(e){notice(e.message,true)}
  finally{busy=false;$("main").removeAttribute("aria-busy")}
 }
-document.addEventListener("input",e=>{if(e.target.id==="query"){query=e.target.value;$("#results").innerHTML=sessions()}});
+document.addEventListener("input",e=>{if(e.target.name==="desktop")$("dialog select").disabled=!e.target.checked; if(e.target.id==="query"){query=e.target.value;$("#results").innerHTML=sessions()}});
 document.addEventListener("click",e=>{
  const btn=e.target.closest("[data-op]:is(button)"); if(!btn)return;
  const {op,i}=btn.dataset;
@@ -149,7 +149,7 @@ document.addEventListener("submit",e=>{
   }
   $("dialog").close();
   const value=d.get("value")?.trim();
-  const result=await call(op,{confirmed:true,desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:d.get("thread")});
+  const result=await call(op,{confirmed:true,desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:(d.has("desktop")?d.get("thread"):"")});
   await reload();return result.changed===false?t("目标账号已经是当前账号"):t("操作完成");
  });
 });

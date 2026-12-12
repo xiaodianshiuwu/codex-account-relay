@@ -1,10 +1,10 @@
 # 开发与验证
 
-当前产品定义见 [PRD](PRD.md)。主分支仅发布 macOS 14+ SwiftUI App；历史 Tk/其他平台代码保留。
+当前产品定义见 [PRD](PRD.md)。Windows x64 的实现、打包及测试见 [平台说明](PLATFORMS.md)。本页记录 macOS 构建。
 
 ## 构建
 
-需要 macOS、Swift 6 工具链、Python 3.11（Release 构建）和 PyInstaller。
+需要 macOS、Swift 6 工具链、Python 3.14（Release 构建）和 PyInstaller。
 
 ```sh
 python3 -m venv .venv
@@ -37,11 +37,11 @@ CODEX_RELAY_PREFS_SUITE=io.codexrelay.review \
   --render-review /tmp/relay-preview-images
 ```
 
-仅使用内置虚构数据，渲染四语言切换确认页及浅深两种守护页，不打开正常应用生命周期、不检查真实账号、不启用监控。预览必须同时指定隔离数据和偏好域。
+仅使用内置虚构数据，渲染四语言切换确认页、浅深两种外观下的七个主要页面和登录弹窗，不打开正常应用生命周期、不检查真实账号、不启用监控。预览必须同时指定隔离数据和偏好域。
 
 ## Release
 
-版本同步更新 `codex_relay/__init__.py`、`pyproject.toml`、`setup.py`、`desktop/Info.plist` 和 App 的版本回退值。tag 必须与包版本一致。发布 workflow 先验证 Python、Swift、翻译和 tag，在同一 macOS 作业构建 Python 3.11 内置后端及原生 App、对组装后的 App 再跑冻结后台夹具、校验签名，最终发布且仅发布：
+版本同步更新 `codex_relay/__init__.py`、`pyproject.toml`、`setup.py`、`desktop/Info.plist` 和 App 的版本回退值。tag 必须与包版本一致。发布 workflow 先验证 Python、Swift、翻译和 tag，在同一 macOS 作业构建 Python 3.14 内置后端及原生 App、对组装后的 App 再跑冻结后台夹具、校验签名，最终发布且仅发布：
 
 - `CodexRelay-<tag>-macOS-SwiftUI.zip`
 - `SHA256SUMS.txt`

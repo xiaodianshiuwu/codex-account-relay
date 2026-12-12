@@ -8,7 +8,7 @@ from codex_relay.desktop_continue import prepare_handoff, continue_desktop_threa
 from codex_relay.store import Store, RelayPaths
 from codex_relay.util import RelayError
 from desktop_guard.desktop import NotDispatched
-from tests.guard.test_guard import state, THREAD
+from tests.guard.fixture import state, THREAD
 
 class FakeApp:
     def __init__(self, initial): self.state = initial; self.calls = []; self.failure = None

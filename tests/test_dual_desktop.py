@@ -106,3 +106,22 @@ class DesktopRegressionTests(unittest.TestCase):
         self.assertEqual(boot["prefs"]["lang"], "ja")
         self.assertEqual(boot["auto"]["interval"], 0.75)
         self.assertEqual(boot["dict"]["en"]["设置"], "Settings")
+
+    @unittest.skipUnless(__import__("sys").version_info >= (3, 14), "stdlib zstd")
+    def test_rollout_metrics_survive_compression_and_detect_corruption(self):
+        from compression import zstd
+        from tests.helpers import write_rollout
+        from codex_relay.reporting import inspect_thread
+        file = self.paths.codex_home / "demo.jsonl"
+        write_state_db(self.paths, [dict(id="thread", rollout_path=str(file))])
+        write_rollout(file)
+        old = inspect_thread(self.store, "thread")["metrics"]
+        packed = file.with_suffix(".jsonl.zst")
+        packed.write_bytes(zstd.compress(file.read_bytes()))
+        file.unlink()
+        new = inspect_thread(self.store, "thread")["metrics"]
+        self.assertEqual(new["totals"], old["totals"])
+        self.assertEqual(new["turns"], old["turns"])
+        packed.write_bytes(b"broken")
+        with self.assertRaises(RelayError):
+            inspect_thread(self.store, "thread")
