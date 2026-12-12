@@ -1,150 +1,118 @@
+<div align="center">
+
+<img src="desktop/Assets/AppIcon.iconset/icon_128x128.png" width="88" alt="Codex Relay">
+
 # Codex Relay
 
-macOS 与 Windows 双端 Codex 多账号管理、额度和会话分析工具。内置运行时，支持简体中文、繁體中文、English、日本語。
+**换一个账号，接着刚才的聊天。**
+在 macOS 和 Windows 上管理 Codex 账号、查看额度、分析会话，或等额度恢复后继续原任务。
 
-**0.6 开发版**　[平台差异与安装方法](docs/PLATFORMS.md) · [Windows 测试构建](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml)。Windows x64 可在切换后重开会话。中断原轮次、发送续跑文字和独立守护目前只在 macOS 提供。下方使用流程以 macOS 为例。
+[![Release](https://img.shields.io/github/v/release/xiaodianshiuwu/codex-account-relay?style=flat-square&color=5955cf&label=Release)](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest)
+[![macOS](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/cross-platform.yml/badge.svg?branch=main)](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/cross-platform.yml)
+[![Windows](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml)
+[![MIT](https://img.shields.io/badge/License-MIT-087969?style=flat-square)](LICENSE)
 
-[下载最新版本](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest) · [使用说明](docs/OPERATIONS.md) · [开发与验证](docs/DEVELOPMENT.md) · [English](#english)
+[下载](#下载与安装)　·　[开始使用](#第一次使用)　·　[自动接力](#自动接力与额度守护)　·　[常见问题](#常见问题)　·　[English](#english)
 
-## 工作方式
+</div>
 
-| 目标 | 使用入口 | 行为 |
-|---|---|---|
-| 管理多个账号、手动切换 | 账号 | 校验目标账号，备份凭据，切换账号；可明确选择需要恢复的本机聊天 |
-| 低额度时换账号继续任务 | 设置 → 自动接力 | 明确指定本机聊天，确认中断原轮次后切号，重新打开原聊天，通过桌面端接口启动下一轮 |
-| 保持原账号，等额度恢复后继续 | 额度守护 | 支持本机及 SSH 原聊天；低额度中断，恢复后继续，不切号、不重启 ChatGPT |
+<table>
+<tr><td width="50%"><img alt="Windows 浅色概览，当前账号、小时和周额度、最近会话" src="docs/images/windows.png"></td><td width="50%"><img alt="macOS 深色概览" src="docs/images/macos.png"></td></tr>
+<tr><td align="center"><b>Windows</b> · 浅色</td><td align="center"><b>macOS</b> · 深色</td></tr>
+</table>
 
-**自动接力切号需要重启 ChatGPT。** 不希望重启时，使用“额度守护”。两种自动化不能同时接管本机聊天；切号前需停止本机守护。
+## 下载与安装
 
-## 安装
+| 平台 | v0.6.0 下载 | 安装方式 |
+| --- | --- | --- |
+| **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/CodexRelay-v0.6.0-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
+| **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/CodexRelay-v0.6.0-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
+| **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.0/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256` |
 
-支持 **macOS 14+ SwiftUI App**。Apple Silicon 是本次验证平台；其他架构没有实机验收。
+两端均已内置运行时。请先安装并登录 [Codex CLI](https://github.com/openai/codex) 和 Codex 桌面应用。Windows 如果缺少浏览器运行时，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 包未签名，Mac 包使用临时签名，未经 Apple 公证。
 
-1. 安装并登录 [Codex CLI](https://github.com/openai/codex)，并安装 Codex 桌面应用。
-2. 从 [Releases](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest) 下载 `CodexRelay-v0.5.5-macOS-SwiftUI.zip`。
-3. 解压，将 `Codex Relay.app` 拖到应用程序目录后打开。Release 的 `SHA256SUMS.txt` 可用于核对下载内容。
+> [!TIP]
+> 从旧版升级时，先停止独立守护并退出 Relay，再替换应用。保留用户目录下的 `.codex-relay`。升级后检查自动接力的目标聊天、提示词和重启许可。
 
-App 内的 Relay 后端和 Python 运行时一起签名，使用固定路径运行，避免每次调用临时解包。App 已包含所需运行时，无需另外安装 Python 或 Relay CLI。当前使用 ad-hoc 签名，尚无 Apple Developer ID 签名及公证。
+## 第一次使用
 
-**0.5.0–0.5.2 用户：** 请升级至 0.5.5；旧单文件后端在本机最终下载验收中发现冷启动过慢，影响后台守护启动确认。0.5.2 把运行时固定在 App 内。
+1. **保存当前账号。** 在「账号」选择「捕获当前账号」。添加其他账号时可使用独立的浏览器登录流程或设备码。别名可留空，也可填写中文，显示名和头像随时可以改。
+2. **找到原聊天。** 在「会话」按标题、项目目录或 ID 搜索，按创建账号筛选。打开详情可以查看输入、输出、缓存命中率和压缩记录。支持 `.jsonl` 和 `.jsonl.zst`。
+3. **决定切号后做什么。** 选择目标账号，可以只切号、重新打开指定聊天，或再填写续跑提示词。桌面切号会关闭并重启 Codex，请先看清确认页上的账号和聊天。
 
-**从 0.4.x 升级：** 账号及自动配置保留。旧配置中的 `enabled=true` 不再自动取得重启许可；请检查设置页的独立重启开关，并明确选择续跑聊天。
+**手动切号不查询额度。** 目标账号剩余 0%、数据过期或暂时无法查询时仍能切换，无需 `--force`。服务端仍可能拒绝新的模型请求。切换前会核验身份并备份凭据，失败时尝试恢复。
 
-## 添加账号与手动切换
+<details>
+<summary><b>查看会话分析和额度守护界面</b></summary>
 
-手动切号只校验账号身份，不请求额度接口。零额度、额度未知或过期均可直接切换，无需 --force。服务端仍可能拒绝新请求。自动接力继续按额度挑选账号。别名支持中文、空格和长名称，双端留空时自动命名。显示名称允许重复。
+![会话搜索与分析](docs/images/sessions.png)
 
-在“账号”中捕获当前登录账号，或添加其他账号完成隔离登录。切号确认页列出目标账号、额度和恢复聊天，可选择“仅切换账号”。聊天不按创建账号过滤，不再只显示前 12 条，也不会隐式猜测最近聊天。
+![本机和 SSH 额度守护](docs/images/guard.png)
 
-切换确认页会实时检查聊天状态，区分桌面端确认执行、状态待核实和历史残留，支持“重新检测”。已无桌面所有者、早于当前 App 启动且之后没有 rollout 更新的历史 `inProgress` 记录不会再永久阻止切换；单纯运行时间长不会被当作结束。
+预览使用模拟账号和会话。Mac 图片由 SwiftUI 离屏渲染，Windows 图片来自相同前端的 Chromium 预览。
 
-若已亲自确认没有正在进行的聊天，可勾选 **“我确认没有正在进行的聊天，强制切换”**。只对本次操作跳过运行状态拦截，仍正常退出 App、校验账号、检查其他写入进程并备份；不启用强制杀进程。自动接力不会使用此选项。CLI 对应 `switch <alias> --desktop --confirm-idle --allow-chatgpt-restart`；可用 `activity --json` 只读查看判定依据。
+</details>
 
-手动切换会备份 `auth.json` 和 Relay 状态，退出桌面应用后写入目标凭据，再启动并打开选定聊天。失败时尝试恢复备份。**打开聊天与发送续跑文字是两个不同结果**；确认页可勾选“切号后继续原聊天”并填写提示词；不勾选时只恢复聊天，勾选时与自动接力共用桌面原聊天续跑链路。
+## 自动接力与额度守护
 
-## 自动接力
+| 想做的事 | 自动接力 | 额度守护 |
+| --- | --- | --- |
+| 额度不足时 | 选择另一个可用账号 | 保留账号，等待额度恢复 |
+| Codex 桌面应用 | 需要允许重启 | 保持运行 |
+| 适用聊天 | 指定的本机聊天 | 本机或已连接的 SSH 聊天 |
+| 退出 Relay 后 | 停止新检查 | 独立进程继续监控 |
+| 设置入口 | Mac「设置」或 Windows「自动接力」 | 「额度守护」 |
 
-在“设置”中配置：
+**换号继续。** 设置剩余额度阈值和检查间隔，选择「最佳额度」或「账号顺序」。开启自动接力并单独允许重启。提示词留空时只执行切号和所选的会话恢复。填写提示词时必须指定原聊天，收到新轮次 ID 后才会报告续跑成功。
 
-- 开启自动续跑，并单独允许自动接力重启 ChatGPT。
-- 选择**明确的本机聊天**和非空续跑提示词；空提示词表示只切号。
-- 设置剩余额度阈值、检查间隔、按账号顺序或最佳额度选择候选。
+**原账号等待。** 先在 Codex 中打开聊天，再到「额度守护」选择主机和会话。默认 5 小时额度剩余 ≤ 5% 时暂停，恢复到 ≥ 10% 后继续。可调整两项阈值、检查间隔和续跑文字。周额度用于展示，服务明确拒绝请求时继续等待。修改设置后重新开始守护才会应用新配置。
 
-执行时重新读取账号额度；缺失、非有限或过期的数据不当作可用额度。原聊天运行中时，先取得指定轮次的中断确认；其他活动聊天会阻止切号。切号后等待原聊天加载，核验原轮次、模型、目录及权限，通过桌面端原聊天接口发送提示词。收到新轮次 ID 后才显示续跑成功。
+> [!IMPORTANT]
+> 同一个本机聊天请只用一种自动化。切号前先停止本机守护。停止守护会取消后续自动操作，当前任务保持原状。聊天正在等待审批或回执不明确时，Relay 不会代替你审批或重复发送。
 
-结果不确定时保留操作记录且不自动重发。已完成、由用户停止、等待审批或输入的聊天不会由自动接力重新开始。手动确认页明确选择续跑时，可继续用户已中断的聊天。没有可用候选或无法确认原聊天时显示原因。自动接力只在 Relay 运行期间执行，退出后停止；尚未开始的检查会尊重最新的关闭设置。
+## 常见问题
 
-## 原聊天额度守护
+<details>
+<summary><b>关掉窗口后还在检查吗？</b></summary>
 
-在“额度守护”查看本机与 Codex 已配置的 SSH 主机。先在 Codex 中打开目标聊天，再选择“开始守护”。
+Mac 菜单栏或 Windows 托盘里还能看到 Relay 时，程序仍在运行。Windows 左键显示窗口，右键可以切换账号、刷新额度或退出。已启动的独立守护需要在「额度守护」中手动停止。
 
-- 默认小时剩余 **≤5%** 时中断，恢复到 **≥10%** 后继续；两项阈值均可调整。
-- 周额度只显示，不触发本地百分比阈值；服务明确拒绝额度时仍会等待。
-- 可调整检查间隔及续跑文字。间隔接受有限正数，提示词无任意长度上限，默认不限制续跑次数。
-- 继续使用原聊天、模型、工作目录和权限。不响应审批，不转移到另一个 CLI 任务。
-- 后续窗口根据接口重置时间和窗口长度估算，不是可用额度承诺。
-- **开始后独立后台运行，退出 Relay 后仍会监控。** 使用“停止守护”取消后续操作；不会结束当前运行中的任务。Mac 睡眠期间无法检查。
-- 修改设置影响下次开始的监控；已有进程继续使用启动时的配置。发现协议不兼容或操作回执未知时，显示原因并停止发送。
+</details>
 
-本项目集成本机 CodexDesktopGuard 2.2 后端，并保留第三方 MIT 声明。已有守护记录继续从 `~/Library/Application Support/CodexDesktopGuard/` 读取，不删除历史记录。
+<details>
+<summary><b>为什么能切号，却没能继续聊天？</b></summary>
 
-## 数据位置与路径设置
+切号、重新打开会话、发送下一轮是三个步骤。先检查目标聊天是否已在 Codex 中加载，是否有待处理的输入或审批。原聊天接口随 Codex 版本变化，无法确认回执时，请先查看原聊天。可在「诊断」查看应用路径、进程和账号状态。
 
-| 内容 | 默认位置 |
-|---|---|
-| Relay 账号、配置、备份 | `~/.codex-relay/` |
-| 自动接力设置 | `~/.codex-relay/auto.json` |
-| 自动接力回执 | `~/.codex-relay/continuations/` |
-| Codex 数据及当前认证 | `~/.codex/` |
-| 原聊天守护设置、状态和日志 | `~/Library/Application Support/CodexDesktopGuard/` |
+</details>
 
-自动发现失败可用内置后端的 `setup` 命令保存路径；详见[使用说明](docs/OPERATIONS.md)。`CODEX_RELAY_HOME`、`CODEX_HOME`、`CODEX_RELAY_CODEX`、`CODEX_RELAY_GUARD_HOME` 可覆盖默认位置。设置了 `CODEX_RELAY_HOME` 且未单独指定守护目录时，守护记录写入其 `guard/` 子目录，便于隔离测试。
+<details>
+<summary><b>账号和聊天数据放在哪里？</b></summary>
 
-账号凭据保存在各 profile 的本机文件中，**没有额外加密**；文件权限为当前用户可读写。不要把凭据、运行数据或真实聊天截图上传到仓库。备份默认全部保留；需要自动清理时，可在 `state.json` 的 `settings.backup_keep` 设置保留数量，`0` 表示全部保留。
+Relay 默认把账号凭据、设置与备份保存在当前用户的 `.codex-relay`，凭据文件没有额外加密。聊天记录从 Codex 数据目录读取。请勿将账号仓库、备份或真实聊天记录上传到公开仓库。支持用 `CODEX_HOME`、`CODEX_RELAY_HOME` 和 `CODEX_RELAY_CODEX` 指定路径。
 
-## 源码构建与测试
+</details>
 
-```sh
-git clone https://github.com/xiaodianshiuwu/codex-account-relay.git
-cd codex-account-relay
-python3 -m venv .venv
-.venv/bin/python -m pip install pyinstaller
-.venv/bin/python tools/build_cli_bundle.py
-./desktop/build.sh
-```
+<details>
+<summary><b>如何守护 SSH 上的聊天？</b></summary>
 
-结果位于 `desktop/build/Codex Relay.app`。构建不会结束已有应用或自动启动新应用；需要复制到其他位置时使用 `CODEX_RELAY_GUI_APP=/new/path/Codex\ Relay.app`。需要 Swift 6 工具链（Swift 5 语言模式）。
+先在 Codex 连接远程主机并打开聊天。确认本机 OpenSSH 可以免交互连接该主机，再在「额度守护」筛选远程主机。远程守护使用现有的 Codex 服务，不把本机账号复制到远程。
 
-```sh
-python3 tests/run.py
-swift test --package-path desktop
-python3 tools/build_strings.py --check
-python3 tools/i18n_audit.py --json
-```
+</details>
 
-CLI 是 App 的内部后端，不单独发布。Windows 版通过 Actions 提供测试包。Linux 和 Tk 源码作为历史实现保留。
+## 测试与开发
 
-## 验证边界
+GitHub Actions 在 Windows 和 macOS 上分别构建、解压或组装并运行应用。测试覆盖账号事务、回滚、原聊天回执、SSH 协议、独立守护和压缩会话。Windows 另运行 WebView2 界面测试。自动化使用隔离凭据与模拟聊天，尚未覆盖真实账号登录、商店版桌面重启、真实 SSH 主机和业务消息发送。
 
-v0.5.5 对账号写入/回滚、并发写入、原聊天中断与续跑回执、本机/SSH 状态机、设置和原生桥接执行了隔离测试。当前桌面版本 `26.1021.31345` 的本机/SSH 聊天定位与额度读取已做真实只读验证。
-
-本次发布验证没有在真实账号间切换、重启 ChatGPT 或向业务聊天发送续跑文字；v0.5.5 修复所依据的现场日志来自用户在此前版本上的实际切换。因此，**隔离测试通过不等于真实切号续跑已验收**。桌面 IPC 不是稳定公共 API；升级后按实际协议响应检查，不使用精确版本白名单，也不保证未来版本自动兼容。详情见[审查报告](docs/AUDIT-2026-10-26.md)。
-
-保留原聊天可以继续使用其持久历史；不承诺冻结服务端推理或保证缓存命中。
-
-本次切换启动瞬态失败修复详见 [v0.5.5 修复记录](docs/FIX-0.5.5.md)；上一版运行检测与强制切换见 [v0.5.4 修复记录](docs/FIX-0.5.4.md)。
+[平台与依赖](docs/PLATFORMS.md) · [操作与排障](docs/OPERATIONS.md) · [开发与测试](docs/DEVELOPMENT.md) · [产品定义](docs/PRD.md) · [发布记录](https://github.com/xiaodianshiuwu/codex-account-relay/releases)
 
 ## English
 
-Codex Relay combines account management and original-chat quota monitoring in a native macOS 14+ SwiftUI app. The release includes its Python backend. Install the Codex CLI and desktop app separately.
+**Codex Relay** manages local Codex accounts on macOS and Windows. Search conversations, inspect cache usage, switch accounts and reopen the original chat. Manual switching works even when quota is empty or unknown. Automatic handoff can switch accounts and continue a selected local chat. Quota Guard can wait for a reset on the same account, including supported SSH sessions.
 
-- **Account relay:** select an exact local chat, explicitly permit ChatGPT restarts, check candidate quota, interrupt the original turn with a confirmed receipt, switch credentials, reopen that chat, and continue through the desktop protocol. Success requires a new turn ID. An uncertain request is never resent.
-- **Quota guard:** monitor an explicitly selected local or SSH chat without switching accounts or restarting ChatGPT. Pause at a configurable hourly quota threshold, wait for recovery, then continue with the original execution settings. Weekly quota is display only. Background monitors continue after Relay quits; stop them from the guard page.
-- **Chat discovery:** no account-origin filtering, first-12 truncation, or first-100 cut-off. Switching and continuation never silently select a recent chat.
-- **Upgrade:** legacy `enabled=true` does not grant restart permission. Review the separate permission and exact target chat.
-- Four UI languages, shared persistent settings, atomic credentials and state, retained backups, durable operation receipts. Credential files are private local files, not an encrypted vault.
+Download the [latest release](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest), extract the entire archive and keep the bundled runtime. Install the official Codex CLI and desktop app first. The interface supports English, 简体中文, 繁體中文 and 日本語. Credentials are stored locally without additional encryption. Desktop integration depends on the installed Codex version.
 
-Download the macOS SwiftUI archive and checksum file from [Releases](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest). Apple Silicon is the verified build target; the app is ad-hoc signed and not notarized. Windows x64 builds use WebView2 and support account handoff and reopening chats. Original-chat interruption, automatic messages and quota monitoring require macOS.
+---
 
-Validation includes isolated switch/rollback and original-chat protocol tests, plus live read-only local/SSH discovery. **No real account switch, ChatGPT restart, or business-chat continuation was performed in this audit.** Desktop IPC compatibility is checked at runtime and may change with app updates.
-
-## 日本語
-
-macOS 14+ 向けのアカウント管理・元のチャットの利用枠監視ツールです。自動アカウント切り替えには ChatGPT の再起動許可と明示的なローカルチャットの選択が必要です。再起動しない場合は「利用枠ガード」で本機または SSH の元チャットを監視できます。監視は Relay 終了後も続くため、画面から停止してください。
-
-本監査では実アカウントの切り替え、ChatGPT の再起動、業務チャットへの送信は行っていません。分離テストと実環境の読み取り確認を区別しています。
-
-## 繁體中文
-
-macOS 14+ 原生帳號管理與原聊天額度守護工具。自動切換帳號需要獨立的 ChatGPT 重啟許可，並明確選擇本機聊天；不希望重啟時，使用「額度守護」監控本機或 SSH 原聊天。守護啟動後會在背景持續執行，退出 Relay 不會停止，請在介面中停止守護。
-
-本次沒有執行真實切號、重啟 ChatGPT 或向業務聊天傳送續跑文字；隔離測試與真實唯讀驗證分別記錄。
-
-## License
-
-[MIT](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)。Codex、ChatGPT 和 OpenAI 商标属于其各自权利人；本项目不是 OpenAI 官方产品。
-
-若源码位于 iCloud/File Provider 同步目录，系统可能自动给 App 添加 Finder 元数据，导致严格签名校验失败。可用 `CODEX_RELAY_BUILD_DIR=/tmp/codex-relay-build ./desktop/build.sh` 将组装与签名放在同步目录之外；不要跳过签名校验。
-
-
-In v0.5.5, the switch confirmation still shows live or unconfirmed chats and excluded abandoned history; transient LaunchServices launch failures are now retried before credentials are rolled back. “I confirm no chats are running; force switch” skips only this manual runtime check. It does not enable forced termination and is never applied to automatic handoff. `activity --json` provides the underlying read-only diagnosis.
+独立开源项目，与 OpenAI 无隶属关系。感谢 [progressrdx/codex-auto-resume](https://github.com/progressrdx/codex-auto-resume) 的原聊天协议实现。
+[MIT License](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [参与贡献](CONTRIBUTING.md)
