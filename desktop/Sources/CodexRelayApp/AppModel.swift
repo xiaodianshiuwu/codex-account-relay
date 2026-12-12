@@ -291,7 +291,10 @@ final class AppModel: ObservableObject {
                 // The account switch can succeed while the continuation command
                 // fails; surface both facts instead of pretending the whole
                 // operation failed or succeeded silently.
-                if let continuationError = result.continueError, !continuationError.isEmpty {
+                if let resumeError = result.threadResumeError, !resumeError.isEmpty {
+                    toast = L10n.text("账号已切换，未能确认原聊天已打开")
+                    switchLog.append(resumeError)
+                } else if let continuationError = result.continueError, !continuationError.isEmpty {
                     toast = continuationError
                 } else {
                     toast = L10n.format("已切换到 %@", target)
@@ -730,7 +733,9 @@ final class AppModel: ObservableObject {
                     }
                 }.value
                 isSwitching = false
-                if let error = result.continueError {
+                if let error = result.threadResumeError {
+                    presentError(L10n.text("账号已切换，未能确认原聊天已打开"), error)
+                } else if let error = result.continueError {
                     presentError(L10n.text("账号已切换，原聊天未续跑"), error)
                 }
                 if result.changed == false {

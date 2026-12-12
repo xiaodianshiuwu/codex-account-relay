@@ -738,7 +738,12 @@ def _macos_renderer_ready(launch_epoch: float) -> bool:
                         for line in lines:
                             if b"[app-server-host] App server utility exited" in line:
                                 return False
-                            if b"[electron-message-handler] Handled 'ready' message," in line:
+                            # New ChatGPT releases mount the conversation
+                            # subscription instead of logging the legacy ready event.
+                            if (
+                                b"[electron-message-handler] Handled 'ready' message," in line
+                                or b"[electron-message-handler] chatgpt_conversation_updates_subscription_mounted " in line
+                            ):
                                 ready = True
                 except OSError:
                     continue
@@ -789,6 +794,14 @@ def _open_url(url: str) -> subprocess.CompletedProcess:
     return run_capture(["xdg-open", url], timeout=10, env=_child_process_env())
 
 
+def require_same_desktop_app_server(expected: ProcessInfo) -> None:
+    if not any(
+        (proc.pid, proc.started) == (expected.pid, expected.started)
+        for proc in desktop_app_server_processes()
+    ):
+        raise RelayError("恢复会话时 ChatGPT 的 app-server 已退出或重启")
+
+
 def open_thread_deeplink(
     thread_id: str,
     retries: int = 2,
@@ -799,11 +812,8 @@ def open_thread_deeplink(
     _require_process_control("open")
 
     def check_app_server() -> None:
-        if expected_server is not None and not any(
-            (proc.pid, proc.started) == (expected_server.pid, expected_server.started)
-            for proc in desktop_app_server_processes()
-        ):
-            raise RelayError("恢复会话时 ChatGPT 的 app-server 已退出或重启")
+        if expected_server is not None:
+            require_same_desktop_app_server(expected_server)
 
     url = f"codex://threads/{thread_id}"
     last_error = ""

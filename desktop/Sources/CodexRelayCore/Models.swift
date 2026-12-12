@@ -370,6 +370,7 @@ public struct RelayTurnUsage: Decodable, Identifiable, Hashable {
 public struct RelaySwitchResult: Decodable {
     public let continued: Bool?
     public let continueError: String?
+    public let threadResumeError: String?
     public let ok: Bool?
     public let changed: Bool?
     public let reason: String?
@@ -396,6 +397,7 @@ public struct RelayAutoResult: Decodable {
     public let to: String?
     public let continued: Bool?
     public let continueError: String?
+    public let threadResumeError: String?
     public let threadId: String?
     public let usedPercent: Double?
     public let threshold: Double?

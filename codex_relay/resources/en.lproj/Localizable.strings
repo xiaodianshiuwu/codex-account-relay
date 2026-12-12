@@ -572,6 +572,7 @@
 "未确认 ChatGPT 界面就绪，已取消恢复会话" = "The ChatGPT interface did not become ready. Opening the conversation was canceled.";
 "未管理账号" = "Unmanaged account";
 "未纳入账号仓库" = "Not in account store";
+"未能确认原聊天已打开" = "Opening the original chat could not be confirmed.";
 "未触碰任何进程或凭据。实际执行请加 --allow-chatgpt-restart。" = "No process or credential was touched. Add --allow-chatgpt-restart to actually run it.";
 "未运行" = "Not running";
 "未运行（不会缓存旧账号）" = "Not running (old accounts are not cached)";
@@ -844,6 +845,7 @@
 "账号别名（可留空自动生成）" = "Account alias (leave blank to generate)";
 "账号名称已更新" = "Account name updated";
 "账号已切换，原聊天未续跑" = "Account switched; original chat not continued";
+"账号已切换，未能确认原聊天已打开" = "Account switched; opening the original chat could not be confirmed";
 "账号已经是 {alias}，无需切换。" = "The account is already {alias}; no switch is needed.";
 "账号标识不唯一：{needle}" = "The account identifier is not unique: {needle}";
 "账号标识有歧义：{needle}（匹配：{names}）" = "The account identifier is ambiguous: {needle} (matches: {names})";

@@ -269,7 +269,10 @@ document.addEventListener("submit",e=>{
   const value=d.get("value")?.trim();
   if(op==="add")$("#notice").innerHTML=button("cancel-login","取消登录")+"<pre id='login-log'></pre>";
   const result=await call(op,{confirmed:true,device:d.has("device"),prompt:d.get("prompt")||"",desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:((d.has("desktop")||op==="restart")?d.get("thread"):"")});
-  await reload();if(result.continue_error)throw Error(result.continue_error);return result.changed===false?t("目标账号已经是当前账号"):t("操作完成");
+  await reload();
+  if(result.thread_resume_error)return t("账号已切换，未能确认原聊天已打开")+" · "+result.thread_resume_error;
+  if(result.continue_error)throw Error(result.continue_error);
+  return result.changed===false?t("目标账号已经是当前账号"):t("操作完成");
  });
 });
 setInterval(async()=>{
@@ -314,7 +317,12 @@ function schedule(){
   if(Date.now()<deadline||busy||$("dialog").open){timer=setTimeout(tick,Math.min(2147483647,Math.max(500,deadline-Date.now())));return}
   await run(async()=>{
    const r=await call("auto");
-   if(r.action==="switched"){await reload();if(r.continue_error)throw Error(r.continue_error);return t("操作完成")}
+   if(r.action==="switched"){
+    await reload();
+    if(r.thread_resume_error)return t("账号已切换，未能确认原聊天已打开")+" · "+r.thread_resume_error;
+    if(r.continue_error)throw Error(r.continue_error);
+    return t("操作完成")
+   }
    if(r.action==="blocked"||r.reason?.startsWith("no-"))throw Error(r.continue_error||r.reason);
   });
   schedule();

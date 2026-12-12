@@ -161,6 +161,12 @@ def _rollback(
     return notes
 
 
+def _confirm_written_account(store: Store, target: Dict[str, Any]) -> None:
+    final_identity = validate_auth(read_auth(store.paths.auth_path))
+    if final_identity.get("account_id") != target.get("account_id"):
+        raise RelayError("写入后 auth.json 身份与目标账号不一致")
+
+
 ProgressCallback = Callable[[str, str], None]
 
 
@@ -290,6 +296,7 @@ def switch(
         raise RelayError("Automation settings changed before switching; account unchanged")
     desktop_was_running = codex_env.app_running() or bool(codex_env.desktop_bundle_processes())
     app_server_pid: Optional[int] = None
+    thread_resume_error: Optional[str] = None
     # Safety backup before stopping the app, then a second exact backup after
     # the app has stopped (it may refresh tokens while shutting down).
     store.backup("pre-switch")
@@ -334,17 +341,32 @@ def switch(
             app_server_pid = app_server.pid
             _progress(progress, "server", "Codex app-server 已就绪")
             if thread_id:
+                _confirm_written_account(store, target)
                 _progress(progress, "renderer", "正在等待桌面界面就绪")
-                if not codex_env.wait_for_desktop_renderer(launch_epoch, timeout=30.0):
-                    raise RelayError("未确认 ChatGPT 界面就绪，已取消恢复会话")
-                _progress(progress, "resume", "正在恢复原会话")
-                codex_env.open_thread_deeplink(thread_id, expected_server=app_server)
-                store.state["last_thread_id"] = thread_id
+                try:
+                    renderer_ready = codex_env.wait_for_desktop_renderer(launch_epoch, timeout=30.0)
+                except (RelayError, OSError) as exc:
+                    renderer_ready = False
+                    thread_resume_error = str(redact(str(exc))) or None
+                if renderer_ready:
+                    _confirm_written_account(store, target)
+                    _progress(progress, "resume", "正在恢复原会话")
+                    try:
+                        codex_env.open_thread_deeplink(thread_id, expected_server=app_server)
+                    except (RelayError, OSError) as exc:
+                        thread_resume_error = str(redact(str(exc))) or "未能确认原聊天已打开"
+                    else:
+                        store.state["last_thread_id"] = thread_id
+                elif not thread_resume_error:
+                    thread_resume_error = "未确认 ChatGPT 界面就绪，已取消恢复会话"
+                if thread_resume_error:
+                    # Optional UI restoration can fail without undoing a verified
+                    # switch. An exited/replaced server is still a launch failure.
+                    codex_env.require_same_desktop_app_server(app_server)
+                    notes.append(thread_resume_error)
 
-        final_auth = read_auth(store.paths.auth_path)
-        final_identity = validate_auth(final_auth)
-        if final_identity.get("account_id") != target.get("account_id"):
-            raise RelayError("写入后 auth.json 身份与目标账号不一致")
+        # A concurrent identity change during the optional UI wait is fatal.
+        _confirm_written_account(store, target)
 
         store.state["last_switch"] = {
             "at": now_iso(),
@@ -366,6 +388,7 @@ def switch(
             "app_server_pid": app_server_pid,
             "duration_ms": int((time.monotonic() - started) * 1000),
             "backup": str(backup),
+            "thread_resume_error": thread_resume_error,
             "notes": notes,
         }
         store.journal(
@@ -379,6 +402,7 @@ def switch(
                 "app_server_pid": app_server_pid,
                 "duration_ms": result["duration_ms"],
                 "backup": str(backup),
+                "thread_resume_error": thread_resume_error,
             }
         )
         _progress(progress, "done", "切换完成")

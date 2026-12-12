@@ -399,7 +399,16 @@ class MacDesktopLifecycleTests(unittest.TestCase):
             current.write_text(ready + "\n")
             self.assertTrue(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
 
-            current.write_text(ready + "\ninfo [app-server-host] App server utility exited code=0\n")
+            updated = (
+                "info [electron-message-handler] "
+                "chatgpt_conversation_updates_subscription_mounted rendererWebContentsId=3"
+            )
+            current.write_text("info [startup] window ready-to-show\n")
+            self.assertFalse(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
+            current.write_text(updated + "\n")
+            self.assertTrue(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
+
+            current.write_text(updated + "\ninfo [app-server-host] App server utility exited code=0\n")
             self.assertFalse(codex_env.wait_for_desktop_renderer(epoch, timeout=0))
 
     def test_post_restart_link_is_sent_once_and_checks_original_server(self) -> None:

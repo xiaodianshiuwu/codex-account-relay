@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import io
+import json
 import os
+from contextlib import redirect_stdout
 import stat
 import tempfile
 import unittest
@@ -85,7 +88,7 @@ class AutoSettingsTests(unittest.TestCase):
         self.assertIn('"threshold": 90.0', output.getvalue())
         self.assertIn('"remaining_threshold": 10.0', output.getvalue())
 
-    def test_switch_sends_continuation_prompt(self) -> None:
+    def _run_auto_switch(self, switch_result, prompt="继续处理"):
         current = {
             "id": "a",
             "alias": "personal",
@@ -116,20 +119,36 @@ class AutoSettingsTests(unittest.TestCase):
             allow_chatgpt_restart=True,
             yes=True,
             strategy="best",
-            prompt="继续处理",
+            prompt=prompt,
             continue_timeout=5.0,
             thread="thread-1",
         )
-        output = __import__("io").StringIO()
+        output = io.StringIO()
         with patch("codex_relay.cli.refresh_usage", return_value=None), patch(
             "codex_relay.cli.idle_check", return_value={"idle": True, "active": [], "app_running": False}
-        ), patch("codex_relay.cli.switch", return_value={"thread_id": "thread-1"}), patch(
+        ), patch("codex_relay.cli.switch", return_value={"thread_id": "thread-1", **switch_result}), patch(
             "codex_relay.cli.continue_desktop_thread", return_value="new-turn"
-        ) as cont, patch("codex_relay.cli.prepare_handoff", return_value={"thread_id":"thread-1"}) as prepare, patch("codex_relay.switch.preflight_processes", return_value=[]), __import__("contextlib").redirect_stdout(output):
+        ) as cont, patch("codex_relay.cli.prepare_handoff", return_value={"thread_id":"thread-1"}) as prepare, patch("codex_relay.switch.preflight_processes", return_value=[]), redirect_stdout(output):
             result = _auto_once(Store(), args)
+        return result, json.loads(output.getvalue()), cont
+
+    def test_switch_sends_continuation_prompt(self) -> None:
+        result, plan, cont = self._run_auto_switch({})
         self.assertEqual(result, 0)
-        cont.assert_called_once_with(__import__("unittest.mock").mock.ANY, {"thread_id":"thread-1"}, "继续处理")
-        self.assertIn('"continued": true', output.getvalue())
+        cont.assert_called_once()
+        self.assertEqual(cont.call_args.args[1:], ({"thread_id": "thread-1"}, "继续处理"))
+        self.assertTrue(plan["continued"])
+
+    def test_auto_switch_reports_partial_success_and_does_not_send_after_ui_timeout(self) -> None:
+        for prompt in ("继续处理", ""):
+            with self.subTest(prompt=prompt):
+                result, plan, cont = self._run_auto_switch({"thread_resume_error": "renderer fixture timeout"}, prompt)
+                self.assertEqual(result, 0)
+                self.assertEqual(plan["action"], "switched")
+                self.assertFalse(plan["continued"])
+                self.assertEqual(plan["thread_resume_error"], "renderer fixture timeout")
+                self.assertEqual(plan.get("continue_error"), "renderer fixture timeout" if prompt else None)
+                cont.assert_not_called()
 
 
 class ContinueTests(unittest.TestCase):

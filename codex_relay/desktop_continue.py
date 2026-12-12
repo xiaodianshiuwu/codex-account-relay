@@ -160,6 +160,9 @@ def switch_and_continue(store, options, prompt, progress=None):
         raise RelayError('ChatGPT restart permission is required; original chat unchanged')
     context = prepare_handoff(store, options.thread, execute=True, allow_interrupted=True, expected=context)
     result = switch(store, replace(options, verify=False), progress=progress)
+    if result.get("thread_resume_error"):
+        result.update(continued=False, continue_error=result["thread_resume_error"])
+        return result
     try:
         result['continued_turn_id'] = continue_desktop_thread(store, context, prompt)
         result['continued'] = True

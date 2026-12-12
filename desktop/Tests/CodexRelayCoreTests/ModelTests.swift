@@ -8,6 +8,24 @@ final class ModelTests: XCTestCase {
         return decoder
     }
 
+    func testDesktopRestoreWarningDoesNotBecomeSwitchFailure() throws {
+        let manual = """
+        {"ok":true,"changed":true,"thread_resume_error":"renderer fixture timeout"}
+        """
+        let switched = try decoder().decode(RelaySwitchResult.self, from: Data(manual.utf8))
+        XCTAssertEqual(switched.ok, true)
+        XCTAssertEqual(switched.changed, true)
+        XCTAssertEqual(switched.threadResumeError, "renderer fixture timeout")
+
+        let automatic = """
+        {"action":"switched","to":"work","continued":false,"thread_resume_error":"renderer fixture timeout"}
+        """
+        let auto = try decoder().decode(RelayAutoResult.self, from: Data(automatic.utf8))
+        XCTAssertEqual(auto.action, "switched")
+        XCTAssertEqual(auto.continued, false)
+        XCTAssertEqual(auto.threadResumeError, "renderer fixture timeout")
+    }
+
     func testAccountListDecoding() throws {
         let json = """
         {
