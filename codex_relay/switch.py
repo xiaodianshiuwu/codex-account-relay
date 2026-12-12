@@ -70,9 +70,8 @@ def _check_local_monitors() -> None:
 
 def preflight_processes(mode: str, force: bool) -> List[str]:
     notes: List[str] = []
-    if not codex_env.IS_WINDOWS:
-        _check_local_monitors()
-    elif mode == "desktop" and not codex_env.discover_desktop().installed:
+    _check_local_monitors()
+    if codex_env.IS_WINDOWS and mode == "desktop" and not codex_env.discover_desktop().installed:
         raise RelayError("未找到 ChatGPT/Codex 桌面 App")
     cli = codex_env.other_codex_processes(exclude_desktop=True)
     if mode != "desktop" and codex_env.desktop_bundle_processes():

@@ -35,6 +35,10 @@ class ThreadUnavailable(ConnectionUnavailable):
 
 def check_version(app_path):
     path = Path(app_path)
+    if os.name == 'nt':
+        if path.name.lower() != 'codex.exe' or not path.is_file():
+            raise AppError('找不到可识别的 Codex App')
+        return {'version': None, 'build': None}
     try:
         info = plistlib.loads((path / 'Contents/Info.plist').read_bytes())
     except (OSError, ValueError) as exc:
@@ -54,6 +58,9 @@ def open_selected_thread(app_path, thread_id):
     """
     check_version(app_path)
     target = str(uuid.UUID(thread_id))
+    if os.name == 'nt':
+        os.startfile('codex://threads/' + target)
+        return
     subprocess.run(['/usr/bin/open', '-g', '-a', str(app_path), 'codex://threads/' + target],
                    check=True, timeout=5, stdin=subprocess.DEVNULL,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -73,7 +80,7 @@ def local_persistence(state, home):
         base = (Path(home) / 'sessions').resolve()
         resolved = path.resolve()
         metadata = path.lstat()
-        if (path.is_absolute() and stat.S_ISREG(metadata.st_mode) and metadata.st_uid == os.getuid()
+        if (path.is_absolute() and stat.S_ISREG(metadata.st_mode) and (os.name == 'nt' or metadata.st_uid == os.getuid())
                 and resolved.is_relative_to(base) and session in path.name):
             result.update(ephemeral=False, persistenceSource='registered-rollout')
     except (OSError, TypeError, ValueError, AttributeError):
@@ -105,14 +112,18 @@ class Desktop(BoundedQueries):
         check_version(self.app_path)
         path = self.home / 'ipc/ipc.sock'
         try:
-            directory, endpoint = path.parent.lstat(), path.lstat()
-            if not stat.S_ISDIR(directory.st_mode) or not stat.S_ISSOCK(endpoint.st_mode):
-                raise AppError('IPC 路径不是普通目录中的 socket')
-            if any(s.st_uid != os.getuid() or s.st_mode & 0o077 for s in (directory, endpoint)):
-                raise AppError('IPC 权限或所有者不安全；不会自动修改权限')
-            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            self.sock.settimeout(self._remaining())
-            self.sock.connect(str(path))
+            if os.name == 'nt':
+                from .windows import Pipe
+                self.sock = Pipe()
+            else:
+                directory, endpoint = path.parent.lstat(), path.lstat()
+                if not stat.S_ISDIR(directory.st_mode) or not stat.S_ISSOCK(endpoint.st_mode):
+                    raise AppError('IPC 路径不是普通目录中的 socket')
+                if any(s.st_uid != os.getuid() or s.st_mode & 0o077 for s in (directory, endpoint)):
+                    raise AppError('IPC 权限或所有者不安全；不会自动修改权限')
+                self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                self.sock.settimeout(self._remaining())
+                self.sock.connect(str(path))
             result = self.request('initialize', {'clientType': 'codex-auto-resume'}, 0)
             self.client_id = result['result']['clientId']
             return self
@@ -266,7 +277,8 @@ class Desktop(BoundedQueries):
         """
         deadline = self.deadline()
         for _ in range(128):
-            if not select.select([self.sock], [], [], 0)[0]:
+            ready = self.sock.readable() if hasattr(self.sock, 'readable') else select.select([self.sock], [], [], 0)[0]
+            if not ready:
                 return
             self._read(deadline)
         raise AppError('App 状态仍在变化；取消本次续跑')

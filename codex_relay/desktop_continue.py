@@ -14,9 +14,7 @@ from desktop_guard.policy import task, identity
 
 
 def controller(store):
-    from .codex_env import discover_desktop, IS_WINDOWS
-    if IS_WINDOWS:
-        raise ConnectionUnavailable("Original-chat IPC is unavailable on Windows")
+    from .codex_env import discover_desktop
     from .guard_cli import local_metadata
     from argparse import Namespace
     app = discover_desktop()

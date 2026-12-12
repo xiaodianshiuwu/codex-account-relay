@@ -618,9 +618,8 @@ def cmd_restart(args: argparse.Namespace, store: Store) -> int:
             print(t("未触碰任何进程或凭据。实际执行请加 --allow-chatgpt-restart。"))
         return EXIT_OK
     _confirm_restart_permission(args, "重启")
-    if not codex_env.IS_WINDOWS:
-        from .switch import _check_local_monitors
-        _check_local_monitors()
+    from .switch import _check_local_monitors
+    _check_local_monitors()
     if not args.force:
         progress("idle", t("正在确认没有执行中的轮次"))
         idle = idle_check(store, window_seconds=45.0)
@@ -1900,9 +1899,6 @@ def _main(argv: Optional[List[str]] = None) -> int:
     _TRANSLATOR = Translator(language)
     guard_args = _guard_argv(args_list)
     if guard_args is not None:
-        if codex_env.IS_WINDOWS:
-            print("Original-chat monitoring requires macOS desktop IPC.", file=sys.stderr)
-            return EXIT_BLOCKED
         from .guard_cli import main as guard_main
         previous_lang = os.environ.get("CODEX_RELAY_LANG")
         if explicit_lang:

@@ -6,7 +6,6 @@ import json
 import math
 import os
 from pathlib import Path
-import plistlib
 import signal
 import subprocess
 import sys
@@ -35,7 +34,7 @@ REQUEST_TIME_NS = time.time_ns()
 
 
 def child_environment():
-    env = dict(os.environ)
+    env = dict(os.environ, PYTHONUTF8="1")
     if not getattr(sys, 'frozen', False):
         env['PYTHONPATH'] = str(Path(__file__).resolve().parent.parent) + os.pathsep + env.get('PYTHONPATH', '')
     else:
@@ -47,7 +46,7 @@ def child_environment():
 def default_state_dir():
     return Path(os.environ.get('CODEX_RELAY_GUARD_HOME') or
                 (str(Path(os.environ['CODEX_RELAY_HOME']) / 'guard') if os.environ.get('CODEX_RELAY_HOME') else
-                 str(Path.home() / 'Library/Application Support/CodexDesktopGuard')))
+                 str(Path.home() / ('.codex-relay/guard' if os.name == 'nt' else 'Library/Application Support/CodexDesktopGuard'))))
 
 
 def default_app():
@@ -82,6 +81,11 @@ def uuid_arg(value):
 
 
 def binary_for(app):
+    if os.name == 'nt':
+        from .util import which_codex
+        binary = which_codex()
+        if binary:
+            return Path(binary)
     for relative in ('Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex',
                      'Contents/Resources/codex'):
         path = app / relative
@@ -149,11 +153,8 @@ def check(args, thread_id):
 
 
 def doctor(args):
-    info = plistlib.loads((args.app / 'Contents/Info.plist').read_bytes())
-    result = {'app': str(args.app), 'version': info.get('CFBundleShortVersionString'),
-              'build': info.get('CFBundleVersion'),
-              'compatibility': 'runtime-protocol-validation', 'exactVersionRequired': False}
-    check_version(args.app)
+    result = dict(check_version(args.app), app=str(args.app),
+                  compatibility='runtime-protocol-validation', exactVersionRequired=False)
     with desktop(args):
         result['desktopIpc'] = 'connected'
     q = quota(read_quota(args), time.time())
@@ -405,7 +406,8 @@ def _background_locked(args, eligibility=None):
         fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
         with os.fdopen(fd, 'a') as output:
             process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
-                                       start_new_session=True, cwd=Path.home(), env=child_environment())
+                                       start_new_session=os.name != 'nt', cwd=Path.home(), env=child_environment(),
+                                       creationflags=(0x8 | subprocess.CREATE_NEW_PROCESS_GROUP) if os.name == 'nt' else 0)
         deadline = time.monotonic() + getattr(args, "startup_timeout", 30.0)
         while time.monotonic() < deadline:
             if process.poll() is not None:
@@ -471,7 +473,6 @@ def host_snapshot(args, descriptor, deadline=None):
 
 def gui_snapshot(args):
     """Single read-only backend call for a native UI; no monitoring enrollment."""
-    check_version(args.app)
     warnings = []
     try:
         args.configuration = settings.load(args.state_dir)
@@ -569,10 +570,10 @@ def main(argv=None):
     args = p.parse_args(argv)
     args.app, args.home, args.state_dir = (x.expanduser().resolve() for x in (args.app, args.home, args.state_dir))
     if args.command in ('watch', 'background', 'interactive'):
-        config = settings.validate(json.loads(args.config_file.read_text())) if args.config_file else settings.load(args.state_dir)
+        config = settings.validate(json.loads(args.config_file.read_text(encoding='utf-8'))) if args.config_file else settings.load(args.state_dir)
         for arg, key in (('threshold', 'threshold'), ('resume_remaining', 'resumeRemaining'), ('interval', 'interval')):
             if getattr(args, arg) is not None: config[key] = getattr(args, arg)
-        if args.message_file: config['continuation'] = args.message_file.read_text()
+        if args.message_file: config['continuation'] = args.message_file.read_text(encoding='utf-8')
         if args.command == 'background' and (not math.isfinite(args.startup_timeout) or args.startup_timeout <= 0):
             p.error('startup-timeout must be finite and positive')
         config = settings.validate(config)
@@ -582,7 +583,7 @@ def main(argv=None):
             p.error('参数要求：0 ≤ 暂停阈值 < 续跑阈值 ≤ 100；检查间隔必须为有限正数；次数上限 ≥ 0')
     if args.command == 'settings':
         if args.file:
-            emit(settings.write(args.state_dir / 'settings.json', json.loads(args.file.read_text())))
+            emit(settings.write(args.state_dir / 'settings.json', json.loads(args.file.read_text(encoding='utf-8'))))
         else:
             emit(settings.load(args.state_dir))
     elif args.command == 'doctor':

@@ -425,7 +425,7 @@ class PolicyTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
-    def test_real_unix_framing_targets_owner_and_expected_turn_and_fixed_prompt(self):
+    def test_real_desktop_framing_targets_owner_and_expected_turn_and_fixed_prompt(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             app = root / 'ChatGPT.app'
@@ -435,10 +435,16 @@ class TransportTests(unittest.TestCase):
                 'CFBundleVersion': '99999'}))
             home = root / 'home'
             (home / 'ipc').mkdir(parents=True, mode=0o700)
-            listener = socket.socket(socket.AF_UNIX)
-            listener.bind(str(home / 'ipc/ipc.sock'))
-            os.chmod(home / 'ipc/ipc.sock', 0o600)
-            listener.listen()
+            if os.name == 'nt':
+                from .win_pipe import Listener
+                app = root / 'Codex.exe'
+                app.touch()
+                listener = Listener()
+            else:
+                listener = socket.socket(socket.AF_UNIX)
+                listener.bind(str(home / 'ipc/ipc.sock'))
+                os.chmod(home / 'ipc/ipc.sock', 0o600)
+                listener.listen()
             captured, errors = [], []
             current = state()
             current.pop('ephemeral')

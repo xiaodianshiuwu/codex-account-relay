@@ -25,10 +25,19 @@ class ReadOnlyServer(BoundedQueries):
         for key in ('OPENAI_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_API_KEY', 'OPENAI_BASE_URL'):
             env.pop(key, None)
         # No shell, no API key handling, no login mutation and no model runs.
-        self.process = subprocess.Popen([self.binary, 'app-server', '--stdio'], env=env,
+        command = [self.binary, 'app-server', '--stdio']
+        if os.name == 'nt':
+            from codex_relay.util import executable_command
+            command = executable_command(command)
+        self.process = subprocess.Popen(command, env=env,
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL)
-        self.selector = selectors.DefaultSelector()
+                                        stderr=subprocess.DEVNULL,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        if os.name == 'nt':
+            from .windows import StdoutSelector
+            self.selector = StdoutSelector()
+        else:
+            self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ)
         try:
             self._request('initialize', {'clientInfo': {'name': 'personal_desktop_guard', 'version': '2.0.0'},

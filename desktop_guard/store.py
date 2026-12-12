@@ -1,5 +1,4 @@
 """Crash-safe local ledger and one monitor process per exact thread UUID."""
-import fcntl
 import hashlib
 import json
 import math
@@ -9,6 +8,20 @@ import tempfile
 import time
 import uuid
 from contextlib import contextmanager
+
+
+def _exclusive(stream, wait=False):
+    if os.name != 'nt':
+        import fcntl
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+        return
+    import msvcrt
+    # Windows byte-range locks extend past EOF. Reserve a byte outside the PID.
+    stream.seek(128)
+    try:
+        msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK, 1)
+    except PermissionError as exc:
+        raise BlockingIOError from exc
 
 
 def host_directory(directory, host_id='local'):
@@ -66,7 +79,7 @@ class Store:
         if not self.path.exists():
             return {'threadId': self.thread_id, 'hostId': self.host_id, 'phase': 'watching', 'resumeCount': 0,
                     'attempts': {}, 'enabled': False}
-        data = json.loads(self.path.read_text())
+        data = json.loads(self.path.read_text(encoding='utf-8'))
         return validate_record(data, self.thread_id, self.host_id)
 
     def save(self, **changes):
@@ -74,12 +87,14 @@ class Store:
         self.data['updatedAt'] = time.time()
         fd, path = tempfile.mkstemp(prefix=self.thread_id + '.', dir=self.directory)
         try:
-            with os.fdopen(fd, 'w') as f:
+            with os.fdopen(fd, 'w', encoding='utf-8') as f:
                 json.dump(self.data, f, ensure_ascii=False, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(path, self.path)
             # Persist the rename too, where the filesystem supports directory fsync.
+            if os.name == 'nt':
+                return
             fd = os.open(self.directory, os.O_RDONLY)
             try:
                 os.fsync(fd)
@@ -90,10 +105,10 @@ class Store:
                 os.unlink(path)
 
     def acquire(self):
-        self.file = self.lock_path.open('a+')
+        self.file = self.lock_path.open('a+b')
         os.chmod(self.lock_path, 0o600)
         try:
-            fcntl.flock(self.file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _exclusive(self.file)
         except BlockingIOError as exc:
             self.file.close()
             self.file = None
@@ -106,7 +121,7 @@ class Store:
             raise
         self.file.seek(0)
         self.file.truncate()
-        self.file.write(str(os.getpid()))
+        self.file.write(str(os.getpid()).encode())
         self.file.flush()
 
     def close(self):
@@ -119,9 +134,9 @@ class Store:
 
     @contextmanager
     def control(self):
-        with self.control_path.open('a+') as f:
+        with self.control_path.open('a+b') as f:
             os.chmod(self.control_path, 0o600)
-            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            _exclusive(f, wait=True)
             yield
 
     def begin(self, requested_at_ns=None):
@@ -171,9 +186,9 @@ def running(directory, thread_id, host_id='local'):
     path = host_directory(directory, host_id) / (thread_id + '.lock')
     if not path.exists():
         return False
-    with path.open('r') as f:
+    with path.open('r+b') as f:
         try:
-            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _exclusive(f)
             return False
         except BlockingIOError:
             return True
@@ -184,7 +199,7 @@ def statuses(directory):
     root = Path(directory)
     for path in sorted(list(root.glob('*.json')) + list(root.glob('hosts/*/*.json'))):
         try:
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding='utf-8'))
             thread_id = data['threadId']
             if str(uuid.UUID(thread_id)) != path.stem:
                 continue

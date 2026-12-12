@@ -31,7 +31,7 @@ def validate(value):
 
 def load(directory):
     path = Path(directory) / 'settings.json'
-    return validate(json.loads(path.read_text())) if path.exists() else dict(DEFAULTS)
+    return validate(json.loads(path.read_text(encoding='utf-8'))) if path.exists() else dict(DEFAULTS)
 
 
 def write(path, value):
@@ -40,7 +40,7 @@ def write(path, value):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.settings-', dir=path.parent)
     try:
-        with os.fdopen(fd, 'w') as stream:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
             json.dump(result, stream, ensure_ascii=False, indent=2)
             stream.flush()
             os.fsync(stream.fileno())

@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: windows/go.sum
       - name: Test shared core and Windows bridge
         run: |
-          python -m unittest -v tests.test_dual_desktop tests.test_store tests.test_threads tests.test_auto tests.test_jwt tests.test_switch tests.test_desktop_continue
+          python -m unittest -v tests.test_dual_desktop tests.test_store tests.test_threads tests.test_auto tests.test_jwt tests.test_switch tests.test_desktop_continue tests.guard.test_guard tests.guard.test_remote tests.guard.test_remote_control tests.guard.test_settings_forecast
       - name: Build x64 GUI and embedded runtime
         run: python tools/build_windows.py
       - name: Exercise the extracted executable and WebView2 UI

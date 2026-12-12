@@ -33,7 +33,7 @@ def hosts(home):
     path = Path(home) / '.codex-global-state.json'
     if not path.exists():
         return []
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(data, dict) or not isinstance(data.get('codex-managed-remote-connections', []), list):
         raise ValueError('桌面 SSH 主机配置格式不兼容')
     result = []
@@ -85,7 +85,7 @@ def ssh_command(host):
               'nu) exec "$SHELL" -l -i -c ' + shlex.quote('exec /bin/sh -c $env.CODEX_REMOTE_PAYLOAD') + ' ;; '
               'fish|xonsh) exec "$SHELL" -l -i -c ' + shlex.quote(inner) + ' ;; '
               '*) exec "$SHELL" -l -i -c ' + shlex.quote(profile) + ' ;; esac')
-    args = ['/usr/bin/ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+    args = ['ssh.exe' if os.name == 'nt' else '/usr/bin/ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
             '-o', 'ConnectTimeout=8', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=2']
     if not host['alias']:
         if host['identity']:
@@ -105,8 +105,13 @@ class RemoteReadOnlyServer(ReadOnlyServer):
     def __enter__(self):
         self.deadline()
         self.process = subprocess.Popen(ssh_command(self.host), stdin=subprocess.PIPE,
-                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.selector = selectors.DefaultSelector()
+                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        if os.name == 'nt':
+            from .windows import StdoutSelector
+            self.selector = StdoutSelector()
+        else:
+            self.selector = selectors.DefaultSelector()
         self.selector.register(self.process.stdout, selectors.EVENT_READ)
         try:
             self._handshake()
