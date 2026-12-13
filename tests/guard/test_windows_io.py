@@ -73,3 +73,14 @@ g.main(sys.argv[2:])
                     time.sleep(.1)
             self.assertFalse(running(state, THREAD))
             self.assertEqual(Store(state, THREAD).read()['phase'], 'stopped')
+            # The ledger lock is released before Python shuts down and closes
+            # inherited stdout/stderr. Windows won't delete that log until then.
+            log = state / (THREAD + '.log')
+            while True:
+                try:
+                    log.unlink()
+                    break
+                except PermissionError as exc:
+                    if exc.winerror != 32 or time.monotonic() >= end:
+                        raise
+                    time.sleep(.05)
