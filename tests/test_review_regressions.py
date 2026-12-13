@@ -117,7 +117,7 @@ class ReviewRegressions(unittest.TestCase):
 
     def test_no_restart_option_never_launches_desktop(self):
         store = new_store(); a = store.add_profile('a', make_auth('acct-a')); store.add_profile('b', make_auth('acct-b')); write_auth(store.paths.auth_path, make_auth('acct-a'))
-        with patch('codex_relay.switch.preflight_processes', return_value=[]), patch('codex_relay.switch.idle_check', return_value={'idle':True}), patch('codex_relay.switch.codex_env.app_running', return_value=False), patch('codex_relay.switch.codex_env.desktop_bundle_processes', return_value=[]), patch('codex_relay.switch.codex_env.daemon_running', return_value=False), patch('codex_relay.switch.codex_env.launch_desktop') as launch:
+        with patch('codex_relay.codex_env.other_codex_processes', return_value=[]), patch('codex_relay.usage.idle_check', return_value={'idle':True}), patch('codex_relay.switch.codex_env.app_running', return_value=False), patch('codex_relay.switch.codex_env.desktop_bundle_processes', return_value=[]), patch('codex_relay.switch.codex_env.daemon_running', return_value=False), patch('codex_relay.switch.codex_env.launch_desktop') as launch:
             result = switch(store, SwitchOptions(target='b', thread='none', verify=False, mode='desktop', restart=False, allow_chatgpt_restart=True))
             self.assertTrue(result['changed']); launch.assert_not_called()
 

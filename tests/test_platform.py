@@ -184,9 +184,9 @@ class MacDesktopLifecycleTests(unittest.TestCase):
         ), patch.object(codex_env, "app_running", return_value=False):
             codex_env.launch_desktop(self.desktop)
         self.assertEqual(run.call_count, 3)
-        self.assertEqual(run.call_args_list[0].args[0], ["open", "-b", "com.openai.codex"])
-        self.assertEqual(run.call_args_list[1].args[0], ["open", str(self.app_path)])
-        self.assertEqual(run.call_args_list[2].args[0], ["open", "-b", "com.openai.codex"])
+        self.assertEqual(run.call_args_list[0].args[0], ["open", "-n", "--env", "CODEX_HOME=" + str(codex_env._codex_home()), "-a", str(self.app_path)])
+        self.assertEqual(run.call_args_list[1].args[0], ["open", "-n", "--env", "CODEX_HOME=" + str(codex_env._codex_home()), str(self.app_path)])
+        self.assertEqual(run.call_args_list[2].args[0], ["open", "-n", "--env", "CODEX_HOME=" + str(codex_env._codex_home()), "-a", str(self.app_path)])
 
     def test_launch_accepts_new_process_after_transient_error(self) -> None:
         failure = "_LSOpenURLsWithCompletionHandler() failed with error -600."
@@ -239,7 +239,7 @@ class MacDesktopLifecycleTests(unittest.TestCase):
         ), patch.object(codex_env, "app_running", return_value=False):
             codex_env.launch_desktop(self.desktop)
         self.assertEqual(run.call_count, 2)
-        self.assertEqual(run.call_args_list[1].args[0], ["open", str(self.app_path)])
+        self.assertEqual(run.call_args_list[1].args[0], ["open", "-n", "--env", "CODEX_HOME=" + str(codex_env._codex_home()), str(self.app_path)])
 
     def test_launch_retries_when_only_bundle_open_reports_proc_not_found(self) -> None:
         proc_not_found = "_LSOpenURLsWithCompletionHandler() failed with error -600."

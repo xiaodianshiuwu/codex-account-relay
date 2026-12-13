@@ -6,22 +6,12 @@ struct ProcessConfirmationSheet: View {
     @EnvironmentObject private var preferences: AppPreferences
     @Environment(\.locale) private var locale
     let action: PendingProcessAction
-    private let isPreview: Bool
-
-    @State private var confirmed = false
-    @State private var confirmedIdle = false
-    @State private var activity: RelayActivity?
-    @State private var activityLoading = false
-    @State private var activityError: String?
     @State private var selectedThreadID: String
     @State private var continueAfterSwitch = false
     @State private var continuationText = ""
 
-    init(action: PendingProcessAction, previewActivity: RelayActivity? = nil, previewConfirmedIdle: Bool = false) {
+    init(action: PendingProcessAction) {
         self.action = action
-        self.isPreview = previewActivity != nil
-        _activity = State(initialValue: previewActivity)
-        _confirmedIdle = State(initialValue: previewConfirmedIdle)
         _selectedThreadID = State(initialValue: action.threadID == "last" ? "none" : action.threadID)
     }
 
@@ -58,40 +48,6 @@ struct ProcessConfirmationSheet: View {
 
                     HudDivider()
                         .opacity(0.7)
-
-                    if !action.kind.isOpen, let account = action.account, account.isExhausted || account.needsRelogin {
-                        HudNotice(color: RelayTheme.red) {
-                            HStack(alignment: .top, spacing: 9) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(RelayTheme.red)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text((account.isExhausted ? "目标账号额度已耗尽" : "目标账号需要重新登录").localized(locale: locale))
-                                        .font(.callout.weight(.semibold))
-                                    Text((account.isExhausted
-                                         ? "仍可切换账号。额度恢复前，新请求可能失败。"
-                                         : "切换时会重新校验账号。若验证失败，请重新登录。").localized(locale: locale))
-                                        .font(.caption)
-                                        .foregroundStyle(RelayTheme.textMuted)
-                                }
-                                Spacer()
-                            }
-                        }
-                    } else if !action.kind.isOpen, let account = action.account, account.hasSyncError {
-                        HudNotice(color: RelayTheme.amber) {
-                            HStack(alignment: .top, spacing: 9) {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(RelayTheme.amber)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(L10n.text("同步失败"))
-                                        .font(.callout.weight(.semibold))
-                                    Text(account.lastError ?? L10n.text("请检查网络后重试，切换时会自动重新校验。"))
-                                        .font(.caption)
-                                        .foregroundStyle(RelayTheme.textMuted)
-                                }
-                                Spacer()
-                            }
-                        }
-                    }
 
                     RelayCard {
                         VStack(alignment: .leading, spacing: 7) {
@@ -137,24 +93,13 @@ struct ProcessConfirmationSheet: View {
                             bullet("不会退出或重启 ChatGPT，也不会修改账号凭据。")
                             bullet("此处只执行你确认的操作；自动接力在设置中单独启用。")
                         } else {
-                            bullet("勾选续跑时会先确认中断所选轮次；其他活动聊天仍会阻止切号。")
                             bullet("会备份 auth.json 和 state，再写入目标凭据。")
                             bullet("切换期间不要操作 ChatGPT。")
                             bullet("此处只执行你确认的操作；自动接力在设置中单独启用。")
                         }
                     }
 
-                    if !action.kind.isOpen {
-                        activitySection
-                    }
-
                     if action.kind == .switchAccount {
-                        Toggle(L10n.text("我确认没有正在进行的聊天，强制切换"), isOn: $confirmedIdle)
-                            .tint(RelayTheme.amber)
-                        if confirmedIdle {
-                            Text(L10n.text("仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。"))
-                                .font(.caption).foregroundStyle(RelayTheme.amber)
-                        }
                         Toggle(L10n.text("切号后继续原聊天"), isOn: $continueAfterSwitch)
                             .disabled(selectedThreadID == "none")
                         if continueAfterSwitch {
@@ -165,14 +110,6 @@ struct ProcessConfirmationSheet: View {
                 }
             }
             HudDivider()
-            Toggle(isOn: $confirmed) {
-                Text(action.confirmationLabel(locale: locale))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(RelayTheme.text)
-            }
-            .toggleStyle(.switch)
-            .tint(RelayTheme.amber)
-
             HStack(spacing: 8) {
                 Button(L10n.text("取消")) {
                     model.cancelPendingProcessAction()
@@ -181,69 +118,21 @@ struct ProcessConfirmationSheet: View {
                 .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(L10n.text("确认并继续")) {
-                    model.confirmPendingProcessAction(threadID: action.kind.isOpen ? action.threadID : selectedThreadID, continuationPrompt: continueAfterSwitch ? continuationText : nil, confirmedIdle: confirmedIdle)
+                    model.confirmPendingProcessAction(threadID: action.kind.isOpen ? action.threadID : selectedThreadID, continuationPrompt: continueAfterSwitch ? continuationText : nil)
                 }
                 .buttonStyle(HudButtonStyle(primary: true))
                 .keyboardShortcut(.defaultAction)
-                .disabled(!confirmed || (continueAfterSwitch && (selectedThreadID == "none" || continuationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)))
+                .disabled((continueAfterSwitch && (selectedThreadID == "none" || continuationText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)))
             }
         }
         .padding(22)
         .frame(width: 650, height: min(700, (NSScreen.main?.visibleFrame.height ?? 800) - 100))
         .onChange(of: selectedThreadID) { _, value in
             if value == "none" { continueAfterSwitch = false }
-            confirmed = false
         }
         .background(HudBackground())
         .interactiveDismissDisabled()
-        .task { if !action.kind.isOpen && !isPreview { await refreshActivity() } }
         .onAppear { continuationText = preferences.autoContinuePrompt.isEmpty ? L10n.text("继续") : preferences.autoContinuePrompt }
-    }
-
-    private var activitySection: some View {
-        RelayCard {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    HudLabel(text: "运行状态检测", color: RelayTheme.accent)
-                    Spacer()
-                    if activityLoading { ProgressView().controlSize(.small) }
-                    Button(L10n.text("重新检测")) { Task { await refreshActivity() } }
-                        .disabled(activityLoading || isPreview)
-                }
-                if let activity {
-                    Text(L10n.text(activity.idle ? "未检测到执行中的聊天" : "仍有运行中或待核实的聊天"))
-                        .font(.caption)
-                    ForEach(activity.active, id: \.threadId) { item in
-                        Text("\(item.threadId) · \(L10n.text(item.evidence == "desktop-runtime" ? "桌面端确认运行中" : "运行状态尚未核实"))")
-                            .font(.system(.caption2, design: .monospaced)).textSelection(.enabled)
-                    }
-                    if !activity.ignoredHistory.isEmpty {
-                        Text(L10n.format("已排除 %d 条历史残留记录", activity.ignoredHistory.count))
-                            .font(.caption).foregroundStyle(RelayTheme.textMuted)
-                    }
-                }
-                if let activityError {
-                    Text(activityError).font(.caption).foregroundStyle(RelayTheme.amber)
-                }
-                if !confirmedIdle {
-                    Text(L10n.text("执行前会再次检测；检测结果只代表当前时刻。"))
-                        .font(.caption).foregroundStyle(RelayTheme.textMuted)
-                }
-            }
-        }
-    }
-
-    @MainActor private func refreshActivity() async {
-        activityLoading = true
-        activityError = nil
-        let backend = model.backend
-        do {
-            activity = try await Task.detached { try backend.activity() }.value
-        } catch {
-            activity = nil
-            activityError = error.relayLocalizedDescription
-        }
-        activityLoading = false
     }
 
     private func usageText(_ account: RelayAccount) -> String {

@@ -145,7 +145,7 @@ struct GuardView: View {
                                     Task { await guardModel.action("background", threadID: thread.id, hostID: thread.hostId) }
                                 }.buttonStyle(HudButtonStyle(primary: true, compact: true)).disabled(
                                     guardModel.busy
-                                        || (thread.hostId == "local" && (appModel.isSwitching || (preferences.autoContinueEnabled && preferences.autoAllowRestart)))
+                                        || (thread.hostId == "local" && appModel.isSwitching)
                                         || guardModel.snapshot?.monitors.contains(where: { $0.threadId == thread.id && $0.hostId == thread.hostId && $0.monitoring }) == true
                                 )
                             }.padding(.vertical, 4)

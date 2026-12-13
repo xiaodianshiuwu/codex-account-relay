@@ -70,7 +70,7 @@ const threadPicker=id=>select("thread","会话",[["",t("仅切换账号")],...(i
 const submit=k=>`<button class="primary">${t(k)}</button>`;
 function autoForm(){
  return `<article><form id="auto"><p>${t("Windows 自动接力说明")}</p>
- ${check("enabled","启用自动接力",settings.enabled)}${check("allow","允许自动接力重启 ChatGPT",settings.allow_chatgpt_restart)}
+ ${check("enabled","启用自动接力",settings.enabled)}
  <div class="duo"><label>${t("剩余额度阈值")} (%)<input required name="remaining" type="number" min="0" max="100" step="any" value="${settings.remaining_threshold}"></label>
  <label>${t("检查间隔（秒）")}<input required name="interval" type="number" min="0" step="any" value="${settings.interval}"></label></div>
  ${select("strategy","切换策略",[["best",t("最佳额度")],["next",t("账号顺序")]],settings.strategy)}
@@ -177,7 +177,7 @@ window.trayAction=(op,id)=>{
  }else $(`[data-op="${op}"]`)?.click();
 };
 document.addEventListener("input",e=>{
- if(e.target.name==="desktop")for(const item of $("dialog").querySelectorAll("select,textarea,[name=idle]"))item.disabled=!e.target.checked;
+ if(e.target.name==="desktop")for(const item of $("dialog").querySelectorAll("select,textarea"))item.disabled=!e.target.checked;
  if(e.target.name==="creator"){creator=e.target.value;$("#results").innerHTML=sessions()}
  if(e.target.id==="query"){query=e.target.value;$("#results").innerHTML=sessions()}
  if(e.target.id==="guard-query"){guardQuery=e.target.value;$("#guard-list").innerHTML=guardList()}
@@ -237,12 +237,12 @@ document.addEventListener("click",e=>{
   if(op==="switch"||op==="creator-switch"){
    const selected=op==="creator-switch"?$("dialog form").dataset.i:"";
    $("dialog").close();
-   const a=accounts[i],activity=await call("activity");
+   const a=accounts[i];
    dialog("switch",i,t("切换账号")+" · "+name(a),`<p>${esc(a.email)}</p>${threadPicker(selected)}
     ${check("desktop","重启并恢复",true)}
     <label>${t("切号后继续原聊天")}<textarea name="prompt" placeholder="${t("Windows 自动接力说明")}"></textarea></label>
     <p>${t("填写续跑提示词后会先中断所选轮次，再切号并发送提示词。")}</p>
-    <p>${t("Windows 切换说明")}</p>${activity.idle?"":`<p class="warn">${t("其他聊天仍在运行或状态待核实，请查看检测详情。")}</p>${check("idle","我确认没有正在进行的聊天，仅跳过活动轮次检测")}`}`,"切换账号");
+    `,"切换账号");
   }
  });
 });
@@ -261,14 +261,14 @@ document.addEventListener("submit",e=>{
   }
   if(op==="prefs"){prefs=await call("prefs",Object.fromEntries(d));render();return}
   if(op==="auto"){
-   settings=await call("settings",{prompt:d.get("prompt"),enabled:d.has("enabled"),allow_chatgpt_restart:d.has("allow"),thread:d.get("thread"),strategy:d.get("strategy"),remaining_threshold:Number(d.get("remaining")),interval:Number(d.get("interval"))});
+   settings=await call("settings",{prompt:d.get("prompt"),enabled:d.has("enabled"),allow_chatgpt_restart:true,thread:d.get("thread"),strategy:d.get("strategy"),remaining_threshold:Number(d.get("remaining")),interval:Number(d.get("interval"))});
    schedule();render();return t("已保存")
   }
   if(d.get("prompt")?.trim()&&!d.get("thread"))throw Error(t("请选择聊天"));
   $("dialog").close();
   const value=d.get("value")?.trim();
   if(op==="add")$("#notice").innerHTML=button("cancel-login","取消登录")+"<pre id='login-log'></pre>";
-  const result=await call(op,{confirmed:true,device:d.has("device"),prompt:d.get("prompt")||"",desktop:d.has("desktop"),idle:d.has("idle"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:((d.has("desktop")||op==="restart")?d.get("thread"):"")});
+  const result=await call(op,{confirmed:true,device:d.has("device"),prompt:d.get("prompt")||"",desktop:d.has("desktop"),alias:accounts[i]?.alias||value,name:value,thread:op==="open"?i:((d.has("desktop")||op==="restart")?d.get("thread"):"")});
   await reload();
   if(result.thread_resume_error)return t("账号已切换，未能确认原聊天已打开")+" · "+result.thread_resume_error;
   if(result.continue_error)throw Error(result.continue_error);
@@ -311,7 +311,7 @@ function startSync(){
 let timer;
 function schedule(){
  clearTimeout(timer);
- if(!settings.enabled||!settings.allow_chatgpt_restart)return;
+ if(!settings.enabled)return;
  const deadline=Date.now()+settings.interval*1000;
  const tick=async()=>{
   if(Date.now()<deadline||busy||$("dialog").open){timer=setTimeout(tick,Math.min(2147483647,Math.max(500,deadline-Date.now())));return}

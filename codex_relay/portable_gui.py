@@ -917,14 +917,6 @@ class PortableApp:
                 desktop_installed = bool(json.loads(out).get("desktop", {}).get("path"))
             except ValueError:
                 pass
-        if desktop_installed:
-            message = self.t("切换到该账号并重启 ChatGPT，随后恢复最近会话？")
-            confirm_text = self.t("我确认现在退出并重启 ChatGPT")
-        else:
-            message = self.t("切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。")
-            confirm_text = self.t("我确认切换账号")
-        if not ConfirmDialog(self.root, self.t("切换账号"), message, self.t, confirm_text).ask():
-            return
         args = ["switch", account.get("alias"), "--thread", "last", "--json"]
         if desktop_installed:
             args.extend(["--desktop", "--allow-chatgpt-restart"])

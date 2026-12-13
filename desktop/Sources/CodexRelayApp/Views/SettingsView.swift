@@ -79,9 +79,6 @@ struct SettingsView: View {
                         if let error = preferences.settingsError {
                             Text(error).foregroundStyle(RelayTheme.red).textSelection(.enabled)
                         }
-                        Toggle(L10n.text("允许自动接力重启 ChatGPT"), isOn: $preferences.autoAllowRestart)
-                        Text(L10n.text("不允许重启时，请使用额度守护等待原账号额度恢复。"))
-                            .font(.caption).foregroundStyle(RelayTheme.textMuted)
                         HStack {
                             Text(L10n.text("检查间隔（秒）"))
                             TextField("60", value: $preferences.autoInterval, format: .number)

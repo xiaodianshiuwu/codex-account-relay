@@ -89,25 +89,21 @@ class ActivityTests(unittest.TestCase):
         result=self.check(current=state())
         self.assertEqual(len(result['active']),1)
 
-    def test_force_entry_skips_only_idle_check_and_uses_normal_quit(self):
+    def test_switch_skips_preflight_and_uses_normal_quit(self):
         self.store.add_profile('a',make_auth('acct-a')); self.store.add_profile('b',make_auth('acct-b'))
         write_auth(self.store.paths.auth_path,make_auth('acct-a'))
-        with patch('codex_relay.switch.preflight_processes',return_value=[]) as preflight, patch('codex_relay.switch.idle_check') as idle, patch('codex_relay.switch.codex_env.desktop_bundle_processes',return_value=[]), patch('codex_relay.switch.codex_env.quit_desktop',return_value=[]) as quit_app, patch('codex_relay.switch.codex_env.daemon_running',return_value=False), patch('codex_relay.switch.codex_env.launch_desktop'), patch('codex_relay.switch.codex_env.wait_for_desktop_app_server',return_value=self.process):
+        with patch('codex_relay.codex_env.other_codex_processes',return_value=[]) as preflight, patch('codex_relay.usage.idle_check') as idle, patch('codex_relay.switch.codex_env.desktop_bundle_processes',return_value=[]), patch('codex_relay.switch.codex_env.quit_desktop',return_value=[]) as quit_app, patch('codex_relay.switch.codex_env.daemon_running',return_value=False), patch('codex_relay.switch.codex_env.launch_desktop'), patch('codex_relay.switch.codex_env.wait_for_desktop_app_server',return_value=self.process):
             result=switch(self.store,SwitchOptions(target='b',thread='none',verify=False,allow_chatgpt_restart=True,confirmed_idle=True))
             self.assertTrue(result['changed']); idle.assert_not_called()
-            preflight.assert_called_once_with('desktop',False)
+            preflight.assert_not_called()
             quit_app.assert_called_once_with(timeout=20.0,force=False)
         self.assertEqual(read_auth(self.store.paths.auth_path)['tokens']['account_id'],'acct-b')
 
-    def test_force_entry_never_skips_process_conflicts_or_restart_permission(self):
-        self.store.add_profile('a',make_auth('acct-a'));self.store.add_profile('b',make_auth('acct-b'))
-        write_auth(self.store.paths.auth_path,make_auth('acct-a'))
-        with patch('codex_relay.switch.preflight_processes',side_effect=RelayError('other CLI writer')):
-            with self.assertRaisesRegex(RelayError,'other CLI writer'):
-                switch(self.store,SwitchOptions(target='b',thread='none',verify=False,confirmed_idle=True,dry_run=True))
-        with self.assertRaises(RelayError):
-            switch(self.store,SwitchOptions(target='b',thread='none',verify=False,confirmed_idle=True))
-        self.assertEqual(read_auth(self.store.paths.auth_path)['tokens']['account_id'],'acct-a')
+    def test_process_conflicts_do_not_block_dry_run(self):
+        self.store.add_profile("b", make_auth("acct-b"))
+        with patch("codex_relay.codex_env.other_codex_processes", side_effect=AssertionError):
+            result = switch(self.store, SwitchOptions(target="b", thread="none", dry_run=True))
+        self.assertEqual(result["reason"], "dry-run")
 
     def test_activity_message_translates_runtime_detail_in_all_four_languages(self):
         for lang in ['zh-Hans','zh-Hant','en','ja']:
@@ -134,7 +130,7 @@ class AutomaticHandoffIntegrationTests(unittest.TestCase):
             for target,kwargs in [
                 ('codex_relay.desktop_continue.controller',{'return_value':app}),
                 ('codex_relay.cli.refresh_usage',{'return_value':None}),
-                ('codex_relay.switch.preflight_processes',{'return_value':[]}),
+                ('codex_relay.codex_env.other_codex_processes',{'return_value':[]}),
                 ('codex_relay.switch.codex_env.desktop_main_processes',{'return_value':[process]}),
                 ('codex_relay.switch.codex_env.app_running',{'return_value':True}),
                 ('codex_relay.switch.codex_env.desktop_app_server_processes',{'return_value':[]}),

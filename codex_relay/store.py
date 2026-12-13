@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional
 
 from .authfile import auth_summary, read_auth, validate_auth, write_auth
-from .config import configured_codex_home
+from .config import relay_codex_home
 from .util import (
     RelayError,
     atomic_write_bytes,
@@ -96,6 +96,11 @@ class RelayPaths:
     relay_home: Path
     codex_home: Path
 
+    def __post_init__(self):
+        self.codex_home = relay_codex_home(self.codex_home)
+        if any(part.casefold() == ".codex-api" for part in self.relay_home.resolve().parts):
+            self.relay_home = Path.home() / ".codex-relay"
+
     @property
     def state_path(self) -> Path:
         return self.relay_home / "state.json"
@@ -138,11 +143,7 @@ class RelayPaths:
 
 
 def default_paths() -> RelayPaths:
-    codex_home = Path(
-        os.environ.get("CODEX_HOME")
-        or configured_codex_home()
-        or str(Path.home() / ".codex")
-    ).expanduser()
+    codex_home = relay_codex_home()
     relay_home = Path(
         os.environ.get("CODEX_RELAY_HOME", str(Path.home() / ".codex-relay"))
     ).expanduser()

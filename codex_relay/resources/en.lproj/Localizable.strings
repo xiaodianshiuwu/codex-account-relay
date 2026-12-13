@@ -79,7 +79,6 @@
 "Token 汇总: 输入 {input} · 缓存 Token {cached} ({ratio}%) · 输出 {output} · 推理 Token {reasoning} · 合计 {total} · {requests} 请求" = "Token totals: input {input} · Cached tokens {cached} ({ratio}%) · output {output} · Reasoning tokens {reasoning} · total {total} · {requests} requests";
 "Token 统计" = "Token statistics";
 "Tokens" = "Tokens";
-"Windows 切换说明" = "With restart off, only new CLI processes use the account. Close the desktop app first.";
 "Windows 自动接力说明" = "Leave blank to switch only. Select the original chat when entering a continuation prompt.";
 "access token 已过期；下次启动会尝试刷新" = "The access token has expired; the next launch will try to refresh it";
 "app-server 在等待 {method} 响应时退出（code={code}）。stderr：\n{tail}" = "The app-server exited while waiting for {method} (code={code}). stderr:\n{tail}";
@@ -115,10 +114,8 @@
 "上次切换: {at} · {from} → {to} · {mode}" = "Last switch: {at} · {from} → {to} · {mode}";
 "上次刷新失败" = "Last refresh failed";
 "上次操作结果未确认，请检查原聊天；不会自动重试" = "Previous operation is unconfirmed; inspect the original chat; no automatic retry";
-"不会后台自动启停 ChatGPT；每次切换/重启/打开会话都要在确认框勾选，CLI 必须显式 --allow-chatgpt-restart。" = "ChatGPT is never started or stopped automatically in the background. Every switch, restart, or session open requires confirmation; the CLI requires an explicit --allow-chatgpt-restart.";
 "不会退出或重启 ChatGPT，也不会修改账号凭据。" = "ChatGPT will not be quit or restarted, and account credentials will not be modified.";
 "不修改账号凭据" = "No credential changes";
-"不允许重启时，请使用额度守护等待原账号额度恢复。" = "Use the quota guard to wait for the original account when restarts are disabled.";
 "不可用" = "Unavailable";
 "不存在：{path}" = "Does not exist: {path}";
 "不指定" = "Not specified";
@@ -139,12 +136,10 @@
 "仅切换账号" = "Switch account only";
 "仅打开会话" = "Open session only";
 "仅文件" = "File only";
-"仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。" = "Skip the runtime check for this switch only. The app still quits normally, validates the account and creates a backup. Automatic handoff never uses this option.";
 "仅重启 ChatGPT" = "Restart ChatGPT only";
 "仅重启 ChatGPT 并恢复最近会话，不切换账号？" = "Restart ChatGPT and resume the most recent session without switching accounts?";
 "仅重启 ChatGPT，不切换账号" = "Restart ChatGPT without switching accounts";
 "仍可切换账号。额度恢复前，新请求可能失败。" = "You can still switch. New requests may fail until the quota resets.";
-"仍有运行中或待核实的聊天" = "Some chats are running or unconfirmed";
 "从 auth.json 文件导入账号" = "Import an account from an auth.json file";
 "仓库" = "Stored";
 "会备份 auth.json 和 state，再写入目标凭据。" = "auth.json and state are backed up before writing the target credentials.";
@@ -179,7 +174,6 @@
 "停止守护" = "Stop guard";
 "停止阈值（%）" = "Pause threshold (%)";
 "允许中断活动轮次或在其他 Codex 进程运行时继续" = "Allow interrupting active turns or proceeding with other Codex processes running";
-"允许自动接力重启 ChatGPT" = "Allow automatic relay to restart ChatGPT";
 "先切换到这个账号" = "Switch to this account first";
 "先捕获当前账号，或添加另一个 ChatGPT 账号。" = "Capture the current account or add another ChatGPT account.";
 "全部账号" = "All accounts";
@@ -213,7 +207,6 @@
 "切换到 %@ 并打开" = "Switch to %@ and open";
 "切换到 %@ 并重启 ChatGPT？" = "Switch to %@ and restart ChatGPT?";
 "切换到此账号并恢复" = "Switch to this account and restore";
-"切换到该账号并重启 ChatGPT，随后恢复最近会话？" = "Switch to this account, restart ChatGPT, and resume the most recent session?";
 "切换前最后一轮:" = "Last turn before the switch:";
 "切换前没有 auth.json，已移除新写入的文件" = "There was no auth.json before the switch; the newly written file was removed.";
 "切换后发送到原会话的续跑提示词；空字符串表示不续跑" = "Prompt sent to the original thread after switching; an empty string disables continuation.";
@@ -222,9 +215,7 @@
 "切换失败" = "Switch failed";
 "切换失败：{error}" = "Switch failed: {error}";
 "切换完成" = "Switch complete";
-"切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。" = "The switch will replace auth.json for new CLI processes; ChatGPT will not be restarted.";
 "切换并恢复" = "Switch and restore";
-"切换时会重新校验账号。若验证失败，请重新登录。" = "Switching rechecks the account. Sign in again if verification fails.";
 "切换期间不要操作 ChatGPT。" = "Do not interact with ChatGPT during the switch.";
 "切换策略" = "Switch strategy";
 "切换账号" = "Switch account";
@@ -233,7 +224,6 @@
 "切换账号并（桌面模式）重启 App、恢复原会话" = "Switch accounts and, in desktop mode, restart the app and restore the original session";
 "切换边界（ISO 时间）" = "Switch boundary (ISO time)";
 "切换过程中请勿操作 ChatGPT。通常需要 6–20 秒。" = "Do not interact with ChatGPT while switching. This usually takes 6–20 seconds.";
-"切换通常需要 6–20 秒：校验账号 → 退出 App → 备份 → 写入凭据 → 重启 → 恢复会话。" = "Switching usually takes 6–20 seconds: verify account → quit app → back up → write credentials → restart → restore session.";
 "列出已保存账号" = "List saved accounts";
 "列出最近会话及创建账号" = "List recent sessions and their creating accounts";
 "创建者" = "Created by";
@@ -270,7 +260,6 @@
 "加密推理项" = "Encrypted reasoning items";
 "加密推理项: {count} 个 · {size}" = "Encrypted reasoning items: {count} · {size}";
 "加密推理项会原样回放，但服务端是否实际复用无法从客户端证明。" = "Encrypted reasoning items are replayed unchanged, but whether the server actually reuses them cannot be proven from the client.";
-"勾选续跑时会先确认中断所选轮次；其他活动聊天仍会阻止切号。" = "With continuation selected, the chosen turn is interrupted first; other active chats still block switching.";
 "匹配账号 {alias}" = "Matches account {alias}";
 "压缩检查点" = "Compaction checkpoints";
 "压缩检查点: {count}" = "Compaction checkpoints: {count}";
@@ -293,7 +282,6 @@
 "可正常使用" = "Ready";
 "可用" = "Available";
 "可留空，自动使用 accountN" = "Leave blank to use accountN";
-"同一 CODEX_HOME 只允许一个写者；检测到其他 Codex 进程时会拒绝切换。" = "Only one writer is allowed per CODEX_HOME; switching is refused when another Codex process is detected.";
 "同步" = "Sync";
 "同步失败" = "Sync failed";
 "同步用量失败" = "Failed to sync quota";
@@ -335,7 +323,6 @@
 "头像更新失败" = "Failed to update avatar";
 "好" = "OK";
 "如果 ChatGPT 未运行，macOS 会按需启动它。" = "If ChatGPT is not running, macOS will start it when needed.";
-"如确认空闲，使用 --force。" = "If it is idle, use --force.";
 "存在结果不确定的操作，请先检查原聊天；禁止自动重试" = "An operation has an uncertain result; inspect the original chat before retrying";
 "存在非窗口额度限制" = "A non-window quota restriction is active";
 "存在额外账户限制，需在 Codex 中检查" = "Additional account limits require inspection in Codex";
@@ -388,7 +375,6 @@
 "已打开会话 {thread_id}" = "Opened session {thread_id}";
 "已找到 Codex CLI：{path}" = "Found Codex CLI: {path}";
 "已找到账号 {alias}" = "Found account {alias}";
-"已排除 %d 条历史残留记录" = "Excluded %d abandoned history records";
 "已清理残留临时目录" = "Cleaned up leftover temp directories";
 "已清除手动 Codex 配置，将重新使用自动发现。" = "Manual Codex settings cleared; automatic discovery will be used again.";
 "已用" = "used";
@@ -444,9 +430,6 @@
 "恢复阈值（%）" = "Recovery threshold (%)";
 "恢复默认头像" = "Reset avatar";
 "成功" = "Success";
-"我确认切换账号" = "I confirm the account switch";
-"我确认没有正在进行的聊天，仅跳过活动轮次检测" = "I confirm no chats are running; skip only the active-turn check";
-"我确认没有正在进行的聊天，强制切换" = "I confirm no chats are running; force switch";
 "我确认现在打开 ChatGPT" = "I confirm that I want to open ChatGPT now";
 "我确认现在退出并重启 ChatGPT" = "I confirm that I want to quit and restart ChatGPT now";
 "或使用 `codex-relay add <别名>` 登录另一个账号。" = "or use `codex-relay add <alias>` to sign in to another account.";
@@ -471,7 +454,6 @@
 "打开最近会话" = "Open the most recent session";
 "打开目录失败" = "Failed to open directory";
 "打开账号管理" = "Open account management";
-"执行前会再次检测；检测结果只代表当前时刻。" = "Checked again before execution; results describe this moment only.";
 "找不到 codex CLI" = "Codex CLI not found";
 "找不到 codex CLI，请先安装 Codex" = "Codex CLI not found; install Codex first";
 "找不到 codex CLI，请先安装 Codex 或设置 CODEX_RELAY_CODEX" = "Codex CLI was not found. Install Codex or set CODEX_RELAY_CODEX.";
@@ -519,7 +501,6 @@
 "日本語" = "日本語";
 "显式允许因恢复会话而退出/重启 ChatGPT" = "Explicitly allow quitting/restarting ChatGPT to restore the session";
 "显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）" = "Explicitly allow quitting/restarting ChatGPT during auto handoff (advisory by default)";
-"显式允许退出/重启 ChatGPT（非交互/自动化必须提供）" = "Explicitly allow quitting/restarting ChatGPT (required for non-interactive/automated runs)";
 "显示 5 小时 / 每周窗口已经消耗了多少。" = "Show how much of the 5-hour / weekly window has been used.";
 "显示名称" = "Display name";
 "显示名称不能为空" = "The display name cannot be empty";
@@ -622,7 +603,6 @@
 "检查项" = "Checks";
 "检测到 Codex 正在执行一轮任务，拒绝在工具调用中途重启 App。（{detail}）\n请等待该轮结束，或确认可中断后使用 --force；已完成的工具结果和 rollout 仍会持久化，之后可恢复同一会话。" = "Codex appears to be running a turn, so restarting the app mid-tool-call was refused. ({detail})\nWait for the turn to finish, or confirm it can be interrupted and use --force; completed tool results and the rollout are persisted, and the same session can be restored later.";
 "检测到其他 Codex 进程仍在使用同一 CODEX_HOME：{listing}。请先结束这些会话，或使用 --force 承担 refresh token 互覆盖风险。" = "Other Codex processes still use the same CODEX_HOME: {listing}. End those sessions first, or use --force and accept the refresh-token overwrite risk.";
-"检测到可能正在执行的轮次，未切换：" = "A turn may be running; not switching:";
 "检测并保存 Codex CLI/数据目录" = "Detect and save the Codex CLI/data directory";
 "概览" = "Overview";
 "模型" = "Model";
@@ -637,7 +617,6 @@
 "正在打开 ChatGPT" = "Opening ChatGPT";
 "正在执行" = "Running";
 "正在执行，小时额度高于暂停阈值" = "Running; hourly quota is above the pause threshold";
-"正在确认没有执行中的轮次" = "Confirming no turn is currently running";
 "正在等待桌面界面就绪" = "Waiting for the desktop UI";
 "正在读取缓存与推理数据…" = "Reading cache and reasoning data…";
 "正常" = "OK";
@@ -665,8 +644,6 @@
 "添加 ChatGPT 账号" = "Add ChatGPT account";
 "添加/重新登录" = "Add / sign in again";
 "添加另一个 ChatGPT 账号" = "Add another ChatGPT account";
-"添加后切换" = "Switch after adding";
-"添加后切换账号" = "Switch accounts after adding";
 "添加账号" = "Add account";
 "添加账号失败" = "Failed to add account";
 "添加账号（隔离 CODEX_HOME 登录，或捕获当前账号）" = "Add an account (sign in with an isolated CODEX_HOME, or capture the active account)";
@@ -708,12 +685,9 @@
 "目标账号" = "Target account";
 "目标账号凭据与账号元数据不一致，拒绝切换" = "The target account credentials do not match its metadata; switch refused";
 "目标账号已经是当前账号" = "The target account is already active.";
-"目标账号需要重新登录" = "Target account needs to sign in again";
-"目标账号额度已耗尽" = "Target account quota exhausted";
 "目标账号：%@" = "Target account: %@";
 "目标额度" = "Target quota";
 "确认并继续" = "Confirm and continue";
-"确认要自动重启请显式加 --allow-chatgpt-restart --yes。" = "To allow automatic restarts, add --allow-chatgpt-restart --yes explicitly.";
 "窗口 %d" = "Window %d";
 "立即分析" = "Analyze now";
 "立即刷新用量" = "Refresh usage now";
@@ -822,7 +796,6 @@
 "请先在 ChatGPT/Codex 中登录，或添加账号。" = "Sign in to ChatGPT/Codex first, or add an account.";
 "请先在 Codex 中打开目标聊天；开始后会检查原轮次、模型、目录和权限。" = "Open the target chat in Codex first. The guard checks its turn, model, directory and permissions.";
 "请提供账号别名" = "Please provide an account alias";
-"请检查网络后重试，切换时会自动重新校验。" = "Check your network and retry; switching will re-verify the account automatically.";
 "请求" = "Requests";
 "请输入一个容易辨认的账号名称。" = "Enter a name that is easy to recognize.";
 "请选择聊天" = "Select a chat";
@@ -860,7 +833,6 @@
 "跨平台客户端设置会保存在 ~/.codex-relay/portable-ui.json。" = "Cross-platform client settings are stored in ~/.codex-relay/portable-ui.json.";
 "跳过 {alias}: {error}" = "Skipped {alias}: {error}";
 "跳过 {alias}: 已用 {percent}%" = "Skipped {alias}: {percent}% used";
-"跳过切换前的在线账号校验" = "Skip online account verification before switching";
 "轮次与运行状态尚未同步，暂不操作" = "Turn and runtime states are not synchronized; no action taken";
 "轮次由用户或其他来源停止，不会自动重启" = "Turn stopped by the user or another source; no automatic restart";
 "轮次（最后 12 轮）:" = "Turns (last 12):";
@@ -875,7 +847,6 @@
 "运行信息" = "Runtime";
 "运行平台" = "Platform";
 "运行状态尚未核实" = "Runtime status unconfirmed";
-"运行状态检测" = "Runtime check";
 "运行诊断" = "Run diagnostics";
 "运行诊断…" = "Run diagnostics…";
 "还没有保存任何账号" = "No accounts have been saved yet";
@@ -917,7 +888,6 @@
 "重命名账号别名" = "Rename an account alias";
 "重新分析" = "Analyze again";
 "重新启动 App 失败：{error}" = "Failed to restart the app: {error}";
-"重新检测" = "Check again";
 "重置" = "Reset";
 "重置 // %@" = "Reset time · %@";
 "重置时间" = "Resets";

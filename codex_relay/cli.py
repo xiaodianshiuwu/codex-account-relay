@@ -282,9 +282,6 @@ def cmd_add(args: argparse.Namespace, store: Store) -> int:
             t("当前 config.toml 设置 cli_auth_credentials_store=keyring；"
               "本工具需要 auth.json。请改为 file（或 auto 且确认回退到 file）后重试。")
         )
-    if args.use and codex_env.discover_desktop().installed:
-        _confirm_restart_permission(args, "添加后切换")
-        args.allow_chatgpt_restart = True
     if args.capture:
         with store.lock():
             store.reload()
@@ -327,8 +324,6 @@ def cmd_add(args: argparse.Namespace, store: Store) -> int:
             print(t("该账号的凭据已与当前活动账号隔离保存。"))
     if args.use:
         mode = "desktop" if codex_env.discover_desktop().installed else "none"
-        if mode == "desktop":
-            _confirm_restart_permission(args, "添加后切换账号")
         pid = str(profile["id"])
         with store.profile_refresh_lock(pid), store.lock():
             store.reload()
@@ -549,14 +544,12 @@ def cmd_activity(args: argparse.Namespace, store: Store) -> int:
 
 def cmd_switch(args: argparse.Namespace, store: Store) -> int:
     mode = _mode_from_args(args)
-    if mode == "desktop" and not args.dry_run:
-        _confirm_restart_permission(args, "切换账号")
     if getattr(args, 'continue_prompt_file', None):
         from .desktop_continue import switch_and_continue
         prompt = Path(args.continue_prompt_file).read_text(encoding='utf-8')
         try:
             result = switch_and_continue(store, SwitchOptions(target=args.alias, mode=mode, thread=args.thread,
-                force=args.force, verify=not args.no_verify, dry_run=args.dry_run,
+                force=args.force, verify=False, dry_run=args.dry_run,
                 confirmed_idle=args.confirm_idle,
                 allow_chatgpt_restart=args.allow_chatgpt_restart), prompt,
                 progress=_progress_emitter() if args.progress else None)
@@ -573,7 +566,7 @@ def cmd_switch(args: argparse.Namespace, store: Store) -> int:
         mode,
         args.thread,
         force=args.force,
-        verify=not args.no_verify,
+        verify=False,
         json_output=args.json,
         allow_chatgpt_restart=args.allow_chatgpt_restart,
         dry_run=args.dry_run,
@@ -622,13 +615,6 @@ def cmd_restart(args: argparse.Namespace, store: Store) -> int:
             print(t("未触碰任何进程或凭据。实际执行请加 --allow-chatgpt-restart。"))
         return EXIT_OK
     _confirm_restart_permission(args, "重启")
-    from .switch import _check_local_monitors
-    _check_local_monitors()
-    if not args.force:
-        progress("idle", t("正在确认没有执行中的轮次"))
-        idle = idle_check(store, window_seconds=45.0)
-        if not idle["idle"]:
-            raise RelayError(idle_blocked_message(idle))
     progress("quit", t("正在安全退出 ChatGPT App"))
     with codex_env.process_control_allowed(True):
         notes = codex_env.quit_desktop(timeout=20.0, force=args.force)
@@ -717,8 +703,6 @@ def cmd_resume(args: argparse.Namespace, store: Store) -> int:
                     current=current.get("alias") if current else t("未管理账号"),
                     target=target.get("alias"),
                 ))
-            if mode == "desktop":
-                _confirm_restart_permission(args, "恢复会话")
             code = _do_switch(
                 store,
                 str(target.get("alias")),
@@ -1051,7 +1035,7 @@ def _used_threshold(args: argparse.Namespace) -> float:
 def _auto_once(store: Store, args: argparse.Namespace) -> int:
     if getattr(args, 'respect_settings', False):
         latest = load_auto_settings()
-        if not latest['enabled'] or not latest['allow_chatgpt_restart']:
+        if not latest['enabled']:
             reason = 'disabled' if not latest['enabled'] else 'process-control-disabled'
             if getattr(args, 'json', False):
                 _print_json({'action': 'none', 'reason': reason})
@@ -1143,21 +1127,8 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
         usable.sort(key=lambda p: max_used_percent(p.get("usage")))
     target = usable[0]
     thread_id = getattr(args, 'thread', None) or 'none'
-    if str(getattr(args, 'prompt', '') or '').strip() and thread_id == 'none':
-        if args.json:
-            _print_json({'action': 'blocked', 'reason': 'thread-required'})
-        else:
-            print(t("发送续跑提示词需要指定 --thread <会话 UUID>"), file=sys.stderr)
-        return EXIT_BLOCKED
     prompt = str(getattr(args, 'prompt', '') or '')
-    try:
-        context = prepare_handoff(store, thread_id) if prompt.strip() else None
-    except (RuntimeError, OSError, TimeoutError, ValueError) as exc:
-        plan = {'action': 'blocked', 'reason': 'original-chat-unavailable', 'continue_error': tx(str(exc))}
-        if args.json: _print_json(plan)
-        else: print(plan['continue_error'], file=sys.stderr)
-        return EXIT_BLOCKED
-    idle = idle_check(store, ignore_thread_id=thread_id if context else None)
+    context = None
     plan = {
         "action": "switch",
         "from": current.get("alias"),
@@ -1166,44 +1137,21 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
         "threshold": threshold,
         "remaining_threshold": getattr(args, "remaining_threshold", None),
         "prompt_length": len(str(getattr(args, "prompt", "") or "")),
-        "idle": idle,
         "dry_run": args.dry_run,
     }
-    if not idle["idle"] and not args.force:
-        plan["action"] = "blocked"
-        plan["reason"] = "active-turn"
-        plan["continue_error"] = idle_blocked_message(idle)
-        if args.json:
-            _print_json(plan)
-        else:
-            print(t("检测到可能正在执行的轮次，未切换："))
-            for item in idle.get("active") or []:
-                print(f"  {item}")
-            print(t("如确认空闲，使用 --force。"))
-        return EXIT_BLOCKED
     if args.dry_run:
         if args.json:
             _print_json(plan)
         else:
             print(t("计划切换: {from} → {to}（dry-run）", **{"from": current.get("alias"), "to": target.get("alias")}))
         return EXIT_OK
-    if not args.allow_chatgpt_restart or not args.yes:
-        plan["action"] = "blocked"
-        plan["reason"] = "process-control-disabled"
-        if args.json:
-            _print_json(plan)
-        else:
-            print(t("自动接力会重启 ChatGPT，已默认禁用。"))
-            print(t("确认要自动重启请显式加 --allow-chatgpt-restart --yes。"))
-        return EXIT_BLOCKED
     def still_enabled():
         if not getattr(args, 'respect_settings', False): return True
         latest = load_auto_settings()
-        return bool(latest['enabled'] and latest['allow_chatgpt_restart'] and
+        return bool(latest['enabled'] and
                     latest['thread_id'] == (thread_id if thread_id != 'none' else '') and latest['prompt'] == prompt and
                     latest['strategy'] == args.strategy and
                     100.0 - latest['remaining_threshold'] == threshold)
-    from .switch import preflight_processes
     force = bool(getattr(args, 'force', False))
     with lock_fn() if callable(lock_fn) else contextlib.nullcontext():
         if callable(reload_fn):
@@ -1228,17 +1176,13 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
                 print(t("自动续跑检查被阻止"), file=sys.stderr)
             return EXIT_BLOCKED
         plan["to"] = target_alias = str(live_target["alias"])
-        preflight_processes('desktop', force)
-        if context:
+        if prompt.strip():
             try:
-                context = prepare_handoff(store, thread_id, execute=True, dispatch_guard=still_enabled, expected=context)
+                if thread_id == "none":
+                    raise RelayError(t("发送续跑提示词需要指定 --thread <会话 UUID>"))
+                context = prepare_handoff(store, thread_id, execute=True, dispatch_guard=still_enabled)
             except (RuntimeError, OSError, TimeoutError, ValueError) as exc:
-                err_text = tx(str(exc))
-                if args.json:
-                    _print_json({'action': 'blocked', 'reason': 'interrupt-unconfirmed', 'continue_error': err_text})
-                else:
-                    print(err_text, file=sys.stderr)
-                return EXIT_BLOCKED
+                plan.update(continued=False, continue_error=tx(str(exc)))
         if not still_enabled():
             if args.json:
                 _print_json({'action': 'none', 'reason': 'settings-changed'})
@@ -1266,7 +1210,7 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
         plan["thread_resume_error"] = tx(switch_result["thread_resume_error"])
         if prompt.strip():
             plan["continue_error"] = plan["thread_resume_error"]
-    elif prompt.strip() and plan.get("thread_id"):
+    elif context and plan.get("thread_id"):
         try:
             guard = {"dispatch_guard": still_enabled} if getattr(args, "respect_settings", False) else {}
             plan['continued_turn_id'] = continue_desktop_thread(store, context, prompt, **guard)
@@ -1357,12 +1301,6 @@ def cmd_auto(args: argparse.Namespace, store: Store) -> int:
         return _auto_once(store, args)
     if not settings.get("enabled"):
         raise RelayError(t("自动续跑未启用；请先在设置页启用，或把 auto.json 的 enabled 设为 true"))
-    if not args.allow_chatgpt_restart or not args.yes:
-        raise RelayError(t(
-            "自动接力守护会重启 ChatGPT，已默认禁用。"
-            "请先使用 `auto --once --dry-run` 查看建议；"
-            "确认要长期自动重启再加 --allow-chatgpt-restart --yes。"
-        ))
     print(t(
         "自动接力守护已启动（阈值 {threshold}%，间隔 {interval}s）。Ctrl-C 退出。",
         threshold=_used_threshold(args),
@@ -1717,12 +1655,12 @@ def build_parser(translator_: Optional[Translator] = None) -> argparse.ArgumentP
         action="store_true",
         help=tr.t("允许中断活动轮次或在其他 Codex 进程运行时继续"),
     )
-    switch_parser.add_argument("--confirm-idle", action="store_true", help=tr.t("我确认没有正在进行的聊天，仅跳过活动轮次检测"))
-    switch_parser.add_argument("--no-verify", action="store_true", help=tr.t("跳过切换前的在线账号校验"))
+    switch_parser.add_argument("--confirm-idle", action="store_true", help=argparse.SUPPRESS)
+    switch_parser.add_argument("--no-verify", action="store_true", help=argparse.SUPPRESS)
     switch_parser.add_argument(
         "--allow-chatgpt-restart",
         action="store_true",
-        help=tr.t("显式允许退出/重启 ChatGPT（非交互/自动化必须提供）"),
+        help=argparse.SUPPRESS,
     )
     switch_parser.add_argument("--dry-run", action="store_true", help=tr.t("只输出计划，不改凭据、不碰进程"))
     switch_parser.add_argument("--progress", action="store_true", help=tr.t("向 stderr 输出 JSON 进度事件（GUI 使用）"))
@@ -1737,7 +1675,7 @@ def build_parser(translator_: Optional[Translator] = None) -> argparse.ArgumentP
     restart.add_argument(
         "--allow-chatgpt-restart",
         action="store_true",
-        help=tr.t("显式允许退出/重启 ChatGPT（非交互/自动化必须提供）"),
+        help=argparse.SUPPRESS,
     )
     restart.add_argument("--dry-run", action="store_true", help=tr.t("只输出计划，不碰进程"))
     restart.add_argument("--progress", action="store_true", help=tr.t("向 stderr 输出 JSON 进度事件（GUI 使用）"))
@@ -1949,7 +1887,7 @@ def _main(argv: Optional[List[str]] = None) -> int:
         # strictly before store.lock() to prevent lock-order inversions.
         mutating = args.command in {'remove', 'rename', 'label', 'import', 'sync', 'switch', 'restart', 'resume'}
         refresh_lock_pid: Optional[str] = None
-        if args.command == 'switch' and not getattr(args, 'no_verify', False):
+        if args.command == 'switch':
             try:
                 resolved = store.resolve(str(args.alias))
                 refresh_lock_pid = str(resolved.get('id') or '') or None

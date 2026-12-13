@@ -127,6 +127,7 @@ def _child_process_env() -> Dict[str, str]:
     relay-only flags before spawning anything that can become the GUI.
     """
     env = dict(os.environ)
+    env["CODEX_HOME"] = str(_codex_home())
     env.pop("CODEX_RELAY_ALLOW_PROCESS_CONTROL", None)
     env.pop("CODEX_RELAY_TEST_MODE", None)
     return env
@@ -167,6 +168,9 @@ class ProcessInfo:
 def discover_desktop() -> DesktopInfo:
     for candidate in _desktop_candidates():
         if IS_MACOS:
+            if any(part.casefold() in {"codex api runtime", "codex api.app", ".codex-api"}
+                   for part in candidate.resolve().parts):
+                continue
             info_plist = candidate / "Contents/Info.plist"
             if not info_plist.exists():
                 continue
@@ -225,6 +229,8 @@ def _role_for_command(command: str) -> str:
     first_lower = first.lower()
     name = Path(first).name.lower()
     lowered = normalized.lower()
+    if re.search(r"(?:^|/)(?:codex[ _-]?api(?:\.app|\.exe)?|\.codex-api)(?:/|$|[\s\x22])", lowered):
+        return "other"
     # Electron main and renderer processes share the executable name with the CLI.
     if re.match(r'^["\']?[a-z]:/[^"\']*?/(?:windowsapps/openai\.codex_[^/]+/app|programs/codex|program files/codex)/codex\.exe(?:["\']?)(?:\s|$)', lowered) and " app-server" not in lowered:
         return "desktop-helper" if " --type=" in lowered else "desktop-main"
@@ -413,6 +419,7 @@ def process_table() -> List[ProcessInfo]:
     except (OSError, subprocess.TimeoutExpired):
         return []
     processes: List[ProcessInfo] = []
+    mac_apps = _desktop_candidates() if IS_MACOS else []
     for line in result.stdout.splitlines():
         line = line.rstrip()
         if not line:
@@ -430,6 +437,11 @@ def process_table() -> List[ProcessInfo]:
         if "grep" in command and "codex" not in command:
             continue
         role = _role_for_command(command)
+        if IS_MACOS and (role.startswith("desktop") or role == "helper"):
+            # Both profiles use an identically signed ChatGPT.app. Only the
+            # installed desktop bundle can own processes controlled by Relay.
+            if not command.startswith(tuple(str(path / "Contents") + "/" for path in mac_apps)):
+                continue
         if role == "other":
             continue
         processes.append(ProcessInfo(pid=pid, ppid=ppid, started=started, command=command, role=role))
@@ -466,7 +478,10 @@ def _launch_services_registered() -> bool:
     if not IS_MACOS:
         return False
     try:
-        result = run_capture(["lsappinfo", "find", "bundleid=com.openai.codex"], timeout=5)
+        path = discover_desktop().path
+        if not path:
+            return False
+        result = run_capture(["lsappinfo", "find", f"bundlepath={path}"], timeout=5)
     except RelayError:
         return False
     return result.returncode == 0 and bool(result.stdout.strip())
@@ -516,7 +531,8 @@ def quit_desktop(timeout: float = 20.0, force: bool = False) -> List[str]:
     _refuse_in_test_mode("quit")
     _require_process_control("quit")
     notes: List[str] = []
-    if not desktop_bundle_processes():
+    owned = desktop_bundle_processes()
+    if not owned:
         if not app_running():
             return notes
         # Only a LaunchServices registration remains: nothing is left to
@@ -528,16 +544,16 @@ def quit_desktop(timeout: float = 20.0, force: bool = False) -> List[str]:
         for proc in desktop_main_processes():
             _terminate_pid(proc.pid, force=False)
     if IS_MACOS:
-        try:
-            result = run_capture(
-                ["osascript", "-e", 'tell application id "com.openai.codex" to quit'],
-                timeout=10,
-                env=_child_process_env(),
-            )
-            if result.returncode != 0:
-                notes.append("AppleScript 退出失败，尝试发送终止信号")
-        except RelayError as exc:
-            notes.append(f"AppleScript 退出超时：{exc}")
+        for proc in owned:
+            if proc.role != "desktop-main":
+                continue
+            try:
+                run_capture(["osascript", "-l", "JavaScript", "-e",
+                             "ObjC.import('AppKit'); "
+                             f"$.NSRunningApplication.runningApplicationWithProcessIdentifier({proc.pid}).terminate"],
+                            timeout=10, env=_child_process_env())
+            except RelayError as exc:
+                notes.append(f"AppleScript 退出超时：{exc}")
 
     def gone() -> bool:
         return not desktop_bundle_processes()
@@ -588,11 +604,14 @@ def _is_transient_launch_error(message: str) -> bool:
 
 
 def _open_desktop_app(desktop: DesktopInfo) -> List[subprocess.CompletedProcess]:
-    results: List[subprocess.CompletedProcess] = []
-    if desktop.bundle_id:
-        results.append(run_capture(["open", "-b", desktop.bundle_id], timeout=10, env=_child_process_env()))
-        if results[-1].returncode == 0:
-            return results
+    # Never resolve by bundle id. -n avoids activating an existing API instance.
+    path = str(desktop.path)
+    env = _child_process_env()
+    args = ["open", "-n", "--env", "CODEX_HOME=" + env["CODEX_HOME"]]
+    results = [run_capture([*args, "-a", path], timeout=10, env=env)]
+    if results[-1].returncode:
+        results.append(run_capture([*args, path], timeout=10, env=env))
+    return results
     results.append(run_capture(["open", str(desktop.path)], timeout=10, env=_child_process_env()))
     return results
 
@@ -706,13 +725,8 @@ def wait_for_desktop_app_server(
 
 
 def _codex_home() -> Path:
-    from .config import configured_codex_home
-
-    return Path(
-        os.environ.get("CODEX_HOME")
-        or configured_codex_home()
-        or str(Path.home() / ".codex")
-    ).expanduser()
+    from .config import relay_codex_home
+    return relay_codex_home()
 
 
 def _macos_renderer_ready(launch_epoch: float) -> bool:
@@ -784,7 +798,10 @@ def wait_for_desktop_renderer(launch_epoch: float, timeout: float = 30.0) -> boo
 
 def _open_url(url: str) -> subprocess.CompletedProcess:
     if IS_MACOS:
-        return run_capture(["open", url], timeout=10, env=_child_process_env())
+        path = discover_desktop().path
+        if path is None:
+            raise RelayError("未找到 ChatGPT/Codex 桌面 App")
+        return run_capture(["open", "-a", str(path), url], timeout=10, env=_child_process_env())
     if IS_WINDOWS:
         try:
             os.startfile(url)

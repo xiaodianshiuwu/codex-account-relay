@@ -125,9 +125,7 @@ def continue_desktop_thread(store, context, prompt, dispatch_guard=None):
 
 
 def switch_and_continue(store, options, prompt, progress=None):
-    from dataclasses import replace
-    from .switch import switch, preflight_processes, _identity_of, verify_manual_target
-    from .usage import idle_check, idle_blocked_message
+    from .switch import switch, _identity_of
     if options.mode != 'desktop' or options.thread in (None, 'none', 'last') or not prompt.strip():
         raise RelayError('Continuation requires an exact local chat and a nonempty prompt')
     target = store.resolve(options.target)
@@ -146,20 +144,16 @@ def switch_and_continue(store, options, prompt, progress=None):
             'continued': False,
             'notes': [],
         }
-    if options.verify:
-        verify_manual_target(store, target, progress)
-    context = prepare_handoff(store, options.thread, allow_interrupted=True)
-    idle = idle_check(store, ignore_thread_id=options.thread)
-    if not idle['idle'] and not options.confirmed_idle:
-        raise RelayError(idle_blocked_message(idle))
-    preflight_processes('desktop', options.force)
     if options.dry_run:
         return {'ok':True, 'changed':False, 'reason':'dry-run', 'mode':'desktop',
                 'thread_id':options.thread, 'to':{'alias':target['alias']}, 'continued':False}
-    if not options.allow_chatgpt_restart:
-        raise RelayError('ChatGPT restart permission is required; original chat unchanged')
-    context = prepare_handoff(store, options.thread, execute=True, allow_interrupted=True, expected=context)
-    result = switch(store, replace(options, verify=False), progress=progress)
+    try:
+        context = prepare_handoff(store, options.thread, execute=True, allow_interrupted=True)
+    except (RuntimeError, OSError, TimeoutError, ValueError) as exc:
+        result = switch(store, options, progress=progress)
+        result.update(continued=False, continue_error=str(exc))
+        return result
+    result = switch(store, options, progress=progress)
     if result.get("thread_resume_error"):
         result.update(continued=False, continue_error=result["thread_resume_error"])
         return result

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from contextlib import ExitStack
 import unittest
+from pathlib import Path
 from datetime import datetime
 from unittest.mock import patch
 
@@ -41,7 +42,7 @@ class SwitchTests(unittest.TestCase):
             role="desktop-app-server",
         )
         return [
-            patch("codex_relay.switch.preflight_processes", return_value=[]),
+            patch("codex_relay.codex_env.other_codex_processes", return_value=[]),
             patch("codex_relay.switch.codex_env.app_running", return_value=False),
             patch("codex_relay.switch.codex_env.desktop_bundle_processes", return_value=[]),
             patch("codex_relay.switch.codex_env.quit_desktop", return_value=[]),
@@ -114,69 +115,15 @@ class SwitchTests(unittest.TestCase):
         last = self.store.journal_tail(1)[0]
         self.assertFalse(last["ok"])
 
-    def _switch_with_chat(self, stack, *, renderer_ready, open_error=None, server_alive=True):
-        for mock in self._common_patches():
-            stack.enter_context(mock)
-        stack.enter_context(patch("codex_relay.switch.codex_env.daemon_running", return_value=False))
-        stack.enter_context(patch("codex_relay.switch.resolve_thread", return_value="selected-chat"))
-        server = ProcessInfo(4242, 1, datetime.now(), "fake app-server", "desktop-app-server")
-        stack.enter_context(patch(
-            "codex_relay.switch.codex_env.wait_for_desktop_app_server", return_value=server
-        ))
-        stack.enter_context(patch(
-            "codex_relay.switch.codex_env.desktop_app_server_processes",
-            return_value=[server] if server_alive else [],
-        ))
-        renderer = stack.enter_context(patch(
-            "codex_relay.switch.codex_env.wait_for_desktop_renderer", return_value=renderer_ready
-        ))
-        deeplink = stack.enter_context(patch(
-            "codex_relay.switch.codex_env.open_thread_deeplink", side_effect=open_error
-        ))
-        self.store.state["last_thread_id"] = "previous-chat"
-        self.store.save_state()
-        options = SwitchOptions(
-            target="b", mode="desktop", verify=False, confirmed_idle=True, allow_chatgpt_restart=True
-        )
-        return options, renderer, deeplink
-
-    def _assert_partial_switch(self, result, warning):
-        self.assertTrue(result["ok"])
-        self.assertTrue(result["changed"])
-        self.assertIn(warning, result["thread_resume_error"])
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-b")
-        self.assertEqual(self.store.state["active_profile_id"], self.profile_b["id"])
-        self.assertEqual(self.store.state["last_thread_id"], "previous-chat")
-        last = self.store.journal_tail(1)[0]
-        self.assertTrue(last["ok"])
-        self.assertIn(warning, last["thread_resume_error"])
-
-    def test_switch_keeps_verified_account_when_renderer_is_unready(self) -> None:
+    def test_switch_opens_thread_without_renderer_probe(self):
         with ExitStack() as stack:
-            options, _, deeplink = self._switch_with_chat(stack, renderer_ready=False)
-            result = switch(self.store, options)
-        deeplink.assert_not_called()
-        self._assert_partial_switch(result, "未确认 ChatGPT 界面就绪")
-
-    def test_switch_keeps_verified_account_when_deeplink_fails(self) -> None:
-        with ExitStack() as stack:
-            options, _, deeplink = self._switch_with_chat(
-                stack, renderer_ready=True, open_error=OSError("desktop fixture failure")
-            )
-            result = switch(self.store, options)
-        deeplink.assert_called_once()
-        self._assert_partial_switch(result, "desktop fixture failure")
-
-    def test_switch_rolls_back_when_verified_server_exits_during_renderer_wait(self) -> None:
-        with ExitStack() as stack:
-            options, _, deeplink = self._switch_with_chat(
-                stack, renderer_ready=False, server_alive=False
-            )
-            with self.assertRaisesRegex(RelayError, "app-server 已退出或重启"):
-                switch(self.store, options)
-        deeplink.assert_not_called()
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
-        self.assertFalse(self.store.journal_tail(1)[0]["ok"])
+            for mock in self._common_patches():
+                stack.enter_context(mock)
+            renderer = stack.enter_context(patch("codex_relay.codex_env.wait_for_desktop_renderer"))
+            deeplink = stack.enter_context(patch("codex_relay.codex_env.open_thread_deeplink"))
+            switch(self.store, SwitchOptions(target="b", thread="selected-chat"))
+            renderer.assert_not_called()
+            deeplink.assert_called_once_with("selected-chat")
 
     def test_switch_rolls_back_if_written_identity_changes_during_wait(self) -> None:
         with ExitStack() as stack:
@@ -201,6 +148,16 @@ class SwitchTests(unittest.TestCase):
         self.assertIsNone(result.get("thread_resume_error"))
         self.assertEqual(self.store.state["last_thread_id"], "selected-chat")
 
+    def test_deeplink_failure_preserves_switched_account(self):
+        with ExitStack() as stack:
+            for mock in self._common_patches():
+                stack.enter_context(mock)
+            stack.enter_context(patch("codex_relay.codex_env.open_thread_deeplink", side_effect=RelayError("link failed")))
+            result = switch(self.store, SwitchOptions(target="b", thread="selected-chat"))
+            self.assertEqual(result["thread_resume_error"], "link failed")
+            self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-b")
+            self.assertEqual(self.store.journal_tail(1)[0]["thread_resume_error"], "link failed")
+
     def test_rollback_without_backup_restarts_if_app_was_stopped(self) -> None:
         with patch("codex_relay.switch.codex_env.launch_desktop") as launch:
             notes = _rollback(self.store, None, restarted=True)
@@ -215,7 +172,7 @@ class SwitchTests(unittest.TestCase):
             # The app was not running before the switch, but a failed `open`
             # still managed to start it with the target auth.json.
             with patch(
-                "codex_relay.switch.idle_check",
+                "codex_relay.usage.idle_check",
                 return_value={"idle": True, "active": []},
             ), patch(
                 "codex_relay.switch.codex_env.desktop_bundle_processes",
@@ -245,7 +202,7 @@ class SwitchTests(unittest.TestCase):
             item.start()
         try:
             with patch(
-                "codex_relay.switch.idle_check",
+                "codex_relay.usage.idle_check",
                 return_value={"idle": True, "active": []},
             ), patch(
                 "codex_relay.switch.codex_env.app_running",
@@ -278,7 +235,7 @@ class SwitchTests(unittest.TestCase):
             item.start()
         try:
             with patch(
-                "codex_relay.switch.idle_check",
+                "codex_relay.usage.idle_check",
                 return_value={"idle": True, "active": []},
             ), patch(
                 "codex_relay.switch.codex_env.app_running",
@@ -314,7 +271,7 @@ class SwitchTests(unittest.TestCase):
             item.start()
         try:
             with patch(
-                "codex_relay.switch.idle_check",
+                "codex_relay.usage.idle_check",
                 return_value={"idle": True, "active": []},
             ), patch(
                 "codex_relay.switch.codex_env.app_running",
@@ -335,7 +292,7 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
 
     def test_already_active_does_not_rewrite_or_restart(self) -> None:
-        with patch("codex_relay.switch.preflight_processes", return_value=[]):
+        with patch("codex_relay.codex_env.other_codex_processes", return_value=[]):
             with patch("codex_relay.switch.codex_env.open_thread_deeplink") as deeplink:
                 result = switch(
                     self.store,
@@ -345,17 +302,15 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(result["reason"], "already-active")
         deeplink.assert_not_called()
 
-    def test_preflight_refusal_leaves_auth_untouched(self) -> None:
-        with patch(
-            "codex_relay.switch.preflight_processes",
-            side_effect=RelayError("busy"),
-        ):
-            with self.assertRaises(RelayError):
-                switch(
-                    self.store,
-                    SwitchOptions(target="b", mode="desktop", thread="none", verify=False, allow_chatgpt_restart=True),
-                )
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
+    def test_direct_copy_ignores_invalid_current_and_missing_refresh(self):
+        path = self.store.secret_path(self.profile_b["id"])
+        raw = b'{"tokens":{"account_id":"acct-b"}}'
+        path.write_bytes(raw)
+        self.store.paths.auth_path.write_bytes(b"broken")
+        result = switch(self.store, SwitchOptions(target="b", mode="cli", thread="none"))
+        self.assertTrue(result["changed"])
+        self.assertEqual(self.store.paths.auth_path.read_bytes(), raw)
+        self.assertEqual((Path(result["backup"]) / "auth.json").read_bytes(), b"broken")
 
     def test_manual_switch_to_exhausted_target_without_force(self) -> None:
         usage = {
@@ -368,29 +323,28 @@ class SwitchTests(unittest.TestCase):
         with ExitStack() as stack:
             for item in self._common_patches():
                 stack.enter_context(item)
-            stack.enter_context(patch("codex_relay.switch.idle_check", return_value={"idle": True}))
+            stack.enter_context(patch("codex_relay.usage.idle_check", return_value={"idle": True}))
             stack.enter_context(patch("codex_relay.switch.codex_env.daemon_running", return_value=False))
-            verify = stack.enter_context(patch("codex_relay.switch.verify_profile", return_value=({}, self.auth_b)))
+            verify = stack.enter_context(patch("codex_relay.appserver.verify_profile", return_value=({}, self.auth_b)))
             result = switch(self.store, SwitchOptions(target="b", mode="desktop", thread="none",
                                                       allow_chatgpt_restart=True))
-        self.assertFalse(verify.call_args.kwargs["read_limits"])
+        verify.assert_not_called()
         self.assertTrue(result["changed"])
         self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-b")
         self.assertEqual(self.store.current_profile()["usage"], usage)
 
-    def test_requires_explicit_chatgpt_restart_permission(self) -> None:
-        with self.assertRaises(RelayError) as ctx:
-            switch(
-                self.store,
-                SwitchOptions(target="b", mode="desktop", thread="none", verify=False),
-            )
-        self.assertIn("allow-chatgpt-restart", str(ctx.exception))
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
+    def test_restart_without_extra_permission(self):
+        with ExitStack() as stack:
+            for mock in self._common_patches():
+                stack.enter_context(mock)
+            launch = stack.enter_context(patch("codex_relay.codex_env.launch_desktop"))
+            switch(self.store, SwitchOptions(target="b", thread="none"))
+            launch.assert_called_once()
 
     def test_dry_run_does_not_touch_auth_or_processes(self) -> None:
-        with patch("codex_relay.switch.preflight_processes", return_value=[]):
+        with patch("codex_relay.codex_env.other_codex_processes", return_value=[]):
             with patch(
-                "codex_relay.switch.idle_check",
+                "codex_relay.usage.idle_check",
                 return_value={"idle": True, "active": []},
             ):
                 result = switch(
@@ -414,7 +368,7 @@ class SwitchTests(unittest.TestCase):
             codex_env.quit_desktop()
         self.assertIn("test mode", str(ctx.exception))
 
-    def test_active_turn_blocks_switch_without_force(self) -> None:
+    def test_active_turn_allows_switch_without_force(self) -> None:
         rollout = self.store.paths.codex_home / "sessions" / "active.jsonl"
         write_rollout(rollout)
         write_state_db(
@@ -428,16 +382,12 @@ class SwitchTests(unittest.TestCase):
             ],
         )
         write_active_turn(self.store.paths, "active-thread", "active-turn")
-        with patch("codex_relay.switch.preflight_processes", return_value=[]):
-            with patch("codex_relay.switch.codex_env.app_running", return_value=True):
-                with self.assertRaises(RelayError) as ctx:
-                    switch(
-                        self.store,
-                        SwitchOptions(target="b", mode="desktop", thread="none", verify=False, allow_chatgpt_restart=True),
-                    )
-        self.assertIn("active-thread", str(ctx.exception))
-        self.assertIn("active-turn", str(ctx.exception))
-        self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-a")
+        with ExitStack() as stack:
+            for mock in self._common_patches():
+                stack.enter_context(mock)
+            result = switch(self.store, SwitchOptions(target="b", thread="none"))
+            self.assertTrue(result["changed"])
+            self.assertEqual(read_auth(self.store.paths.auth_path)["tokens"]["refresh_token"], "refresh-b")
 
 
 if __name__ == "__main__":

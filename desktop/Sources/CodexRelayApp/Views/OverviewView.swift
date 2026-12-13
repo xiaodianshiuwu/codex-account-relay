@@ -48,7 +48,7 @@ struct OverviewView: View {
                     }
                 }
 
-                if preferences.autoContinueEnabled && preferences.autoAllowRestart {
+                if preferences.autoContinueEnabled {
                     HudNotice(color: RelayTheme.amber) {
                         Label(L10n.format("自动接力已启用：剩余额度低于 %d%% 时将自动切换账号并重启 ChatGPT。可在设置页随时关闭。",
                                           Int(preferences.autoRemainingThreshold)), systemImage: "bolt.fill")

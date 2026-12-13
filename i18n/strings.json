@@ -275,12 +275,6 @@
     "zh-Hans": "Token 统计",
     "zh-Hant": "Token 統計"
   },
-  "Windows 切换说明": {
-    "en": "With restart off, only new CLI processes use the account. Close the desktop app first.",
-    "ja": "再起動なしでは新しい CLI のみが対象です。先にデスクトップアプリを閉じてください。",
-    "zh-Hans": "取消重启后仅供新 CLI 使用，请先关闭桌面应用。",
-    "zh-Hant": "取消重啟後僅供新 CLI 使用，請先關閉桌面程式。"
-  },
   "Windows 自动接力说明": {
     "en": "Leave blank to switch only. Select the original chat when entering a continuation prompt.",
     "ja": "空欄なら切り替えのみ。続行メッセージを入力する場合は元のチャットを選択してください。",
@@ -317,12 +311,6 @@
     "zh-Hans": "上次操作结果未确认，请检查原聊天；不会自动重试",
     "zh-Hant": "上次操作結果未確認，請檢查原聊天；不會自動重試"
   },
-  "不会后台自动启停 ChatGPT；每次切换/重启/打开会话都要在确认框勾选，CLI 必须显式 --allow-chatgpt-restart。": {
-    "en": "ChatGPT is never started or stopped automatically in the background. Every switch, restart, or session open requires confirmation; the CLI requires an explicit --allow-chatgpt-restart.",
-    "ja": "ChatGPT をバックグラウンドで自動的に起動・終了することはありません。切り替え、再起動、セッションを開くたびに確認が必要で、CLI では --allow-chatgpt-restart を明示する必要があります。",
-    "zh-Hans": "不会后台自动启停 ChatGPT；每次切换/重启/打开会话都要在确认框勾选，CLI 必须显式 --allow-chatgpt-restart。",
-    "zh-Hant": "不會在背景自動啟動或結束 ChatGPT；每次切換、重新啟動或開啟工作階段都必須在確認框勾選，CLI 必須明確加上 --allow-chatgpt-restart。"
-  },
   "不会退出或重启 ChatGPT，也不会修改账号凭据。": {
     "en": "ChatGPT will not be quit or restarted, and account credentials will not be modified.",
     "ja": "ChatGPT を終了・再起動せず、アカウント認証情報も変更しません。",
@@ -334,12 +322,6 @@
     "ja": "認証情報は変更しません",
     "zh-Hans": "不修改账号凭据",
     "zh-Hant": "不修改帳號憑證"
-  },
-  "不允许重启时，请使用额度守护等待原账号额度恢复。": {
-    "en": "Use the quota guard to wait for the original account when restarts are disabled.",
-    "ja": "再起動を許可しない場合は、利用枠ガードで元のアカウントの回復を待ってください。",
-    "zh-Hans": "不允许重启时，请使用额度守护等待原账号额度恢复。",
-    "zh-Hant": "不允許重啟時，請使用額度守護等待原帳號額度恢復。"
   },
   "不可用": {
     "en": "Unavailable",
@@ -569,12 +551,6 @@
     "zh-Hans": "停止阈值（%）",
     "zh-Hant": "停止閾值（%）"
   },
-  "允许自动接力重启 ChatGPT": {
-    "en": "Allow automatic relay to restart ChatGPT",
-    "ja": "自動切り替えによる ChatGPT の再起動を許可",
-    "zh-Hans": "允许自动接力重启 ChatGPT",
-    "zh-Hant": "允許自動接力重啟 ChatGPT"
-  },
   "先捕获当前账号，或添加另一个 ChatGPT 账号。": {
     "en": "Capture the current account or add another ChatGPT account.",
     "ja": "現在のアカウントを取り込むか、別の ChatGPT アカウントを追加してください。",
@@ -695,12 +671,6 @@
     "zh-Hans": "切换到此账号并恢复",
     "zh-Hant": "切換到此帳號並恢復"
   },
-  "切换到该账号并重启 ChatGPT，随后恢复最近会话？": {
-    "en": "Switch to this account, restart ChatGPT, and resume the most recent session?",
-    "ja": "このアカウントに切り替えて ChatGPT を再起動し、最新のセッションを再開しますか？",
-    "zh-Hans": "切换到该账号并重启 ChatGPT，随后恢复最近会话？",
-    "zh-Hant": "切換到該帳號並重新啟動 ChatGPT，隨後恢復最近工作階段？"
-  },
   "切换外观": {
     "en": "Switch appearance",
     "ja": "外観を切り替え",
@@ -719,23 +689,11 @@
     "zh-Hans": "切换完成",
     "zh-Hant": "切換完成"
   },
-  "切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。": {
-    "en": "The switch will replace auth.json for new CLI processes; ChatGPT will not be restarted.",
-    "ja": "切り替えると auth.json が置き換えられ、新しい CLI で使用されます。ChatGPT は再起動しません。",
-    "zh-Hans": "切换将替换 auth.json 并供新的 CLI 使用；不会重启 ChatGPT。",
-    "zh-Hant": "切換將替換 auth.json 並供新的 CLI 使用；不會重新啟動 ChatGPT。"
-  },
   "切换并恢复": {
     "en": "Switch and restore",
     "ja": "切り替えて復元",
     "zh-Hans": "切换并恢复",
     "zh-Hant": "切換並恢復"
-  },
-  "切换时会重新校验账号。若验证失败，请重新登录。": {
-    "en": "Switching rechecks the account. Sign in again if verification fails.",
-    "ja": "切り替え時に再確認します。認証に失敗した場合は再ログインしてください。",
-    "zh-Hans": "切换时会重新校验账号。若验证失败，请重新登录。",
-    "zh-Hant": "切換時會重新驗證帳號。若驗證失敗，請重新登入。"
   },
   "切换期间不要操作 ChatGPT。": {
     "en": "Do not interact with ChatGPT during the switch.",
@@ -772,12 +730,6 @@
     "ja": "切り替え中は ChatGPT を操作しないでください。通常 6～20 秒かかります。",
     "zh-Hans": "切换过程中请勿操作 ChatGPT。通常需要 6–20 秒。",
     "zh-Hant": "切換過程中請勿操作 ChatGPT。通常需要 6–20 秒。"
-  },
-  "切换通常需要 6–20 秒：校验账号 → 退出 App → 备份 → 写入凭据 → 重启 → 恢复会话。": {
-    "en": "Switching usually takes 6–20 seconds: verify account → quit app → back up → write credentials → restart → restore session.",
-    "ja": "切り替えには通常 6～20 秒かかります：アカウント確認 → App 終了 → バックアップ → 認証情報書き込み → 再起動 → セッション復元。",
-    "zh-Hans": "切换通常需要 6–20 秒：校验账号 → 退出 App → 备份 → 写入凭据 → 重启 → 恢复会话。",
-    "zh-Hant": "切換通常需要 6–20 秒：驗證帳號 → 結束 App → 備份 → 寫入憑證 → 重新啟動 → 恢復工作階段。"
   },
   "创建者": {
     "en": "Created by",
@@ -917,12 +869,6 @@
     "zh-Hans": "加密推理项会原样回放，但服务端是否实际复用无法从客户端证明。",
     "zh-Hant": "加密推理項目會原樣重送，但伺服器是否實際重用，用戶端無法證明。"
   },
-  "勾选续跑时会先确认中断所选轮次；其他活动聊天仍会阻止切号。": {
-    "en": "With continuation selected, the chosen turn is interrupted first; other active chats still block switching.",
-    "ja": "続行を選ぶと対象ターンの中断を先に確認します。他の実行中チャットは切り替えを阻止します。",
-    "zh-Hans": "勾选续跑时会先确认中断所选轮次；其他活动聊天仍会阻止切号。",
-    "zh-Hant": "勾選續跑時會先確認中斷所選輪次；其他活動聊天仍會阻止切號。"
-  },
   "压缩检查点": {
     "en": "Compaction checkpoints",
     "ja": "圧縮チェックポイント",
@@ -970,12 +916,6 @@
     "ja": "空欄の場合は accountN を使用",
     "zh-Hans": "可留空，自动使用 accountN",
     "zh-Hant": "可留空，自動使用 accountN"
-  },
-  "同一 CODEX_HOME 只允许一个写者；检测到其他 Codex 进程时会拒绝切换。": {
-    "en": "Only one writer is allowed per CODEX_HOME; switching is refused when another Codex process is detected.",
-    "ja": "1つの CODEX_HOME に書き込めるのは1プロセスだけです。他の Codex プロセスを検出すると切り替えを拒否します。",
-    "zh-Hans": "同一 CODEX_HOME 只允许一个写者；检测到其他 Codex 进程时会拒绝切换。",
-    "zh-Hant": "同一個 CODEX_HOME 只允許一個寫入者；偵測到其他 Codex 程序時會拒絕切換。"
   },
   "同步": {
     "en": "Sync",
@@ -1486,12 +1426,6 @@
     "ja": "既定のアバターに戻す",
     "zh-Hans": "恢复默认头像",
     "zh-Hant": "恢復預設頭像"
-  },
-  "我确认切换账号": {
-    "en": "I confirm the account switch",
-    "ja": "アカウントの切り替えを確認しました",
-    "zh-Hans": "我确认切换账号",
-    "zh-Hant": "我確認切換帳號"
   },
   "我确认现在打开 ChatGPT": {
     "en": "I confirm that I want to open ChatGPT now",
@@ -2147,12 +2081,6 @@
     "zh-Hans": "正在执行，小时额度高于暂停阈值",
     "zh-Hant": "正在執行，小時額度高於暫停閾值"
   },
-  "正在确认没有执行中的轮次": {
-    "en": "Confirming no turn is currently running",
-    "ja": "実行中のターンがないことを確認しています",
-    "zh-Hans": "正在确认没有执行中的轮次",
-    "zh-Hant": "正在確認沒有執行中的回合"
-  },
   "正在等待桌面界面就绪": {
     "en": "Waiting for the desktop UI",
     "ja": "デスクトップ UI の準備を待っています",
@@ -2350,18 +2278,6 @@
     "ja": "対象アカウントはすでにアクティブです。",
     "zh-Hans": "目标账号已经是当前账号",
     "zh-Hant": "目標帳號已經是目前帳號"
-  },
-  "目标账号需要重新登录": {
-    "en": "Target account needs to sign in again",
-    "ja": "対象アカウントは再サインインが必要です",
-    "zh-Hans": "目标账号需要重新登录",
-    "zh-Hant": "目標帳號需要重新登入"
-  },
-  "目标账号额度已耗尽": {
-    "en": "Target account quota exhausted",
-    "ja": "対象アカウントの利用枠に達しました",
-    "zh-Hans": "目标账号额度已耗尽",
-    "zh-Hant": "目標帳號額度已用盡"
   },
   "目标账号：%@": {
     "en": "Target account: %@",
@@ -2824,12 +2740,6 @@
     "ja": "先に Codex で対象チャットを開いてください。元のターン、モデル、ディレクトリ、権限を確認します。",
     "zh-Hans": "请先在 Codex 中打开目标聊天；开始后会检查原轮次、模型、目录和权限。",
     "zh-Hant": "請先在 Codex 中開啟目標聊天；開始後會檢查原輪次、模型、目錄和權限。"
-  },
-  "请检查网络后重试，切换时会自动重新校验。": {
-    "en": "Check your network and retry; switching will re-verify the account automatically.",
-    "ja": "ネットワークを確認して再試行してください。切り替え時に自動で再検証されます。",
-    "zh-Hans": "请检查网络后重试，切换时会自动重新校验。",
-    "zh-Hant": "請檢查網路後重試，切換時會自動重新校驗。"
   },
   "请求": {
     "en": "Requests",

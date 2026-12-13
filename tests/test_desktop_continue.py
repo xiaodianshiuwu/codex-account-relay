@@ -120,37 +120,34 @@ class ManualRelayTests(unittest.TestCase):
         store = new_store()
         target = store.add_profile("target", make_auth("acct-target"))
         target["usage"] = {"primary": {"used_percent": 100}}
-        with patch("codex_relay.switch.verify_profile") as verify, \
+        with patch("codex_relay.appserver.verify_profile") as verify, \
              patch("codex_relay.usage.refresh_usage", side_effect=AssertionError("quota requested")), \
              patch("codex_relay.desktop_continue.prepare_handoff"), \
-             patch("codex_relay.switch.preflight_processes"), \
+             patch("codex_relay.codex_env.other_codex_processes"), \
              patch("codex_relay.usage.idle_check", return_value={"idle": True}):
             result = switch_and_continue(store, SwitchOptions(target="target", thread=THREAD, dry_run=True), "continue")
         self.assertTrue(result["ok"])
-        self.assertFalse(verify.call_args.kwargs["read_limits"])
+        verify.assert_not_called()
 
     def test_dry_run_never_interrupts_switches_or_sends(self):
         from codex_relay.desktop_continue import switch_and_continue
         from codex_relay.switch import SwitchOptions
         from tests.helpers import new_store, make_auth
         store=new_store();store.add_profile('target',make_auth('acct-target'))
-        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}) as prepare, patch('codex_relay.switch.preflight_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':True}), patch('codex_relay.switch.switch') as switch, patch('codex_relay.desktop_continue.continue_desktop_thread') as send:
+        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}) as prepare, patch('codex_relay.codex_env.other_codex_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':True}), patch('codex_relay.switch.switch') as switch, patch('codex_relay.desktop_continue.continue_desktop_thread') as send:
             result=switch_and_continue(store,SwitchOptions(target='target',thread=THREAD,verify=False,dry_run=True),'continue')
             self.assertEqual(result['reason'],'dry-run')
-            self.assertEqual(prepare.call_count,1);switch.assert_not_called();send.assert_not_called()
+            prepare.assert_not_called();switch.assert_not_called();send.assert_not_called()
     def test_manual_idle_confirmation_reaches_continuation_without_enabling_broad_force(self):
         from codex_relay.desktop_continue import switch_and_continue
         from codex_relay.switch import SwitchOptions
         from tests.helpers import new_store, make_auth
         store=new_store();store.add_profile('target',make_auth('acct-target'))
-        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}), patch('codex_relay.switch.preflight_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':False,'active':[]}), patch('codex_relay.switch.switch',return_value={'changed':True,'ok':True}) as change, patch('codex_relay.desktop_continue.continue_desktop_thread',return_value='new-turn'):
+        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}), patch('codex_relay.codex_env.other_codex_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':False,'active':[]}), patch('codex_relay.switch.switch',return_value={'changed':True,'ok':True}) as change, patch('codex_relay.desktop_continue.continue_desktop_thread',return_value='new-turn'):
             options=SwitchOptions(target='target',thread=THREAD,verify=False,allow_chatgpt_restart=True)
-            with self.assertRaises(RelayError):switch_and_continue(store,options,'continue')
-            change.assert_not_called()
-            options.confirmed_idle=True
             result=switch_and_continue(store,options,'continue')
             self.assertTrue(result['continued'])
-            self.assertTrue(change.call_args.args[1].confirmed_idle)
+            self.assertFalse(change.call_args.args[1].confirmed_idle)
             self.assertFalse(change.call_args.args[1].force)
 
     def test_manual_continuation_does_not_dispatch_after_ui_timeout(self):
@@ -162,7 +159,7 @@ class ManualRelayTests(unittest.TestCase):
         store.add_profile("target", make_auth("target"))
         with (
             patch("codex_relay.desktop_continue.prepare_handoff", return_value={"thread_id": THREAD}),
-            patch("codex_relay.switch.preflight_processes", return_value=[]),
+            patch("codex_relay.codex_env.other_codex_processes", return_value=[]),
             patch("codex_relay.usage.idle_check", return_value={"idle": True}),
             patch("codex_relay.switch.switch",
                   return_value={"changed": True, "ok": True, "thread_resume_error": "renderer fixture timeout"}),
@@ -182,6 +179,6 @@ class ManualRelayTests(unittest.TestCase):
         from codex_relay.switch import SwitchOptions
         from tests.helpers import new_store, make_auth
         store=new_store();store.add_profile('target',make_auth('acct-target'))
-        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}), patch('codex_relay.switch.preflight_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':True}), patch('codex_relay.switch.switch',return_value={'changed':True,'ok':True}), patch('codex_relay.desktop_continue.continue_desktop_thread',side_effect=TimeoutError('receipt unknown')):
+        with patch('codex_relay.desktop_continue.prepare_handoff',return_value={'thread_id':THREAD}), patch('codex_relay.codex_env.other_codex_processes',return_value=[]), patch('codex_relay.usage.idle_check',return_value={'idle':True}), patch('codex_relay.switch.switch',return_value={'changed':True,'ok':True}), patch('codex_relay.desktop_continue.continue_desktop_thread',side_effect=TimeoutError('receipt unknown')):
             result=switch_and_continue(store,SwitchOptions(target='target',thread=THREAD,verify=False,allow_chatgpt_restart=True),'continue')
             self.assertTrue(result['changed']);self.assertFalse(result['continued']);self.assertIn('unknown',result['continue_error'])

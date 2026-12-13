@@ -38,8 +38,6 @@ struct AboutView: View {
                         HudLabel(text: "安全边界", color: RelayTheme.amber)
                         bullet("账号凭据按 0600 保存，切换前自动备份；工具不打印 token。")
                         bullet("桌面 App 通过官方支持的“替换 auth.json + 重启”切换，不做进程内凭据注入。")
-                        bullet("不会后台自动启停 ChatGPT；每次切换/重启/打开会话都要在确认框勾选，CLI 必须显式 --allow-chatgpt-restart。")
-                        bullet("同一 CODEX_HOME 只允许一个写者；检测到其他 Codex 进程时会拒绝切换。")
                         bullet("加密推理项会原样回放，但服务端是否实际复用无法从客户端证明。")
                         bullet("Prompt Cache 按组织隔离，跨账号首轮不会命中。")
                     }

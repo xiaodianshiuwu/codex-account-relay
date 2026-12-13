@@ -184,9 +184,6 @@ private struct AccountDetailView: View {
                                 .foregroundStyle(RelayTheme.red)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.text("该账号需要重新登录")).font(.callout.weight(.semibold))
-                                Text(L10n.text("切换时会重新校验账号。若验证失败，请重新登录。"))
-                                    .font(.caption)
-                                    .foregroundStyle(RelayTheme.textMuted)
                                 if let detail = account.lastError, !detail.isEmpty {
                                     Text(detail)
                                         .font(.caption)
@@ -204,7 +201,7 @@ private struct AccountDetailView: View {
                                 .foregroundStyle(RelayTheme.amber)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L10n.text("同步失败")).font(.callout.weight(.semibold))
-                                Text(account.lastError ?? L10n.text("请检查网络后重试，切换时会自动重新校验。"))
+                                Text(account.lastError ?? L10n.text("同步失败"))
                                     .font(.caption)
                                     .foregroundStyle(RelayTheme.textMuted)
                                     .textSelection(.enabled)
@@ -345,7 +342,7 @@ private struct AccountDetailView: View {
                             Spacer()
                         }
                         if !account.isActive {
-                            Text(L10n.text("切换通常需要 6–20 秒：校验账号 → 退出 App → 备份 → 写入凭据 → 重启 → 恢复会话。"))
+                            Text(L10n.text("会备份 auth.json 和 state，再写入目标凭据。"))
                                 .font(.caption)
                                 .foregroundStyle(RelayTheme.textMuted)
                         }

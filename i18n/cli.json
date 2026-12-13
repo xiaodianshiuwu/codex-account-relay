@@ -419,18 +419,6 @@
     "zh-Hans": "仅文件",
     "zh-Hant": "僅檔案"
   },
-  "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。": {
-    "en": "Skip the runtime check for this switch only. The app still quits normally, validates the account and creates a backup. Automatic handoff never uses this option.",
-    "ja": "今回のみ実行状態による停止をスキップします。App の通常終了、アカウント検証、バックアップは行います。自動切り替えでは使用しません。",
-    "zh-Hans": "仅本次跳过运行状态拦截；仍正常退出 App、校验账号并备份。自动接力不会使用此选项。",
-    "zh-Hant": "僅本次略過執行狀態攔截；仍正常結束 App、驗證帳號並備份。自動接力不會使用此選項。"
-  },
-  "仍有运行中或待核实的聊天": {
-    "en": "Some chats are running or unconfirmed",
-    "ja": "実行中または未確認のチャットがあります",
-    "zh-Hans": "仍有运行中或待核实的聊天",
-    "zh-Hant": "仍有執行中或待核實的聊天"
-  },
   "从 auth.json 文件导入账号": {
     "en": "Import an account from an auth.json file",
     "ja": "auth.json ファイルからアカウントをインポート",
@@ -833,12 +821,6 @@
     "zh-Hans": "备份: {path}",
     "zh-Hant": "備份：{path}"
   },
-  "如确认空闲，使用 --force。": {
-    "en": "If it is idle, use --force.",
-    "ja": "アイドル状態であることを確認したら --force を使用してください。",
-    "zh-Hans": "如确认空闲，使用 --force。",
-    "zh-Hant": "如確認閒置，請使用 --force。"
-  },
   "安全重启 ChatGPT App 并恢复会话": {
     "en": "Safely restart the ChatGPT app and restore the session",
     "ja": "ChatGPT App を安全に再起動してセッションを復元",
@@ -988,12 +970,6 @@
     "ja": "アカウント {alias} が見つかりました",
     "zh-Hans": "已找到账号 {alias}",
     "zh-Hant": "已找到帳號 {alias}"
-  },
-  "已排除 %d 条历史残留记录": {
-    "en": "Excluded %d abandoned history records",
-    "ja": "過去の残留レコードを %d 件除外しました",
-    "zh-Hans": "已排除 %d 条历史残留记录",
-    "zh-Hant": "已排除 %d 筆歷史殘留記錄"
   },
   "已清理残留临时目录": {
     "en": "Cleaned up leftover temp directories",
@@ -1169,18 +1145,6 @@
     "zh-Hans": "成功",
     "zh-Hant": "成功"
   },
-  "我确认没有正在进行的聊天，仅跳过活动轮次检测": {
-    "en": "I confirm no chats are running; skip only the active-turn check",
-    "ja": "実行中のチャットがないことを確認し、実行状態の確認のみスキップ",
-    "zh-Hans": "我确认没有正在进行的聊天，仅跳过活动轮次检测",
-    "zh-Hant": "我確認沒有正在執行的聊天，僅略過活動輪次偵測"
-  },
-  "我确认没有正在进行的聊天，强制切换": {
-    "en": "I confirm no chats are running; force switch",
-    "ja": "実行中のチャットがないことを確認し、強制的に切り替える",
-    "zh-Hans": "我确认没有正在进行的聊天，强制切换",
-    "zh-Hant": "我確認沒有正在執行的聊天，強制切換"
-  },
   "或使用 `codex-relay add <别名>` 登录另一个账号。": {
     "en": "or use `codex-relay add <alias>` to sign in to another account.",
     "ja": "`codex-relay add <別名>` で別のアカウントにサインインしてください。",
@@ -1210,12 +1174,6 @@
     "ja": "セッションのディープリンクを開けませんでした：{error}",
     "zh-Hans": "打开会话深链接失败：{error}",
     "zh-Hant": "開啟工作階段深層連結失敗：{error}"
-  },
-  "执行前会再次检测；检测结果只代表当前时刻。": {
-    "en": "Checked again before execution; results describe this moment only.",
-    "ja": "実行前に再確認します。結果は現在の状態のみを示します。",
-    "zh-Hans": "执行前会再次检测；检测结果只代表当前时刻。",
-    "zh-Hant": "執行前會再次偵測；結果只代表目前時刻。"
   },
   "找不到 codex CLI": {
     "en": "Codex CLI not found",
@@ -1354,12 +1312,6 @@
     "ja": "自動引き継ぎ時の ChatGPT 終了／再起動を明示的に許可（既定では提案のみ）",
     "zh-Hans": "显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）",
     "zh-Hant": "明確允許自動接力時結束／重新啟動 ChatGPT（預設僅建議，不執行）"
-  },
-  "显式允许退出/重启 ChatGPT（非交互/自动化必须提供）": {
-    "en": "Explicitly allow quitting/restarting ChatGPT (required for non-interactive/automated runs)",
-    "ja": "ChatGPT の終了／再起動を明示的に許可（非対話・自動実行では必須）",
-    "zh-Hans": "显式允许退出/重启 ChatGPT（非交互/自动化必须提供）",
-    "zh-Hant": "明確允許結束／重新啟動 ChatGPT（非互動／自動化必須提供）"
   },
   "显示名称不能为空": {
     "en": "The display name cannot be empty",
@@ -1637,12 +1589,6 @@
     "zh-Hans": "检测到其他 Codex 进程仍在使用同一 CODEX_HOME：{listing}。请先结束这些会话，或使用 --force 承担 refresh token 互覆盖风险。",
     "zh-Hant": "偵測到其他 Codex 程序仍在使用同一 CODEX_HOME：{listing}。請先結束這些工作階段，或使用 --force 承擔 refresh token 互相覆寫的風險。"
   },
-  "检测到可能正在执行的轮次，未切换：": {
-    "en": "A turn may be running; not switching:",
-    "ja": "実行中の可能性があるターンを検出したため切り替えません：",
-    "zh-Hans": "检测到可能正在执行的轮次，未切换：",
-    "zh-Hant": "偵測到可能正在執行的輪次，未切換："
-  },
   "检测并保存 Codex CLI/数据目录": {
     "en": "Detect and save the Codex CLI/data directory",
     "ja": "Codex CLI とデータディレクトリを検出して保存",
@@ -1738,18 +1684,6 @@
     "ja": "ダーク",
     "zh-Hans": "深色",
     "zh-Hant": "深色"
-  },
-  "添加后切换": {
-    "en": "Switch after adding",
-    "ja": "追加後に切り替え",
-    "zh-Hans": "添加后切换",
-    "zh-Hant": "新增後切換"
-  },
-  "添加后切换账号": {
-    "en": "Switch accounts after adding",
-    "ja": "追加後にアカウントを切り替え",
-    "zh-Hans": "添加后切换账号",
-    "zh-Hant": "新增後切換帳號"
   },
   "添加账号（隔离 CODEX_HOME 登录，或捕获当前账号）": {
     "en": "Add an account (sign in with an isolated CODEX_HOME, or capture the active account)",
@@ -1888,12 +1822,6 @@
     "ja": "対象アカウントの認証情報がメタデータと一致しないため、切り替えを拒否しました",
     "zh-Hans": "目标账号凭据与账号元数据不一致，拒绝切换",
     "zh-Hant": "目標帳號憑證與帳號中繼資料不一致，拒絕切換"
-  },
-  "确认要自动重启请显式加 --allow-chatgpt-restart --yes。": {
-    "en": "To allow automatic restarts, add --allow-chatgpt-restart --yes explicitly.",
-    "ja": "自動再起動を許可するには、明示的に --allow-chatgpt-restart --yes を追加してください。",
-    "zh-Hans": "确认要自动重启请显式加 --allow-chatgpt-restart --yes。",
-    "zh-Hant": "確認要自動重新啟動請明確加上 --allow-chatgpt-restart --yes。"
   },
   "简写 K/M/B": {
     "en": "Compact (K/M/B)",
@@ -2147,12 +2075,6 @@
     "zh-Hans": "跳过 {alias}: 已用 {percent}%",
     "zh-Hant": "略過 {alias}：已用 {percent}%"
   },
-  "跳过切换前的在线账号校验": {
-    "en": "Skip online account verification before switching",
-    "ja": "切り替え前のオンラインアカウント確認を省略",
-    "zh-Hans": "跳过切换前的在线账号校验",
-    "zh-Hant": "跳過切換前的線上帳號驗證"
-  },
   "轮次（最后 12 轮）:": {
     "en": "Turns (last 12):",
     "ja": "ターン（直近 12 件）：",
@@ -2176,12 +2098,6 @@
     "ja": "実行状態は未確認",
     "zh-Hans": "运行状态尚未核实",
     "zh-Hant": "執行狀態尚未核實"
-  },
-  "运行状态检测": {
-    "en": "Runtime check",
-    "ja": "実行状態の確認",
-    "zh-Hans": "运行状态检测",
-    "zh-Hant": "執行狀態偵測"
   },
   "还没有保存任何账号": {
     "en": "No accounts have been saved yet",
@@ -2236,12 +2152,6 @@
     "ja": "App の再起動に失敗しました：{error}",
     "zh-Hans": "重新启动 App 失败：{error}",
     "zh-Hant": "重新啟動 App 失敗：{error}"
-  },
-  "重新检测": {
-    "en": "Check again",
-    "ja": "再確認",
-    "zh-Hans": "重新检测",
-    "zh-Hant": "重新偵測"
   },
   "错误": {
     "en": "Error",

@@ -128,7 +128,7 @@ class AutoSettingsTests(unittest.TestCase):
             "codex_relay.cli.idle_check", return_value={"idle": True, "active": [], "app_running": False}
         ), patch("codex_relay.cli.switch", return_value={"thread_id": "thread-1", **switch_result}), patch(
             "codex_relay.cli.continue_desktop_thread", return_value="new-turn"
-        ) as cont, patch("codex_relay.cli.prepare_handoff", return_value={"thread_id":"thread-1"}) as prepare, patch("codex_relay.switch.preflight_processes", return_value=[]), redirect_stdout(output):
+        ) as cont, patch("codex_relay.cli.prepare_handoff", return_value={"thread_id":"thread-1"}) as prepare, patch("codex_relay.codex_env.other_codex_processes", return_value=[]), redirect_stdout(output):
             result = _auto_once(Store(), args)
         return result, json.loads(output.getvalue()), cont
 

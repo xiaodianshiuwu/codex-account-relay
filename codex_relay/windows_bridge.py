@@ -127,8 +127,6 @@ def dispatch(data):
             return call("resume", "--desktop", "--allow-chatgpt-restart", "--", thread)
         if op == "switch":
             options = ["--desktop", "--allow-chatgpt-restart"] if data["desktop"] else ["--cli"]
-            if data.get("idle") and data["desktop"]:
-                options.append("--confirm-idle")
             if data["desktop"] and data.get("prompt", "").strip():
                 if thread == "none":
                     raise RelayError(Translator(lang).t("请选择聊天"))

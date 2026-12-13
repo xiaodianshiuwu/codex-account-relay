@@ -265,7 +265,6 @@ final class AppModel: ObservableObject {
     func checkAutoContinue() async {
         guard let preferences = autoPreferences,
               preferences.autoContinueEnabled,
-              preferences.autoAllowRestart,
               !preferences.hasPendingAutoSettingsSave,
               preferences.autoInterval.isFinite, preferences.autoInterval > 0,
               Date().timeIntervalSince(lastAutoCheck) >= preferences.autoInterval,

@@ -329,16 +329,7 @@ def can_enroll(eligibility, record):
     return turn == paused['turnId'] or (kind == 'connecting' and not turn)
 
 
-def _check_local_auto_mutex():
-    from .auto_config import load_auto_settings
-    auto = load_auto_settings()
-    if auto['enabled'] and auto['allow_chatgpt_restart']:
-        raise RuntimeError('请先关闭自动切号或重启许可，再开始原聊天额度守护')
-
-
 def background(args):
-    if args.host == 'local':
-        _check_local_auto_mutex()
     # Run read-only desktop/SSH check outside the account-store lock so network
     # or IPC waits never block concurrent relay commands.
     eligibility = check(args, args.thread_id)
@@ -378,8 +369,6 @@ def _terminate_process_group(process):
 
 
 def _background_locked(args, eligibility=None):
-    if args.host == 'local':
-        _check_local_auto_mutex()
     if eligibility is None:
         eligibility = check(args, args.thread_id)
     store = Store(args.state_dir, args.thread_id, args.host)

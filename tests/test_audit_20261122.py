@@ -347,21 +347,12 @@ class LockScopeAndUsageTests(unittest.TestCase):
         self.assertIsNone(store.get_profile(prof_a["id"]).get("last_error"))
         self.assertIsNone(store.get_profile(prof_a["id"]).get("last_error_at"))
 
-        # 3. Credential validation clears stale login errors.
+        # A dry run must not change an existing login status.
         prof_b["status"] = "needs_relogin"
         prof_b["last_error"] = "old error"
-        prof_b["last_error_at"] = "2026-01-01T00:00:00Z"
         store.save_state()
-        future = int(time.time()) + 3600
-        good_usage = {"primary": {"used_percent": 10, "window_minutes": 300, "resets_at": future}}
-        with patch("codex_relay.switch.verify_profile", return_value=(good_usage, auth_b)), \
-             patch("codex_relay.switch.preflight_processes", return_value=[]), \
-             patch("codex_relay.switch.idle_check", return_value={"idle": True, "active": []}):
-            switch(store, SwitchOptions(target="b", mode="desktop", thread="none", verify=True, dry_run=True))
-        refreshed_b = store.get_profile(prof_b["id"])
-        self.assertEqual(refreshed_b["status"], "ok")
-        self.assertIsNone(refreshed_b.get("last_error"))
-        self.assertIsNone(refreshed_b.get("last_error_at"))
+        switch(store, SwitchOptions(target="b", thread="none", dry_run=True))
+        self.assertEqual(store.get_profile(prof_b["id"])["last_error"], "old error")
 
     def test_switch_accepts_unknown_usage_without_force(self) -> None:
         store = new_store()
@@ -371,11 +362,11 @@ class LockScopeAndUsageTests(unittest.TestCase):
         store.add_profile("b", auth_b)
         write_auth(store.paths.auth_path, auth_a)
 
-        with patch("codex_relay.switch.verify_profile", return_value=({}, auth_b)) as verify, \
-             patch("codex_relay.switch.preflight_processes", return_value=[]):
+        with patch("codex_relay.appserver.verify_profile", return_value=({}, auth_b)) as verify, \
+             patch("codex_relay.codex_env.other_codex_processes", return_value=[]):
             res = switch(store, SwitchOptions(target="b", mode="cli", thread="none", dry_run=True))
         self.assertTrue(res["ok"])
-        self.assertFalse(verify.call_args.kwargs["read_limits"])
+        verify.assert_not_called()
 
     def test_usage_finite_nan_and_bool_guards(self) -> None:
         self.assertEqual(usage._window_from_http({"limit_window_seconds": True})["window_minutes"], None)
@@ -552,7 +543,7 @@ class CliDesktopContinueAndProtocolTests(unittest.TestCase):
         self.assertEqual(result["reason"], "already-active")
         self.assertFalse(result["continued"])
 
-    def test_cli_auto_force_forwards_to_switch_and_preflight(self) -> None:
+    def test_cli_auto_force_forwards_to_switch_without_preflight(self) -> None:
         future = int(time.time()) + 3600
         current = {"id": "a", "alias": "a", "status": "ok", "usage": {"primary": {"used_percent": 98, "resets_at": future}}}
         candidate = {"id": "b", "alias": "b", "status": "ok", "usage": {"primary": {"used_percent": 5, "resets_at": future}}}
@@ -568,12 +559,12 @@ class CliDesktopContinueAndProtocolTests(unittest.TestCase):
         )
         with patch("codex_relay.cli.refresh_usage", return_value=None), \
              patch("codex_relay.cli.idle_check", return_value={"idle": False, "active": [{"thread_id": "t1"}]}), \
-             patch("codex_relay.switch.preflight_processes", return_value=[]) as preflight, \
+             patch("codex_relay.codex_env.other_codex_processes", return_value=[]) as preflight, \
              patch("codex_relay.cli.switch", return_value={"thread_id": None}) as sw, \
              contextlib.redirect_stdout(io.StringIO()):
             code = _auto_once(FakeStore(), args)
         self.assertEqual(code, 0)
-        preflight.assert_called_once_with("desktop", True)
+        preflight.assert_not_called()
         self.assertTrue(sw.call_args.args[1].force)
 
     def test_cli_auto_daemon_prints_threshold_reloads_config_and_exits_promptly(self) -> None:
