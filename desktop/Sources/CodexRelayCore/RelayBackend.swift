@@ -213,9 +213,7 @@ public final class RelayBackend: @unchecked Sendable {
     public func switchAccount(
         alias: String,
         threadID: String,
-        allowRestart: Bool,
         continuationPrompt: String? = nil,
-        confirmedIdle: Bool = false,
         progress: @escaping (RelayProgressEvent) -> Void
     ) throws -> RelaySwitchResult {
         let binary = try requireBinary()
@@ -226,10 +224,6 @@ public final class RelayBackend: @unchecked Sendable {
             "--json",
             "--progress",
         ]
-        if allowRestart {
-            args.append("--allow-chatgpt-restart")
-        }
-        if confirmedIdle { args.append("--confirm-idle") }
         var promptFile: URL?
         if let continuationPrompt {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".txt")

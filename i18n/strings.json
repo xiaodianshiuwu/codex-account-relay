@@ -467,12 +467,6 @@
     "zh-Hans": "会话记录内",
     "zh-Hant": "工作階段記錄內"
   },
-  "会通过 CLI 向 ChatGPT 发送深链接；CLI 必须收到 --allow-chatgpt-restart。": {
-    "en": "A deep link is sent to ChatGPT through the CLI; the CLI must receive --allow-chatgpt-restart.",
-    "ja": "CLI 経由で ChatGPT にディープリンクを送信します。CLI には --allow-chatgpt-restart が必要です。",
-    "zh-Hans": "会通过 CLI 向 ChatGPT 发送深链接；CLI 必须收到 --allow-chatgpt-restart。",
-    "zh-Hant": "會透過 CLI 向 ChatGPT 傳送深層連結；CLI 必須收到 --allow-chatgpt-restart。"
-  },
   "使用 K / M / B 简写，例如 1.2M。": {
     "en": "Use K / M / B abbreviations, for example 1.2M.",
     "ja": "K / M / B の短縮表記を使用します（例：1.2M）。",
@@ -1427,12 +1421,6 @@
     "zh-Hans": "恢复默认头像",
     "zh-Hant": "恢復預設頭像"
   },
-  "我确认现在打开 ChatGPT": {
-    "en": "I confirm that I want to open ChatGPT now",
-    "ja": "ChatGPT を今開くことに同意します",
-    "zh-Hans": "我确认现在打开 ChatGPT",
-    "zh-Hant": "我確認現在開啟 ChatGPT"
-  },
   "我确认现在退出并重启 ChatGPT": {
     "en": "I confirm that I want to quit and restart ChatGPT now",
     "ja": "ChatGPT を終了して再起動することに同意します",
@@ -2093,18 +2081,6 @@
     "zh-Hans": "正在读取缓存与推理数据…",
     "zh-Hant": "正在讀取快取與推理資料…"
   },
-  "此处只执行你确认的操作；自动接力在设置中单独启用。": {
-    "en": "This dialog performs only the confirmed action. Automatic relay is enabled separately in Settings.",
-    "ja": "ここでは確認した操作のみ実行します。自動切り替えは設定で別途有効にします。",
-    "zh-Hans": "此处只执行你确认的操作；自动接力在设置中单独启用。",
-    "zh-Hant": "此處僅執行你確認的操作；自動接力在設定中單獨啟用。"
-  },
-  "此操作会向 ChatGPT 发送深链接；需要你明确确认。": {
-    "en": "This action sends a deep link to ChatGPT and requires your explicit confirmation.",
-    "ja": "この操作は ChatGPT にディープリンクを送信します。明示的な確認が必要です。",
-    "zh-Hans": "此操作会向 ChatGPT 发送深链接；需要你明确确认。",
-    "zh-Hant": "此操作會向 ChatGPT 傳送深層連結；需要你明確確認。"
-  },
   "每周额度": {
     "en": "Weekly quota",
     "ja": "週間の利用枠",
@@ -2230,12 +2206,6 @@
     "ja": "利用枠の同期に失敗しました",
     "zh-Hans": "用量同步失败",
     "zh-Hant": "額度同步失敗"
-  },
-  "由 codex-relay auto 守护使用；切换会重启 ChatGPT，需显式确认。": {
-    "en": "Used by the `codex-relay auto` daemon; switching restarts ChatGPT and requires explicit confirmation.",
-    "ja": "`codex-relay auto` デーモンが使用します。切り替えは ChatGPT を再起動するため、明示的な確認が必要です。",
-    "zh-Hans": "由 codex-relay auto 守护使用；切换会重启 ChatGPT，需显式确认。",
-    "zh-Hant": "由 codex-relay auto 守護使用；切換會重新啟動 ChatGPT，需明確確認。"
   },
   "界面语言": {
     "en": "Language",
@@ -2992,12 +2962,6 @@
     "ja": "アカウントがありません",
     "zh-Hans": "还没有账号",
     "zh-Hant": "尚無帳號"
-  },
-  "这是唯一会碰 ChatGPT 进程的操作，必须由你确认。": {
-    "en": "This is the only operation that controls the ChatGPT process. Your confirmation is required.",
-    "ja": "ChatGPT のプロセスを操作する唯一の操作です。必ず確認してください。",
-    "zh-Hans": "这是唯一会碰 ChatGPT 进程的操作，必须由你确认。",
-    "zh-Hant": "這是唯一會操作 ChatGPT 程序的動作，必須由你確認。"
   },
   "这条会话可能没有可读取的会话记录，或统计文件已被清理。": {
     "en": "This session may have no readable record, or its statistics were cleaned up.",

@@ -125,14 +125,11 @@ def continue_desktop_thread(store, context, prompt, dispatch_guard=None):
 
 
 def switch_and_continue(store, options, prompt, progress=None):
-    from .switch import switch, _identity_of
+    from .switch import switch, _identity_of, current_for_switch
     if options.mode != 'desktop' or options.thread in (None, 'none', 'last') or not prompt.strip():
         raise RelayError('Continuation requires an exact local chat and a nonempty prompt')
     target = store.resolve(options.target)
-    try:
-        active = store.current_profile()
-    except (RelayError, TypeError, ValueError, AttributeError):
-        active = None
+    active = current_for_switch(store)
     target_is_active = bool(active and active.get('id') == target.get('id'))
     if target_is_active:
         return {

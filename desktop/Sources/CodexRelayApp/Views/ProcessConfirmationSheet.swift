@@ -37,11 +37,6 @@ struct ProcessConfirmationSheet: View {
                             Text(action.title(locale: locale))
                                 .font(.hudDisplay(22))
                                 .foregroundStyle(RelayTheme.text)
-                            Text((action.kind.isOpen
-                                 ? "此操作会向 ChatGPT 发送深链接；需要你明确确认。"
-                                 : "这是唯一会碰 ChatGPT 进程的操作，必须由你确认。").localized(locale: locale))
-                                .font(.caption)
-                                .foregroundStyle(RelayTheme.textMuted)
                         }
                         Spacer()
                     }
@@ -88,14 +83,11 @@ struct ProcessConfirmationSheet: View {
 
                     VStack(alignment: .leading, spacing: 5) {
                         if action.kind.isOpen {
-                            bullet("会通过 CLI 向 ChatGPT 发送深链接；CLI 必须收到 --allow-chatgpt-restart。")
                             bullet("如果 ChatGPT 未运行，macOS 会按需启动它。")
                             bullet("不会退出或重启 ChatGPT，也不会修改账号凭据。")
-                            bullet("此处只执行你确认的操作；自动接力在设置中单独启用。")
                         } else {
                             bullet("会备份 auth.json 和 state，再写入目标凭据。")
                             bullet("切换期间不要操作 ChatGPT。")
-                            bullet("此处只执行你确认的操作；自动接力在设置中单独启用。")
                         }
                     }
 
@@ -117,7 +109,7 @@ struct ProcessConfirmationSheet: View {
                 .buttonStyle(HudButtonStyle(primary: false))
                 .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(L10n.text("确认并继续")) {
+                Button(L10n.text(action.kind == .switchAccount ? "切换账号" : "确认并继续")) {
                     model.confirmPendingProcessAction(threadID: action.kind.isOpen ? action.threadID : selectedThreadID, continuationPrompt: continueAfterSwitch ? continuationText : nil)
                 }
                 .buttonStyle(HudButtonStyle(primary: true))

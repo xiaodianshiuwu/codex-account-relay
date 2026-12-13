@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import json
 import shutil
 import time
 from dataclasses import dataclass
@@ -9,6 +10,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import codex_env
 from .store import Store
+from .jwt import extract_identity
 from .threads import get_thread, most_recent_thread
 from .util import atomic_write_bytes, RelayError, now_iso, redact, safe_unlink
 
@@ -52,14 +54,29 @@ def resolve_thread(store: Store, thread_option: Optional[str]) -> Optional[str]:
     return thread_option
 
 
-def _snapshot_and_write(store: Store, target_profile: Dict[str, Any]) -> Dict[str, Any]:
-    # Back up live bytes even when the old session cannot be imported.
-    previous = None
+def current_for_switch(store: Store, snapshot: Optional[bytes] = None) -> Optional[Dict[str, Any]]:
+    """Best-effort lookup for display and caching only, never a switch gate."""
     try:
-        previous = store.snapshot_current(adopt=True)
-    except (RelayError, ValueError, TypeError, AttributeError):
+        auth = json.loads(snapshot) if snapshot is not None else store.current_auth()
+        account_id = extract_identity(auth or {}).get("account_id")
+        if account_id:
+            return next((p for p in store.profiles() if p.get("account_id") == account_id), None)
+    except (RelayError, TypeError, ValueError, AttributeError):
         pass
+    return None
+
+
+def _snapshot_and_write(store: Store, target_profile: Dict[str, Any]) -> Dict[str, Any]:
+    try:
+        snapshot = store.paths.auth_path.read_bytes()
+    except FileNotFoundError:
+        snapshot = b""
+    previous = current_for_switch(store, snapshot)
     data = store.secret_path(str(target_profile["id"])).read_bytes()
+    # The full original file (including an unmanaged session) is already in
+    # the transaction backup. Preserve rotated bytes for managed profiles.
+    if previous and previous["id"] != target_profile["id"]:
+        atomic_write_bytes(store.secret_path(str(previous["id"])), snapshot, mode=0o600)
     atomic_write_bytes(store.paths.auth_path, data, mode=0o600)
     store.set_active(target_profile)
     return {"previous_profile": previous}
@@ -137,10 +154,7 @@ def switch(
         thread_id = None
     _progress(progress, "resolve", f"已找到账号 {target.get('alias')}")
 
-    try:
-        active = store.current_profile()
-    except (RelayError, TypeError, ValueError, AttributeError):
-        active = None
+    active = current_for_switch(store)
     target_is_active = bool(active and active.get("id") == target.get("id"))
     notes: List[str] = []
     restart = options.mode == "desktop" and options.restart

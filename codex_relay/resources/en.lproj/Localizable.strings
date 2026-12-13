@@ -154,7 +154,6 @@
 "会话接力" = "Session handoff";
 "会话数据库" = "Session database";
 "会话记录内" = "In session records";
-"会通过 CLI 向 ChatGPT 发送深链接；CLI 必须收到 --allow-chatgpt-restart。" = "A deep link is sent to ChatGPT through the CLI; the CLI must receive --allow-chatgpt-restart.";
 "位置参数" = "Positional arguments";
 "使用 K / M / B 简写，例如 1.2M。" = "Use K / M / B abbreviations, for example 1.2M.";
 "使用 device code 登录" = "Sign in with a device code";
@@ -429,7 +428,6 @@
 "恢复阈值（%）" = "Recovery threshold (%)";
 "恢复默认头像" = "Reset avatar";
 "成功" = "Success";
-"我确认现在打开 ChatGPT" = "I confirm that I want to open ChatGPT now";
 "我确认现在退出并重启 ChatGPT" = "I confirm that I want to quit and restart ChatGPT now";
 "或使用 `codex-relay add <别名>` 登录另一个账号。" = "or use `codex-relay add <alias>` to sign in to another account.";
 "所有主机" = "All hosts";
@@ -618,8 +616,6 @@
 "正在等待桌面界面就绪" = "Waiting for the desktop UI";
 "正在读取缓存与推理数据…" = "Reading cache and reasoning data…";
 "正常" = "OK";
-"此处只执行你确认的操作；自动接力在设置中单独启用。" = "This dialog performs only the confirmed action. Automatic relay is enabled separately in Settings.";
-"此操作会向 ChatGPT 发送深链接；需要你明确确认。" = "This action sends a deep link to ChatGPT and requires your explicit confirmation.";
 "残留临时目录" = "Leftover temp directories";
 "每周额度" = "Weekly quota";
 "没有仍有额度的其他账号" = "No other account has quota left";
@@ -668,7 +664,6 @@
 "用量接口返回了非 JSON 数据" = "The usage endpoint returned non-JSON data";
 "用量接口返回的 account_id 与当前凭据不一致，已拒绝使用该结果：{expected} -> {actual}" = "The usage endpoint returned an account_id that does not match the current credentials; the result was rejected: {expected} -> {actual}";
 "用量接口返回结构异常" = "The usage endpoint returned an unexpected structure";
-"由 codex-relay auto 守护使用；切换会重启 ChatGPT，需显式确认。" = "Used by the `codex-relay auto` daemon; switching restarts ChatGPT and requires explicit confirmation.";
 "界面语言" = "Language";
 "界面语言（zh-Hans、zh-Hant、en、ja），默认跟随系统语言" = "Interface language (zh-Hans, zh-Hant, en, ja); defaults to the system language";
 "登录命令成功，但隔离目录中没有生成 auth.json" = "The sign-in command succeeded but no auth.json was created in the isolated directory";
@@ -848,7 +843,6 @@
 "还没有保存任何账号" = "No accounts have been saved yet";
 "还没有保存任何账号。使用 `codex-relay add --capture <别名>` 捕获当前账号，" = "No accounts saved yet. Use `codex-relay add --capture <alias>` to capture the active account,";
 "还没有账号" = "No accounts yet";
-"这是唯一会碰 ChatGPT 进程的操作，必须由你确认。" = "This is the only operation that controls the ChatGPT process. Your confirmation is required.";
 "这条会话可能没有可读取的会话记录，或统计文件已被清理。" = "This session may have no readable record, or its statistics were cleaned up.";
 "进程控制 / 确认" = "Process control / confirm";
 "连接暂不可用，等待 Codex 或网络恢复；不会发送消息" = "Connection unavailable; waiting for Codex or network recovery; no message sent";

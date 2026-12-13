@@ -216,7 +216,7 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(report.checks.first?.level, "pass")
     }
 
-    func testManualIdleOverrideIsExplicitAndDoesNotEnableBroadForce() throws {
+    func testManualSwitchDoesNotNeedIdleOrRestartFlags() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -228,16 +228,15 @@ final class ModelTests: XCTestCase {
           echo '{"idle":false,"active":[{"thread_id":"live","turn_id":"t","evidence":"desktop-runtime"}],"ignored_history":[{"thread_id":"old","reason":"unowned-before-desktop-start"}]}'
         else
           case "$*" in
-            *--confirm-idle*) echo '{"ok":true,"changed":true}' ;;
-            *) echo 'missing explicit idle confirmation' >&2; exit 3 ;;
+            *--confirm-idle*|*--allow-chatgpt-restart*) exit 3 ;;
+            *) echo '{"ok":true,"changed":true}' ;;
           esac
         fi
         """
         try body.write(to: script, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
         let backend = RelayBackend(binaryPath: script.path)
-        XCTAssertThrowsError(try backend.switchAccount(alias: "b", threadID: "none", allowRestart: true) { _ in })
-        let result = try backend.switchAccount(alias: "b", threadID: "none", allowRestart: true, confirmedIdle: true) { _ in }
+        let result = try backend.switchAccount(alias: "b", threadID: "none") { _ in }
         XCTAssertTrue(result.changed == true)
         let activity = try backend.activity()
         XCTAssertEqual(activity.active.first?.threadId, "live")
@@ -259,7 +258,7 @@ final class ModelTests: XCTestCase {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
         let backend = RelayBackend(binaryPath: script.path)
         do {
-            _ = try backend.switchAccount(alias: "main", threadID: "t1", allowRestart: true) { _ in }
+            _ = try backend.switchAccount(alias: "main", threadID: "t1") { _ in }
             XCTFail("expected switch failure")
         } catch {
             let message = error.localizedDescription
@@ -317,7 +316,7 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(try backend.usage(alias: "main").first?.usage?.primary?.usedPercent, 4)
 
         var events: [String] = []
-        let result = try backend.switchAccount(alias: "main", threadID: "t1", allowRestart: true) { event in
+        let result = try backend.switchAccount(alias: "main", threadID: "t1") { event in
             events.append(event.stage ?? "")
         }
         XCTAssertTrue(result.ok == true)

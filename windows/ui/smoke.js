@@ -39,6 +39,7 @@
   if (!switchButton.closest("article").innerText.includes("0%") || switchButton.disabled) throw Error("empty quota");
   await click("switch");
   if(!document.querySelector("dialog select")) throw Error("thread picker");
+  if(document.querySelector("dialog [name=idle]")) throw Error("unexpected activity gate");
   await click("cancel");
   await click("sessions");
   const query=document.querySelector("#query");
@@ -60,6 +61,10 @@
   await save("#auto");
   const persisted=await call("boot");
   if(persisted.auto.prompt!=="继续当前任务"||!persisted.auto.thread_id)throw Error("continuation settings");
+  for (const alias of ["Personal","Studio"]) {
+   const switched=await call("switch",{alias,desktop:false,confirmed:true,thread:""});
+   if(!switched.changed || switched.to.alias!==alias)throw Error("direct CLI switch");
+  }
   if(window.updateTray) {
    window.trayAction("switch",accounts[1].id);await wait();
    if(!$("dialog").open||!$("dialog textarea"))throw Error("tray switch");

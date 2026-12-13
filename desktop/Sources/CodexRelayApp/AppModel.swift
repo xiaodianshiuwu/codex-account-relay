@@ -55,7 +55,6 @@ struct PendingProcessAction: Identifiable {
     let threadID: String
     let kind: PendingProcessActionKind
     var continuationPrompt: String? = nil
-    var confirmedIdle = false
 
     func title(locale: Locale) -> String {
         switch kind {
@@ -70,14 +69,7 @@ struct PendingProcessAction: Identifiable {
         }
     }
 
-    func confirmationLabel(locale: Locale) -> String {
-        switch kind {
-        case .openThread, .openApp:
-            return L10n.text("我确认现在打开 ChatGPT")
-        case .switchAccount, .restart:
-            return L10n.text("我确认现在退出并重启 ChatGPT")
-        }
-    }
+
 }
 
 @MainActor
@@ -667,7 +659,7 @@ final class AppModel: ObservableObject {
         )
     }
 
-    func confirmPendingProcessAction(threadID: String? = nil, continuationPrompt: String? = nil, confirmedIdle: Bool = false) {
+    func confirmPendingProcessAction(threadID: String? = nil, continuationPrompt: String? = nil) {
         guard let pending = pendingProcessAction else { return }
         if autoCheckRunning {
             pendingProcessAction = nil
@@ -676,7 +668,7 @@ final class AppModel: ObservableObject {
             return
         }
         guard !isSwitching, !isAdding, !showingAddSheet, !isOpeningProcess, !isLaunchingProcessAction else { return }
-        let action = PendingProcessAction(account: pending.account, threadID: threadID ?? pending.threadID, kind: pending.kind, continuationPrompt: continuationPrompt, confirmedIdle: confirmedIdle)
+        let action = PendingProcessAction(account: pending.account, threadID: threadID ?? pending.threadID, kind: pending.kind, continuationPrompt: continuationPrompt)
         // Set the launch guard BEFORE clearing pendingProcessAction so the 1s
         // auto timer or another click cannot slip in during sheet dismissal.
         isLaunchingProcessAction = true
@@ -689,7 +681,7 @@ final class AppModel: ObservableObject {
                 self.performRestart(threadID: action.threadID)
             case .switchAccount:
                 if let account = action.account {
-                    self.performSwitch(account, threadID: action.threadID, continuationPrompt: action.continuationPrompt, confirmedIdle: action.confirmedIdle)
+                    self.performSwitch(account, threadID: action.threadID, continuationPrompt: action.continuationPrompt)
                 }
             case .openThread, .openApp:
                 self.performOpen(action)
@@ -701,7 +693,7 @@ final class AppModel: ObservableObject {
         pendingProcessAction = nil
     }
 
-    private func performSwitch(_ account: RelayAccount, threadID: String, continuationPrompt: String? = nil, confirmedIdle: Bool = false) {
+    private func performSwitch(_ account: RelayAccount, threadID: String, continuationPrompt: String? = nil) {
         if autoCheckRunning {
             toast = L10n.text("自动续跑检查正在进行，请稍后再试")
             clearToastLater()
@@ -722,9 +714,7 @@ final class AppModel: ObservableObject {
                     try backend.switchAccount(
                         alias: alias,
                         threadID: threadID,
-                        allowRestart: true,
-                        continuationPrompt: continuationPrompt,
-                        confirmedIdle: confirmedIdle
+                        continuationPrompt: continuationPrompt
                     ) { event in
                         Task { @MainActor in
                             self.applyProgress(event)

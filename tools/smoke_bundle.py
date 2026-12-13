@@ -38,8 +38,8 @@ def main(binary):
         # frozen detector. Only this exact child PID is ever stopped.
         # Keep the synthetic main outside the app bundle: macOS protects a
         # running bundle and can block its fixture script from executing.
-        (root/'synthetic/MacOS').mkdir(parents=True)
-        fake_main=root/'synthetic/MacOS/ChatGPT'
+        fake_main=root/'Applications/Codex.app/Contents/MacOS/Codex'
+        fake_main.parent.mkdir(parents=True)
         shutil.copy('/bin/sleep',fake_main)
         with contextlib.closing(sqlite3.connect(home/'state_5.sqlite')) as db, db:
             db.execute('CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, created_at INTEGER, updated_at INTEGER, cwd TEXT, title TEXT, source TEXT, tokens_used INTEGER, archived INTEGER)')

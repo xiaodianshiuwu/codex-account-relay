@@ -622,7 +622,7 @@ class PortableApp:
             fg=p["text"], insertbackground=p["text"], relief="flat", highlightthickness=1,
             highlightbackground=p["line"], highlightcolor=p["accent"], font=("Helvetica", 10),
         ).pack(side="left", padx=(8, 0))
-        tk.Label(auto_card, text=self.t("由 codex-relay auto 守护使用；切换会重启 ChatGPT，需显式确认。"),
+        tk.Label(auto_card, text=self.t("自动切换会重启 ChatGPT；只有在你启用自动续跑后才会执行。"),
                  bg=p["panel"], fg=p["muted"], font=("Helvetica", 9), anchor="w",
                  wraplength=700, justify="left").pack(fill="x", padx=12, pady=(2, 0))
         self._button(auto_card, "保存自动续跑设置", self.save_auto_settings_ui).pack(anchor="w", padx=12, pady=8)
