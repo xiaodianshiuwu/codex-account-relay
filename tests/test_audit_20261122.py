@@ -430,7 +430,7 @@ class AliasBackupAndGuardMutexTests(unittest.TestCase):
         store.prune_backups(1)
         self.assertTrue(marker.exists())
 
-    def test_guard_mutex_only_local_and_check_outside_lock(self) -> None:
+    def test_guard_can_run_with_auto_and_check_outside_lock(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             relay_home = root / "relay"
@@ -453,10 +453,6 @@ class AliasBackupAndGuardMutexTests(unittest.TestCase):
                     requested_at_ns=1,
                     continuation="continue",
                 )
-                with self.assertRaisesRegex(RuntimeError, "请先关闭自动切号或重启许可"):
-                    guard_cli.background(local_args)
-
-                # Remote host is NOT blocked by local auto-switch mutex and does NOT acquire AccountStore lock
                 remote_args = SimpleNamespace(**dict(local_args.__dict__, host=REMOTE_HOST))
                 with patch.object(guard_cli, "check", return_value={"kind": "blocked", "reason": "remote-checked"}) as chk, \
                      patch("codex_relay.store.Store.lock", side_effect=AssertionError("remote guard must not lock local account store")):
@@ -465,7 +461,6 @@ class AliasBackupAndGuardMutexTests(unittest.TestCase):
                     chk.assert_called_once()
 
                 # Local check() executes BEFORE AccountStore.lock()
-                save_auto_settings({"enabled": False, "allow_chatgpt_restart": False})
                 order = []
 
                 @contextlib.contextmanager

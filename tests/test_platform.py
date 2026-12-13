@@ -172,6 +172,22 @@ class MacDesktopLifecycleTests(unittest.TestCase):
     def _completed(returncode: int, stderr: str = "") -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(args=[], returncode=returncode, stdout="", stderr=stderr)
 
+    def test_api_runtime_with_same_bundle_id_is_not_a_desktop_target(self):
+        official = "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
+        api = "/Users/test/Library/Application Support/Codex API Runtime/ChatGPT.app/Contents/"
+        commands = [official, api + "MacOS/ChatGPT", api + "Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex app-server",
+                    "/Applications/Codex API.app/Contents/MacOS/Codex API", "/usr/bin/python3 " + official]
+        listing = "".join(f"{i} 1 Mon Dec  7 01:02:03 2026 {cmd}\n" for i, cmd in enumerate(commands, 101))
+        with patch.object(codex_env, "IS_WINDOWS", False), patch.object(
+            codex_env.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, listing, "")
+        ):
+            self.assertEqual([p.pid for p in codex_env.desktop_bundle_processes()], [101])
+        with patch.object(codex_env, "discover_desktop", return_value=self.desktop), patch.object(
+            codex_env, "run_capture", return_value=self._completed(0)
+        ) as run:
+            codex_env._open_url("codex://threads/fixture")
+            self.assertEqual(run.call_args.args[0], ["open", "-a", str(self.app_path), "codex://threads/fixture"])
+
     def test_launch_retries_proc_not_found(self) -> None:
         failure = "_LSOpenURLsWithCompletionHandler() failed with error -600."
         responses = [

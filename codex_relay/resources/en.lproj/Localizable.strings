@@ -121,7 +121,6 @@
 "不指定" = "Not specified";
 "不支持的认证模式：{mode}" = "Unsupported authentication mode: {mode}";
 "不能删除当前活动账号；请先切换到其他账号" = "The active account cannot be deleted; switch to another account first";
-"与 --allow-chatgpt-restart 搭配，确认自动化" = "Used with --allow-chatgpt-restart to confirm automation";
 "与 --use 搭配，显式允许退出/重启 ChatGPT" = "Used with --use to explicitly allow quitting/restarting ChatGPT";
 "中断已确认，但两分钟内未同步到终止状态" = "Interrupt acknowledged but termination was not visible within two minutes";
 "中断已确认，等待额度恢复" = "Interrupt confirmed; waiting for quota recovery";
@@ -500,7 +499,6 @@
 "无法转换为 PNG 图片。" = "Could not convert the image to PNG.";
 "日本語" = "日本語";
 "显式允许因恢复会话而退出/重启 ChatGPT" = "Explicitly allow quitting/restarting ChatGPT to restore the session";
-"显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）" = "Explicitly allow quitting/restarting ChatGPT during auto handoff (advisory by default)";
 "显示 5 小时 / 每周窗口已经消耗了多少。" = "Show how much of the 5-hour / weekly window has been used.";
 "显示名称" = "Display name";
 "显示名称不能为空" = "The display name cannot be empty";
@@ -831,8 +829,6 @@
 "账号：{alias}" = "Account: {alias}";
 "跟随系统" = "System";
 "跨平台客户端设置会保存在 ~/.codex-relay/portable-ui.json。" = "Cross-platform client settings are stored in ~/.codex-relay/portable-ui.json.";
-"跳过 {alias}: {error}" = "Skipped {alias}: {error}";
-"跳过 {alias}: 已用 {percent}%" = "Skipped {alias}: {percent}% used";
 "轮次与运行状态尚未同步，暂不操作" = "Turn and runtime states are not synchronized; no action taken";
 "轮次由用户或其他来源停止，不会自动重启" = "Turn stopped by the user or another source; no automatic restart";
 "轮次（最后 12 轮）:" = "Turns (last 12):";

@@ -58,7 +58,7 @@ RELAY="/Applications/Codex Relay.app/Contents/Resources/codex-relay"
 "$RELAY" auto --once --thread <完整UUID> --prompt '继续原任务' --dry-run --json
 ```
 
-自动接力只在明确许可后中断原轮次。原轮次已正常完成或由用户停止时不重启任务。并行活动任务、未知额度、未加载原聊天或协议变化会阻止操作。没有新轮次回执就不会显示“续跑成功”。
+开启自动接力后，达到阈值即切换。其他聊天和本机守护不再阻止切号。只有收到新轮次回执才显示续跑成功。
 
 ## 守护诊断
 
@@ -81,15 +81,10 @@ RELAY="/Applications/Codex Relay.app/Contents/Resources/codex-relay"
 
 切号失败会报告原始失败及回滚结果，备份保留供恢复。退出 ChatGPT 后会等待 LaunchServices 释放旧注册；启动桌面 App 遇到 `-600`（procNotFound）会短暂重试，仍失败才回滚。回滚会先停止可能已用目标凭据启动的实例；若无法退出，则中止恢复并保留备份，不会在 App 仍写入认证时覆盖旧认证。账号写入操作串行，缓存列表读取不等待网络刷新。
 
-macOS 重启后，Relay 等待本次 ChatGPT 主进程记录界面就绪，再向选定会话发送一次深链接。如果界面未就绪，或发送期间原 app-server 已退出或更换，Relay 会报告失败，切号流程按原规则回滚。后台插件应等待 ChatGPT 启动，避免在这段时间另行退出并重启它。
+macOS 只操作普通版安装目录中的桌面进程。恢复聊天失败时保留新账号。
 
 当前账号有运行中的 Codex 时只通过用量 HTTP 读取额度，即使传入强制刷新也不会在另一个 app-server 中抢用旋转 refresh token。不要把 HTTP 临时错误当作需要重新登录；界面会保留错误原因。
 
+## 直接切号
 
-## 运行状态误报与本次强制切换
-
-v0.5.4 起，切换确认页区分实时执行、待核实和已排除的历史残留。点击“重新检测”可更新；普通切换执行前会再次检查。无需删除旧聊天或修改 Codex 的 SQLite 数据库。
-
-已亲自确认所有聊天均无正在执行的任务时，可勾选“我确认没有正在进行的聊天，强制切换”。该确认不保存到自动配置，只作用于当前手动切换；仍会正常退出并重启桌面 App。自动接力不会使用此选项。
-
-命令行诊断：`codex-relay activity --json`。手动覆盖活动检测：`codex-relay switch <alias> --desktop --confirm-idle --allow-chatgpt-restart`。`--confirm-idle` 与更广的历史 `--force` 含义不同，不会强制杀进程或绕过写入进程校验。手动切号不受额度限制。
+使用 `codex-relay switch <alias> --desktop` 重启普通版，或用 `--cli` 只写入凭据。可单独运行 `codex-relay activity --json` 查看聊天状态。切号不会调用它，也不会停止共享 daemon。

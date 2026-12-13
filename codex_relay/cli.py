@@ -1036,15 +1036,10 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
     if getattr(args, 'respect_settings', False):
         latest = load_auto_settings()
         if not latest['enabled']:
-            reason = 'disabled' if not latest['enabled'] else 'process-control-disabled'
             if getattr(args, 'json', False):
-                _print_json({'action': 'none', 'reason': reason})
+                _print_json({'action': 'none', 'reason': 'disabled'})
             else:
-                print(
-                    t("自动续跑未启用；请先在设置页启用，或把 auto.json 的 enabled 设为 true")
-                    if reason == 'disabled'
-                    else t("自动接力会重启 ChatGPT，已默认禁用。")
-                )
+                print(t("自动续跑未启用；请先在设置页启用，或把 auto.json 的 enabled 设为 true"))
             return EXIT_NOTHING
     lock_fn = getattr(store, "lock", None)
     reload_fn = getattr(store, "reload", None)
@@ -1085,7 +1080,7 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
     candidates = [
         p
         for p in store.profiles()
-        if p.get("id") != current.get("id") and p.get("status") != "needs_relogin"
+        if p.get("id") != current.get("id")
     ]
     if not candidates:
         result = {"action": "none", "reason": "no-candidate", "active": current.get("alias")}
@@ -1095,37 +1090,14 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
             print(t("没有其他可用账号"))
         return EXIT_NOTHING
 
-    # Check every candidate before switching: a second exhausted account is
-    # worse than staying put. `next` keeps declaration order among usable ones.
-    usable = []
-    for candidate in candidates:
-        try:
-            refresh_usage(store, candidate, timeout=float(getattr(args, "timeout", 60.0)))
-        except RelayError as exc:
-            print(t("跳过 {alias}: {error}", alias=candidate.get("alias"), error=tx(str(exc))), file=sys.stderr)
-            continue
-        usage = candidate.get("usage") or {}
-        if not usage_known(usage) or max_used_percent(usage) >= threshold or usage.get("rate_limit_reached_type") or usage.get("ordinary_usage_allowed") is False:
-            print(
-                t(
-                    "跳过 {alias}: 已用 {percent}%",
-                    alias=candidate.get("alias"),
-                    percent=_pct_value(max_used_percent(usage), 0),
-                ),
-                file=sys.stderr,
-            )
-            continue
-        usable.append(candidate)
-    if not usable:
-        result = {"action": "none", "reason": "no-usable-candidate", "active": current.get("alias")}
-        if args.json:
-            _print_json(result)
-        else:
-            print(t("没有仍有额度的其他账号"))
-        return EXIT_NOTHING
+    # Thresholds trigger automation. They never veto the chosen destination.
+    # Best uses cached usage, next follows the actual account order.
     if args.strategy == "best":
-        usable.sort(key=lambda p: max_used_percent(p.get("usage")))
-    target = usable[0]
+        target = min(candidates, key=lambda p: (not usage_known(p.get("usage") or {}), max_used_percent(p.get("usage") or {})))
+    else:
+        profiles = list(store.profiles())
+        index = next(i for i, p in enumerate(profiles) if p["id"] == current["id"])
+        target = profiles[(index + 1) % len(profiles)]
     thread_id = getattr(args, 'thread', None) or 'none'
     prompt = str(getattr(args, 'prompt', '') or '')
     context = None
@@ -1168,8 +1140,7 @@ def _auto_once(store: Store, args: argparse.Namespace) -> int:
         lookup = getattr(store, "get_profile", None)
         live_target = lookup(target["id"]) if callable(lookup) else target
         if (not live_source or live_source.get("id") != current.get("id")
-                or not live_target or live_target.get("account_id") != target.get("account_id")
-                or live_target.get("status") == "needs_relogin"):
+                or not live_target):
             if args.json:
                 _print_json({"action": "blocked", "reason": "accounts-changed"})
             else:
@@ -1751,12 +1722,8 @@ def build_parser(translator_: Optional[Translator] = None) -> argparse.ArgumentP
     auto.add_argument("--interval", type=float, default=None)
     auto.add_argument("--dry-run", action="store_true")
     auto.add_argument("--force", action="store_true")
-    auto.add_argument(
-        "--allow-chatgpt-restart",
-        action="store_true",
-        help=tr.t("显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）"),
-    )
-    auto.add_argument("--yes", action="store_true", help=tr.t("与 --allow-chatgpt-restart 搭配，确认自动化"))
+    auto.add_argument("--allow-chatgpt-restart", action="store_true", help=argparse.SUPPRESS)
+    auto.add_argument("--yes", action="store_true", help=argparse.SUPPRESS)
     auto.add_argument("--json", action="store_true")
     auto.set_defaults(func=cmd_auto, timeout=60.0)
 

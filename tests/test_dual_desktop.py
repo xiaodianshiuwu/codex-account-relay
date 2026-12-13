@@ -72,7 +72,7 @@ class DesktopRegressionTests(unittest.TestCase):
         self.store.save_state()
         write_auth(self.paths.auth_path, make_auth("a"))
         def refresh(store, profile, **kw):
-            if profile["id"] == "b":
+            if profile["id"] == a["id"]:
                 write_auth(store.paths.auth_path, make_auth("b"))
         out = io.StringIO()
         with patch("codex_relay.cli.refresh_usage", side_effect=refresh), patch("codex_relay.cli.switch") as switch, contextlib.redirect_stdout(out):
@@ -80,6 +80,22 @@ class DesktopRegressionTests(unittest.TestCase):
         self.assertEqual(result, EXIT_BLOCKED)
         self.assertEqual(json.loads(out.getvalue())["reason"], "accounts-changed")
         switch.assert_not_called()
+
+    def test_auto_can_select_zero_quota_target_without_candidate_requests(self):
+        first = self.store.add_profile("first", make_auth("a"))
+        second = self.store.add_profile("second", make_auth("b"))
+        for profile in (first, second):
+            profile["usage"] = {"primary": {"used_percent": 100}}
+        second["status"] = "needs_relogin"
+        self.store.save_state()
+        write_auth(self.paths.auth_path, make_auth("a"))
+        with patch("codex_relay.cli.refresh_usage") as refresh, patch(
+            "codex_relay.cli.switch", return_value={"changed": True}
+        ) as change, contextlib.redirect_stdout(io.StringIO()):
+            _auto_once(self.store, Namespace(json=True, prompt="", dry_run=False, strategy="next"))
+        self.assertEqual(change.call_args.args[1].target, "second")
+        refresh.assert_called_once()
+        self.assertEqual(refresh.call_args.args[1]["id"], first["id"])
 
     def test_bridge_real_capture_label_and_sessions(self):
         write_auth(self.paths.auth_path, make_auth("one"))
@@ -144,8 +160,7 @@ class DesktopRegressionTests(unittest.TestCase):
         with patch("codex_relay.windows_bridge.invoke", return_value={}) as invoke:
             dispatch(dict(op="auto"))
             self.assertNotIn("--prompt=", invoke.call_args.args[1])
-        with self.assertRaises(RelayError):
-            dispatch(dict(args, thread=""))
+        self.assertEqual(dispatch(dict(args, thread=""))["thread_id"], "")
         config = dict(threshold=4, resumeRemaining=9, interval=2.5, continuation="继续测试")
         self.assertEqual(dispatch(dict(op="guard-settings", settings=config)), config)
         self.assertEqual(dispatch(dict(op="guard-status")), [])

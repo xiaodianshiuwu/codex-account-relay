@@ -46,12 +46,13 @@ def configured_codex_home() -> Optional[str]:
     value = load_config().get("codex_home")
     return str(value) if isinstance(value, str) and value.strip() else None
 
-def relay_codex_home(candidate=None) -> Path:
+
+def relay_codex_home(candidate: Optional[Path] = None) -> Path:
     """Never inherit Codex API's separate profile, including via symlinks."""
     path = Path(candidate or os.environ.get("CODEX_HOME") or configured_codex_home()
                 or Path.home() / ".codex").expanduser()
     def reserved(value):
-        return any(part.casefold() == ".codex-api" for item in (value, value.resolve())
+        return any(part.casefold() in {".codex-api", "codex api runtime", "codex api"} for item in (value, value.resolve())
                    for part in item.parts)
     if reserved(path) or reserved(path / "auth.json"):
         path = Path.home() / ".codex"

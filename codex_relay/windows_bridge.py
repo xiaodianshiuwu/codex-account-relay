@@ -76,8 +76,6 @@ def dispatch(data):
             uuid.UUID(data["thread"])
         if "prompt" in data:
             values["prompt"] = data["prompt"]
-            if values["prompt"].strip() and not data.get("thread"):
-                raise RelayError(Translator(lang).t("请选择聊天"))
         save_auto_settings(dict(values, thread_id=data.get("thread", "")))
         return load_auto_settings()
     if op == "auto":
@@ -127,9 +125,7 @@ def dispatch(data):
             return call("resume", "--desktop", "--allow-chatgpt-restart", "--", thread)
         if op == "switch":
             options = ["--desktop", "--allow-chatgpt-restart"] if data["desktop"] else ["--cli"]
-            if data["desktop"] and data.get("prompt", "").strip():
-                if thread == "none":
-                    raise RelayError(Translator(lang).t("请选择聊天"))
+            if data["desktop"] and thread != "none" and data.get("prompt", "").strip():
                 with tempfile.TemporaryDirectory() as tmp:
                     path = Path(tmp) / "prompt.txt"
                     path.write_text(data["prompt"], encoding="utf-8")

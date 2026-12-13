@@ -129,7 +129,10 @@ def switch_and_continue(store, options, prompt, progress=None):
     if options.mode != 'desktop' or options.thread in (None, 'none', 'last') or not prompt.strip():
         raise RelayError('Continuation requires an exact local chat and a nonempty prompt')
     target = store.resolve(options.target)
-    active = store.current_profile()
+    try:
+        active = store.current_profile()
+    except (RelayError, TypeError, ValueError, AttributeError):
+        active = None
     target_is_active = bool(active and active.get('id') == target.get('id'))
     if target_is_active:
         return {

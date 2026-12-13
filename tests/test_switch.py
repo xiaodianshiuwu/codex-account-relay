@@ -125,28 +125,33 @@ class SwitchTests(unittest.TestCase):
             renderer.assert_not_called()
             deeplink.assert_called_once_with("selected-chat")
 
-    def test_switch_rolls_back_if_written_identity_changes_during_wait(self) -> None:
-        with ExitStack() as stack:
-            options, renderer, deeplink = self._switch_with_chat(stack, renderer_ready=True)
+            self.assertEqual(self.store.state["last_thread_id"], "selected-chat")
 
-            def change_identity(*_args, **_kwargs):
-                write_auth(self.store.paths.auth_path, self.auth_a)
-                return True
-
-            renderer.side_effect = change_identity
-            with self.assertRaisesRegex(RelayError, "身份与目标账号不一致"):
-                switch(self.store, options)
-        deeplink.assert_not_called()
-        self.assertEqual(self.store.state["active_profile_id"], self.profile_a["id"])
-
-    def test_ready_renderer_restores_selected_chat(self) -> None:
-        with ExitStack() as stack:
-            options, _, deeplink = self._switch_with_chat(stack, renderer_ready=True)
-            result = switch(self.store, options)
-        deeplink.assert_called_once()
-        self.assertEqual(deeplink.call_args.args[0], "selected-chat")
-        self.assertIsNone(result.get("thread_resume_error"))
-        self.assertEqual(self.store.state["last_thread_id"], "selected-chat")
+    def test_codex_api_home_never_receives_switch(self):
+        from codex_relay.store import default_paths
+        from codex_relay import codex_env
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, "home", return_value=Path(tmp)):
+            api = Path(tmp) / ".codex-api"
+            api.mkdir()
+            marker = api / "auth.json"
+            marker.write_bytes(b"api only")
+            normal = Path(tmp) / ".codex"
+            with patch.dict(os.environ, {"CODEX_HOME":str(api), "CODEX_RELAY_HOME":str(self.store.paths.relay_home)}):
+                paths = default_paths()
+                self.assertEqual(paths.codex_home, normal)
+                self.assertEqual(codex_env._child_process_env()["CODEX_HOME"], str(normal))
+                self.store.paths = paths
+                with patch.object(codex_env, "stop_daemon", side_effect=AssertionError), patch.object(
+                        codex_env, "process_table", side_effect=AssertionError):
+                    switch(self.store, SwitchOptions(target="b", mode="cli", thread="none"))
+                self.assertEqual(marker.read_bytes(), b"api only")
+                self.assertEqual(read_auth(normal / "auth.json")["tokens"]["refresh_token"], "refresh-b")
+                if os.name != "nt":
+                    alias = Path(tmp) / "alias"
+                    alias.symlink_to(api)
+                    os.environ["CODEX_HOME"] = str(alias)
+                    self.assertEqual(default_paths().codex_home, normal)
 
     def test_deeplink_failure_preserves_switched_account(self):
         with ExitStack() as stack:

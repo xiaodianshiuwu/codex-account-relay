@@ -131,7 +131,10 @@ def switch(
 ) -> Dict[str, Any]:
     started = time.monotonic()
     target = store.resolve(options.target)
-    thread_id = resolve_thread(store, options.thread)
+    try:
+        thread_id = resolve_thread(store, options.thread)
+    except (RelayError, OSError, ValueError):
+        thread_id = None
     _progress(progress, "resolve", f"已找到账号 {target.get('alias')}")
 
     try:

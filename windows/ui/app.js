@@ -264,7 +264,6 @@ document.addEventListener("submit",e=>{
    settings=await call("settings",{prompt:d.get("prompt"),enabled:d.has("enabled"),allow_chatgpt_restart:true,thread:d.get("thread"),strategy:d.get("strategy"),remaining_threshold:Number(d.get("remaining")),interval:Number(d.get("interval"))});
    schedule();render();return t("已保存")
   }
-  if(d.get("prompt")?.trim()&&!d.get("thread"))throw Error(t("请选择聊天"));
   $("dialog").close();
   const value=d.get("value")?.trim();
   if(op==="add")$("#notice").innerHTML=button("cancel-login","取消登录")+"<pre id='login-log'></pre>";

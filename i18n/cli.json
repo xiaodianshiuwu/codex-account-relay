@@ -389,12 +389,6 @@
     "zh-Hans": "不能删除当前活动账号；请先切换到其他账号",
     "zh-Hant": "不能刪除目前使用中帳號；請先切換到其他帳號"
   },
-  "与 --allow-chatgpt-restart 搭配，确认自动化": {
-    "en": "Used with --allow-chatgpt-restart to confirm automation",
-    "ja": "--allow-chatgpt-restart と併用して自動化を確認",
-    "zh-Hans": "与 --allow-chatgpt-restart 搭配，确认自动化",
-    "zh-Hant": "與 --allow-chatgpt-restart 搭配，確認自動化"
-  },
   "与 --use 搭配，显式允许退出/重启 ChatGPT": {
     "en": "Used with --use to explicitly allow quitting/restarting ChatGPT",
     "ja": "--use と併用し、ChatGPT の終了／再起動を明示的に許可",
@@ -1307,12 +1301,6 @@
     "zh-Hans": "显式允许因恢复会话而退出/重启 ChatGPT",
     "zh-Hant": "明確允許因還原工作階段而結束／重新啟動 ChatGPT"
   },
-  "显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）": {
-    "en": "Explicitly allow quitting/restarting ChatGPT during auto handoff (advisory by default)",
-    "ja": "自動引き継ぎ時の ChatGPT 終了／再起動を明示的に許可（既定では提案のみ）",
-    "zh-Hans": "显式允许自动接力时退出/重启 ChatGPT（默认仅建议，不执行）",
-    "zh-Hant": "明確允許自動接力時結束／重新啟動 ChatGPT（預設僅建議，不執行）"
-  },
   "显示名称不能为空": {
     "en": "The display name cannot be empty",
     "ja": "表示名を空にはできません",
@@ -2062,18 +2050,6 @@
     "ja": "アカウント：{alias}",
     "zh-Hans": "账号：{alias}",
     "zh-Hant": "帳號：{alias}"
-  },
-  "跳过 {alias}: {error}": {
-    "en": "Skipped {alias}: {error}",
-    "ja": "{alias} をスキップ：{error}",
-    "zh-Hans": "跳过 {alias}: {error}",
-    "zh-Hant": "略過 {alias}：{error}"
-  },
-  "跳过 {alias}: 已用 {percent}%": {
-    "en": "Skipped {alias}: {percent}% used",
-    "ja": "{alias} をスキップ：{percent}% 使用済み",
-    "zh-Hans": "跳过 {alias}: 已用 {percent}%",
-    "zh-Hant": "略過 {alias}：已用 {percent}%"
   },
   "轮次（最后 12 轮）:": {
     "en": "Turns (last 12):",

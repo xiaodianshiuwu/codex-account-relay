@@ -25,14 +25,14 @@
 
 | 平台 | 正式版下载 | 安装方式 |
 | --- | --- | --- |
-| **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.1/CodexRelay-v0.6.1-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
-| **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.1/CodexRelay-v0.6.1-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
+| **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
+| **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
 | **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest/download/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256` |
 
 两端均已内置运行时。请先安装并登录 [Codex CLI](https://github.com/openai/codex) 和 Codex 桌面应用。Windows 如果缺少浏览器运行时，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 包未签名，Mac 包使用临时签名，未经 Apple 公证。
 
 > [!TIP]
-> 从旧版升级时，先停止独立守护并退出 Relay，再替换应用。保留用户目录下的 `.codex-relay`。升级后检查自动接力的目标聊天、提示词和重启许可。
+> 从旧版升级时，先停止独立守护并退出 Relay，再替换应用。保留用户目录下的 `.codex-relay`。升级后检查自动接力的目标聊天、提示词和启用状态。
 
 ## 第一次使用
 
@@ -40,7 +40,9 @@
 2. **找到原聊天。** 在「会话」按标题、项目目录或 ID 搜索，按创建账号筛选。打开详情可以查看输入、输出、缓存命中率和压缩记录。支持 `.jsonl` 和 `.jsonl.zst`。
 3. **决定切号后做什么。** 选择目标账号，可以只切号、重新打开指定聊天，或再填写续跑提示词。桌面切号会关闭并重启 Codex，请先看清确认页上的账号和聊天。
 
-**手动切号不查询额度。** 目标账号剩余 0%、数据过期或暂时无法查询时仍能切换，无需 `--force`。服务端仍可能拒绝新的模型请求。切换前会核验身份并备份凭据，失败时尝试恢复。
+**手动切号不查询额度。** 目标账号剩余 0%、数据过期或暂时无法查询时仍能切换，无需 `--force`。服务端仍可能拒绝新的模型请求。直接使用已保存的凭据，保留切换前的备份。打开聊天失败会保留新账号。
+
+**与 Codex API 分开运行。** macOS 按普通版的安装路径和进程号操作，跳过独立的 `.codex-api` 目录和 Codex API Runtime。桌面切号会中断普通版正在运行的任务。
 
 <details>
 <summary><b>查看会话分析和额度守护界面</b></summary>
@@ -58,17 +60,17 @@
 | 想做的事 | 自动接力 | 额度守护 |
 | --- | --- | --- |
 | 额度不足时 | 选择另一个可用账号 | 保留账号，等待额度恢复 |
-| Codex 桌面应用 | 需要允许重启 | 保持运行 |
+| Codex 桌面应用 | 切换时重启 | 保持运行 |
 | 适用聊天 | 指定的本机聊天 | 本机或已连接的 SSH 聊天 |
 | 退出 Relay 后 | 停止新检查 | 独立进程继续监控 |
 | 设置入口 | Mac「设置」或 Windows「自动接力」 | 「额度守护」 |
 
-**换号继续。** 设置剩余额度阈值和检查间隔，选择「最佳额度」或「账号顺序」。开启自动接力并单独允许重启。提示词留空时只执行切号和所选的会话恢复。填写提示词时必须指定原聊天，收到新轮次 ID 后才会报告续跑成功。
+**换号继续。** 设置剩余额度阈值和检查间隔，选择「最佳额度」或「账号顺序」。开启自动接力即允许重启普通版。目标账号不做在线预检，按缓存用量或列表顺序选取。所有账号都耗尽时仍可能反复切换。提示词留空时只执行切号和所选的会话恢复。填写提示词时必须指定原聊天，收到新轮次 ID 后才会报告续跑成功。
 
 **原账号等待。** 先在 Codex 中打开聊天，再到「额度守护」选择主机和会话。默认 5 小时额度剩余 ≤ 5% 时暂停，恢复到 ≥ 10% 后继续。可调整两项阈值、检查间隔和续跑文字。周额度用于展示，服务明确拒绝请求时继续等待。修改设置后重新开始守护才会应用新配置。
 
 > [!IMPORTANT]
-> 同一个本机聊天请只用一种自动化。切号前先停止本机守护。停止守护会取消后续自动操作，当前任务保持原状。聊天正在等待审批或回执不明确时，Relay 不会代替你审批或重复发送。
+> 同一个本机聊天请只用一种自动化。停止守护会取消后续自动操作，当前任务保持原状。聊天正在等待审批或回执不明确时，Relay 不会代替你审批或重复发送。
 
 ## 常见问题
 
