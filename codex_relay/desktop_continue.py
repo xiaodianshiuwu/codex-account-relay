@@ -14,13 +14,13 @@ from desktop_guard.policy import task, identity
 
 
 def controller(store):
-    from .codex_env import discover_desktop
-    from .guard_cli import local_metadata
+    from .codex_env import IS_LINUX, discover_desktop
+    from .guard_cli import default_app, local_metadata
     from argparse import Namespace
-    app = discover_desktop()
-    if not app.path: raise RelayError("Desktop app unavailable")
-    args = Namespace(app=app.path, home=store.paths.codex_home)
-    return Desktop(store.paths.codex_home, str(app.path),
+    app = default_app() if IS_LINUX else discover_desktop().path
+    if not app: raise RelayError("Desktop app unavailable")
+    args = Namespace(app=app, home=store.paths.codex_home)
+    return Desktop(store.paths.codex_home, str(args.app),
                    metadata_reader=lambda tid, budget: local_metadata(args, tid, budget))
 
 

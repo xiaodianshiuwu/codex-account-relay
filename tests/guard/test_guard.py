@@ -5,6 +5,7 @@ from pathlib import Path
 import plistlib
 import socket
 import struct
+import sys
 import tempfile
 import threading
 import unittest
@@ -442,6 +443,9 @@ class TransportTests(unittest.TestCase):
                 app.touch()
                 listener = Listener()
             else:
+                if sys.platform.startswith('linux'):
+                    app = root / 'codex'
+                    app.touch(mode=0o755)
                 listener = socket.socket(socket.AF_UNIX)
                 listener.bind(str(home / 'ipc/ipc.sock'))
                 os.chmod(home / 'ipc/ipc.sock', 0o600)

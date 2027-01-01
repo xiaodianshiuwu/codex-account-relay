@@ -64,13 +64,12 @@ def _desktop_candidates() -> List[Path]:
                 )
         # The standalone ChatGPT client and generic CLI are not Codex Desktop.
         return candidates
-    # Linux does not currently ship an official ChatGPT desktop app on every
-    # distribution. Support common local/AppImage-style paths when present.
     return [
         Path("/opt/ChatGPT/ChatGPT"),
         Path("/opt/chatgpt/chatgpt"),
         Path.home() / "Applications" / "ChatGPT.AppImage",
         Path("/usr/bin/chatgpt"),
+        Path("/usr/lib/chatgpt/ChatGPT"),
     ]
 
 
@@ -252,12 +251,11 @@ def _role_for_command(command: str) -> str:
         or name in ("ssh", "ssh.exe")
     ):
         return "other"
+    if first_lower in ("/usr/lib/chatgpt/chatgpt", "/opt/chatgpt/chatgpt", "/usr/bin/chatgpt") or first_lower.endswith("/chatgpt.appimage"):
+        return "desktop-helper" if " --type=" in lowered else "desktop-main"
     if (
         "chatgpt.exe" in lowered
         or first == "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
-        or first == "/usr/bin/chatgpt"
-        or first_lower.startswith("/opt/chatgpt/")
-        or first_lower.endswith("/chatgpt.appimage")
         or first_lower.endswith("/macos/chatgpt")
         or bool(re.search(r"(?:^|/)chatgpt[^/]*\.app/contents/macos/chatgpt(?=$|[\s\"'])", lowered))
         or bool(re.search(r"/chatgpt\.appimage(?=$|[\s\"'])", lowered))
@@ -347,6 +345,10 @@ def _windows_process_table() -> List[ProcessInfo]:
         except (TypeError, ValueError):
             started = None
         processes.append(ProcessInfo(pid=pid, ppid=ppid, started=started, command=command, role=role))
+    return _classify_children(processes)
+
+
+def _classify_children(processes: List[ProcessInfo]) -> List[ProcessInfo]:
     # Only claim a CLI as embedded when its parent is the desktop application.
     owners = {p.pid for p in processes if p.role in ("desktop-main", "desktop-helper")}
     for proc in processes:
@@ -406,9 +408,11 @@ def process_table() -> List[ProcessInfo]:
             if proc.pid not in known_pids:
                 processes.append(proc)
         return processes
+    options = ["-u", str(os.getuid()), "-ww", "-o"] if IS_LINUX else ["-axo"]
     try:
         result = subprocess.run(
-            ["ps", "-axo", "pid=,ppid=,lstart=,command="],
+            ["ps", *options, "pid=,ppid=,lstart=,command="],
+            env=dict(os.environ, LC_ALL="C"),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -445,6 +449,12 @@ def process_table() -> List[ProcessInfo]:
         if role == "other":
             continue
         processes.append(ProcessInfo(pid=pid, ppid=ppid, started=started, command=command, role=role))
+    if IS_LINUX and not IS_MACOS:
+        _classify_children(processes)
+        owners = {p.pid for p in processes if p.role.startswith("desktop") and p.role != "desktop-exec-server"}
+        for proc in processes:
+            if proc.role in ("helper", "desktop-exec-server") and proc.ppid not in owners:
+                proc.role = "cli"
     return processes
 
 
@@ -540,7 +550,7 @@ def quit_desktop(timeout: float = 20.0, force: bool = False) -> List[str]:
         # registration into a new instance. Wait briefly for it to clear.
         wait_for_launch_services_release()
         return notes
-    if IS_WINDOWS:
+    if not IS_MACOS:
         for proc in desktop_main_processes():
             _terminate_pid(proc.pid, force=False)
     if IS_MACOS:

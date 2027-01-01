@@ -5,11 +5,12 @@
 # Codex Relay
 
 **换一个账号，接着刚才的聊天。**
-在 macOS 和 Windows 上管理 Codex 账号、查看额度、分析会话，或等额度恢复后继续原任务。
+在 macOS、Windows 和 Linux 上管理 Codex 账号、查看额度、分析会话，或等额度恢复后继续原任务。
 
 [![Release](https://img.shields.io/github/v/release/xiaodianshiuwu/codex-account-relay?style=flat-square&color=5955cf&label=Release)](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest)
 [![macOS](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/cross-platform.yml/badge.svg?branch=main)](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/cross-platform.yml)
 [![Windows](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/windows.yml)
+[![Linux](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/xiaodianshiuwu/codex-account-relay/actions/workflows/linux.yml)
 [![MIT](https://img.shields.io/badge/License-MIT-087969?style=flat-square)](LICENSE)
 
 [下载](#下载与安装)　·　[开始使用](#第一次使用)　·　[自动接力](#自动接力与额度守护)　·　[常见问题](#常见问题)　·　[English](#english)
@@ -27,12 +28,34 @@
 | --- | --- | --- |
 | **Windows x64** | [下载 Windows ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-Windows-x64.zip) | 完整解压，运行 `CodexRelay.exe`，保留同目录的 `runtime` |
 | **macOS 14+ · Apple Silicon** | [下载 macOS ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-macOS-arm64.zip) | 解压，将 `Codex Relay.app` 拖入「应用程序」 |
-| **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest/download/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256` |
+| **Linux x64** | [下载 Linux ZIP](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-Linux-x64.zip) | 解压后进入 `CodexRelay` 目录，运行 `sh install.sh` |
+| **完整性校验** | [SHA256SUMS.txt](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest/download/SHA256SUMS.txt) | Windows 用 `Get-FileHash`，Mac 用 `shasum -a 256`，Linux 用 `sha256sum` |
 
-两端均已内置运行时。请先安装并登录 [Codex CLI](https://github.com/openai/codex) 和 Codex 桌面应用。Windows 如果缺少浏览器运行时，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 包未签名，Mac 包使用临时签名，未经 Apple 公证。
+请先安装并登录 [Codex CLI](https://github.com/openai/codex)。三个平台均已内置 Python 运行时，macOS 和 Windows 桌面接力需安装 Codex 桌面应用。Windows 如果缺少浏览器运行时，请安装 [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 包未签名，Mac 包使用临时签名，未经 Apple 公证。
 
 > [!TIP]
 > 从旧版升级时，先停止独立守护并退出 Relay，再替换应用。保留用户目录下的 `.codex-relay`。升级后检查自动接力的目标聊天、提示词和启用状态。
+
+### Linux
+
+请先安装以下系统依赖：GTK 3、WebKitGTK 4.1 和 xdg-utils。
+
+- Debian / Ubuntu：`sudo apt install -y libwebkit2gtk-4.1-0 xdg-utils`
+- Fedora：`sudo dnf install -y gtk3 webkit2gtk4.1 xdg-utils`
+- Arch Linux：`sudo pacman -S --needed gtk3 webkit2gtk-4.1 xdg-utils`
+
+解压安装包，在该目录打开终端并运行：
+
+| 使用场景 | 安装命令 |
+| --- | --- |
+| 常规安装 | `sh install.sh` |
+| 同时配置 ChatGPT 本机会话守护 | `sh install.sh --chatgpt-share` |
+
+安装包已包含 Python。安装后运行 `~/.local/bin/codex-relay-gui`，支持 Wayland 和 X11。关闭窗口会停止自动接力，独立守护仍在后台运行。已在 Ubuntu 24.04 验证；二进制按 Ubuntu 24.04 的 glibc 构建，较旧发行版可能无法运行。
+
+使用[官方安装脚本](https://chatgpt.com/codex/install.sh)安装独立的 Codex CLI。仅使用 CLI 时，可以查看会话、查询额度和切换账号，切换时请取消勾选「重启并恢复」。
+
+**在 ChatGPT 中使用本机额度守护**，请先完全退出 ChatGPT，在解压目录运行 `sh install.sh --chatgpt-share`。这条命令会同时安装 Relay、`chatgpt-share` 和 `chatgpt-share.desktop`。以后从应用菜单打开 **ChatGPT (Shared Codex)**。启动器先启动外部 Codex app-server，再让 ChatGPT 和 Relay 共用它。打开目标会话后，在 Relay 的「额度守护」中选择该会话。[配置说明](docs/PLATFORMS.md#linux)
 
 ## 第一次使用
 
@@ -63,7 +86,7 @@
 | Codex 桌面应用 | 切换时重启 | 保持运行 |
 | 适用聊天 | 指定的本机聊天 | 本机或已连接的 SSH 聊天 |
 | 退出 Relay 后 | 停止新检查 | 独立进程继续监控 |
-| 设置入口 | Mac「设置」或 Windows「自动接力」 | 「额度守护」 |
+| 设置入口 | Mac「设置」或 Windows / Linux「自动接力」 | 「额度守护」 |
 
 **换号继续。** 设置剩余额度阈值和检查间隔，选择「最佳额度」或「账号顺序」。开启自动接力即允许重启普通版。目标账号不做在线预检，按缓存用量或列表顺序选取。所有账号都耗尽时仍可能反复切换。提示词留空时只执行切号和所选的会话恢复。填写提示词时必须指定原聊天，收到新轮次 ID 后才会报告续跑成功。
 
@@ -104,15 +127,38 @@ Relay 默认把账号凭据、设置与备份保存在当前用户的 `.codex-re
 
 ## 测试与开发
 
-GitHub Actions 在 Windows 和 macOS 上分别构建、解压或组装并运行应用。测试覆盖账号事务、回滚、原聊天回执、SSH 协议、独立守护和压缩会话。Windows 另运行 WebView2 界面测试。自动化使用隔离凭据与模拟聊天，尚未覆盖真实账号登录、商店版桌面重启、真实 SSH 主机和业务消息发送。
+GitHub Actions 在 Linux、Windows 和 macOS 上验证发布包。测试覆盖账号事务、回滚、原聊天回执、SSH 协议、独立守护和压缩会话。Linux 和 Windows 还会运行界面测试。自动化使用隔离凭据与模拟聊天，尚未覆盖真实账号登录、商店版桌面重启、真实 SSH 主机和业务消息发送。
 
 [平台与依赖](docs/PLATFORMS.md) · [操作与排障](docs/OPERATIONS.md) · [开发与测试](docs/DEVELOPMENT.md) · [产品定义](docs/PRD.md) · [发布记录](https://github.com/xiaodianshiuwu/codex-account-relay/releases)
 
 ## English
 
-**Codex Relay** manages local Codex accounts on macOS and Windows. Search conversations, inspect cache usage, switch accounts and reopen the original chat. Manual switching works even when quota is empty or unknown. Automatic handoff can switch accounts and continue a selected local chat. Quota Guard can wait for a reset on the same account, including supported SSH sessions.
+**Codex Relay** manages local Codex accounts on macOS, Windows and Linux. Search conversations, inspect cache usage, switch accounts and reopen the original chat. Manual switching works even when quota is empty or unknown. Automatic handoff can switch accounts and continue a selected local chat. Quota Guard can wait for a reset on the same account, including supported SSH sessions.
 
-Download the [latest release](https://github.com/xiaodianshiuwu/codex-account-relay/releases/latest), extract the entire archive and keep the bundled runtime. Install the official Codex CLI and desktop app first. The interface supports English, 简体中文, 繁體中文 and 日本語. Credentials are stored locally without additional encryption. Desktop integration depends on the installed Codex version.
+Download the [v0.6.2 release](https://github.com/xiaodianshiuwu/codex-account-relay/releases/download/v0.6.2/CodexRelay-v0.6.2-Linux-x64.zip) for Linux x64, or the matching ZIP for macOS or Windows, and install the official Codex CLI.
+
+### Linux
+
+Install GTK 3, WebKitGTK 4.1 and xdg-utils using the command for your distribution.
+
+| Distribution | Command |
+| --- | --- |
+| Debian / Ubuntu | `sudo apt install libwebkit2gtk-4.1-0 xdg-utils` |
+| Fedora | `sudo dnf install gtk3 webkit2gtk4.1 xdg-utils` |
+| Arch Linux | `sudo pacman -S --needed gtk3 webkit2gtk-4.1 xdg-utils` |
+
+Extract the ZIP archive and open a terminal in the extracted folder, then run one of these commands:
+
+| Use case | Command |
+| --- | --- |
+| Routine install | `sh install.sh` |
+| Also set up ChatGPT local sessions | `sh install.sh --chatgpt-share` |
+
+Launch the app with `~/.local/bin/codex-relay-gui`. The package includes Python. Supports Wayland and X11. Verified on Ubuntu 24.04; built against Ubuntu 24.04 glibc, so older distributions may not run it. The interface supports English, 简体中文, 繁體中文 and 日本語. Credentials are stored locally without additional encryption. Desktop integration depends on the installed Codex version.
+
+#### ChatGPT local sessions
+
+To use ChatGPT with local Quota Guard, quit ChatGPT completely, then run `sh install.sh --chatgpt-share` in the extracted folder. After installing, reopen ChatGPT from the application menu by choosing **ChatGPT (Shared Codex)** — do not launch ChatGPT directly. The `chatgpt-share` launcher starts a standalone Codex app-server first, then connects ChatGPT to the same service so ChatGPT and Relay share local sessions. Open the target session in ChatGPT, then select it in Relay's **Quota Guard**. See [docs/PLATFORMS.md](docs/PLATFORMS.md#linux) for details.
 
 ---
 

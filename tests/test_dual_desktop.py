@@ -109,6 +109,17 @@ class DesktopRegressionTests(unittest.TestCase):
         self.assertEqual(dispatch(dict(op="sessions"))["threads"][0]["id"], tid)
         self.assertFalse(dispatch(dict(op="inspect", thread=tid))["available"])
 
+    def test_linux_session_labels_fit_native_popup(self):
+        from codex_relay.threads import list_threads
+        title = "会话\n" + "x" * 41545
+        write_state_db(self.paths, [dict(id="long", title=title, rollout_path="a.jsonl"),
+                                    dict(id="short", title="y" * 128, rollout_path="b.jsonl")])
+        with patch("sys.platform", "linux"):
+            labels = {t["id"]: t["title"] for t in dispatch(dict(op="sessions"))["threads"]}
+        self.assertEqual(labels["long"], "会话 " + "x" * 122 + "...")
+        self.assertEqual(labels["short"], "y" * 128)
+        self.assertEqual(next(t.title for t in list_threads(self.paths) if t.id == "long"), title)
+
     def test_optional_alias_unicode_and_duplicate_display_names(self):
         for i, alias in enumerate(["", "工作 账号" * 30]):
             write_auth(self.paths.auth_path, make_auth(f"user-{i}"))

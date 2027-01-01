@@ -83,7 +83,12 @@ function preferences(){
  ${select("quota","额度显示",[["remaining",t("剩余额度")],["used",t("已使用")]],prefs.quota)}${select("numbers","数字格式",[["full",t("完整数值")],["compact",t("简写")]],prefs.numbers)}
  ${submit("保存设置")}</form></article>
  <div class="action">${button("folder","打开凭据仓库")}${button("docs","打开使用文档")}</div>
- <article class="stack"><h2>Codex Relay · Windows x64 · ${esc(version)}</h2><p>CODEX_HOME<br>${esc(status.codex_home)}</p><p>Relay<br>${esc(status.relay_home)}</p></article>`;
+ <article class="stack"><h2>Codex Relay · __PLATFORM__ · ${esc(version)}</h2><p>CODEX_HOME<br>${esc(status.codex_home)}</p><p>Relay<br>${esc(status.relay_home)}</p></article>`;
+}
+function guardPhase(phase){
+ const labels={watching:t("守护中"),waiting:t("等待中"),interrupting:t("正在暂停"),stopping:t("正在停止守护"),
+  stopped:t("已停止守护"),finished:t("已结束"),offline:t("守护已离线"),attention:t("需要处理"),uncertain:t("待确认")};
+ return labels[phase]||t("需要处理");
 }
 function guardList(){
  const rows=guardData.threads.map((s,i)=>{
@@ -104,8 +109,8 @@ function guard(){
  ${guardData.warnings.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}
  <article><form id="guard-settings"><div class="trio">${field("threshold","停止阈值（%）")}${field("resumeRemaining","恢复阈值（%）")}${field("interval","检查间隔（秒）")}</div>
  <label>${t("续跑提示词")}<textarea name="continuation" required>${esc(g.continuation)}</textarea></label>${submit("保存设置")}</form></article>
- <p>${t("开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。")}</p>
- ${guardData.monitors.map((m,i)=>host&&m.hostId!==host?"":`<article class="row"><div><b>${esc(m.hostId)} · ${esc(m.displayPhase)}</b><p>${esc(m.threadId)} · ${esc(m.reason)}</p></div>${m.monitoring?button("guard-stop","停止守护",false,i):""}</article>`).join("")}
+ <p>${t("退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。")}</p>
+ ${guardData.monitors.map((m,i)=>host&&m.hostId!==host?"":`<article class="row"><div><b>${esc(m.hostId==="local"?t("本机"):m.hostId)} · ${esc(guardPhase(m.displayPhase))}</b><p>${esc(m.threadId)} · ${esc(m.reason)}</p></div>${m.monitoring?button("guard-stop","停止守护",false,i):""}</article>`).join("")}
  <div class="duo">${select("host","主机",[["",t("所有主机")],...guardData.hosts.map(h=>[h.id,h.id==="local"?t("本机"):h.name])],host)}
  <label>${t("会话")}<input id="guard-query" value="${esc(guardQuery)}" placeholder="${t("搜索标题、目录、ID")}"></label></div>
  <article id="guard-list">${guardList()}</article>`;
@@ -206,7 +211,7 @@ document.addEventListener("click",e=>{
   if(op==="guard-start"||op==="guard-stop"){
    const s=(op==="guard-start"?guardData.threads:guardData.monitors)[i];
    dialog(op,i,btn.textContent,`<p>${esc(s.hostName||s.hostId)} · ${esc(s.name||s.threadId)}</p><p>${esc(s.id||s.threadId)}</p>
-   <p>${t("开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。")}</p>`,btn.textContent);return
+   <p>${t("退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。")}</p>`,btn.textContent);return
   }
   if(op==="restart"){$("dialog").close();dialog(op,i,btn.textContent,threadPicker(threads.some(s=>s.id===i)?i:threads[0]?.id||""),"我确认现在退出并重启 ChatGPT");return}
   if(Object.hasOwn(pages,op)){if(op==="auto")settings=(await call("boot")).auto;if(op==="guard")guardData=await call("guard");page=op;render();$("main").scrollTop=0;return}

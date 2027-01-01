@@ -41,7 +41,7 @@ CODEX_RELAY_PREFS_SUITE=io.codexrelay.review \
 
 ## Release
 
-同时更新 Python 包、pyproject.toml、setup.py、Info.plist、界面版本、README 下载链接和 docs/RELEASE.md。开发分支先通过 Windows 与 macOS 工作流。发布标签须为 v 加上包版本。标签工作流复用两套构建及测试，两个平台均成功后在 Ubuntu 校验压缩包、计算 SHA-256，并一次性发布 macOS-arm64、Windows-x64 和 SHA256SUMS.txt。手动从普通分支运行发布流程只做构建和验证。
+同时更新 Python 包、pyproject.toml、setup.py、Info.plist、界面版本、README 下载链接和 docs/RELEASE.md。开发分支先通过 Linux、Windows 和 macOS 工作流。发布标签须为 v 加上包版本。三个平台均通过测试后，标签工作流在 Ubuntu 校验压缩包、计算 SHA-256，并一次性发布 Linux-x64、macOS-arm64、Windows-x64 和 SHA256SUMS.txt。手动从普通分支运行发布流程只做构建和验证。
 
 下载最终 GitHub 资产后重新校验 SHA-256、后端版本、App 自检和守护入口；源码测试不能代替最终资产检查。不要将真实账号数据、监控状态、聊天记录或截图提交 Git。
 

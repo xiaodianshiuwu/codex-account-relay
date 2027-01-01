@@ -1,0 +1,64 @@
+name: Linux desktop
+on:
+  workflow_call:
+  push:
+    branches: ['**']
+    paths:
+      - "linux/**"
+      - "windows/**"
+      - "codex_relay/**"
+      - "desktop_guard/**"
+      - "i18n/**"
+      - "tests/**"
+      - "install.sh"
+      - "tools/build_linux.py"
+      - ".github/workflows/linux.yml"
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CODEX_RELAY_TEST_MODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25.x"
+          cache-dependency-path: windows/go.sum
+      - name: Install WebView and display dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb xauth desktop-file-utils
+      - name: Test the shared backend
+        run: python tests/run.py
+      - name: Package Linux x64
+        run: python tools/build_linux.py
+      - name: Install and test the release archive
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/data
+          CODEX_HOME: ${{ runner.temp }}/mock-codex
+          CODEX_RELAY_HOME: ${{ runner.temp }}/mock-relay
+          CODEX_RELAY_BIN_DIR: ${{ runner.temp }}/installed/bin
+          CODEX_RELAY_SHARE: ${{ runner.temp }}/installed/share
+        run: |
+          python -m tests.windows_fixture
+          unzip -q dist/CodexRelay-Linux-x64.zip -d "$RUNNER_TEMP/extracted"
+          sh "$RUNNER_TEMP/extracted/CodexRelay/install.sh" --chatgpt-share
+          desktop-file-validate "$XDG_DATA_HOME/applications/chatgpt-share.desktop"
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$CODEX_RELAY_SHARE" "$CODEX_RELAY_SHARE/runtime/bin/python3.14" -m codex_relay --version
+          "$CODEX_RELAY_BIN_DIR/codex-relay" --version
+          "$CODEX_RELAY_BIN_DIR/codex-relay-gui" --self-test
+          xvfb-run -a -s '-screen 0 1366x900x24' "$CODEX_RELAY_BIN_DIR/codex-relay-gui" --ui-test
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CodexRelay-Linux-x64
+          path: dist/CodexRelay-Linux-x64.zip
+          compression-level: 0

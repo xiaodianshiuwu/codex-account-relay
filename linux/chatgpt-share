@@ -1,0 +1,24 @@
+#!/bin/bash
+set -eu
+
+home=${CODEX_HOME:-"$HOME/.codex"}
+codex=${CODEX_RELAY_CODEX:-"${CODEX_INSTALL_DIR:-$HOME/.local/bin}/codex"}
+if [ ! -x "$codex" ]; then
+    codex="$home/packages/standalone/current/bin/codex"
+fi
+if [ ! -x "$codex" ]; then
+    codex=$(command -v codex) || { echo "Install the Codex CLI first." >&2; exit 1; }
+fi
+chatgpt=${CHATGPT_BIN:-chatgpt}
+command -v "$chatgpt" >/dev/null || { echo "Set CHATGPT_BIN to the ChatGPT executable." >&2; exit 1; }
+
+"$codex" app-server daemon start
+socket="$home/app-server-control/app-server-control.sock"
+if [ ! -S "$socket" ] || [ ! -O "$socket" ]; then
+    echo "Codex app-server is unavailable at $socket" >&2
+    exit 1
+fi
+unset CODEX_APP_SERVER_FORCE_CLI
+export CODEX_APP_SERVER_USE_LOCAL_DAEMON=1
+export CODEX_APP_SERVER_WS_URL="ws+unix://localhost$socket:/rpc"
+exec "$chatgpt" "$@"

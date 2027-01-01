@@ -12,8 +12,10 @@ jobs:
     uses: ./.github/workflows/cross-platform.yml
   windows:
     uses: ./.github/workflows/windows.yml
+  linux:
+    uses: ./.github/workflows/linux.yml
   publish:
-    needs: [mac, windows]
+    needs: [mac, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,17 +32,17 @@ jobs:
           VERSION="v$(python3 -c 'from codex_relay import __version__; print(__version__)')"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$VERSION" = "$GITHUB_REF_NAME"; fi
           cd packages
-          for target in macOS-arm64 Windows-x64; do
+          for target in macOS-arm64 Windows-x64 Linux-x64; do
             unzip -tq "CodexRelay-$target.zip"
             mv "CodexRelay-$target.zip" "CodexRelay-$VERSION-$target.zip"
           done
           sha256sum *.zip > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
-      - name: Publish both verified packages together
+      - name: Publish verified desktop packages
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
-            --title "Codex Relay $GITHUB_REF_NAME · macOS 与 Windows 双端版" \
+            --title "Codex Relay $GITHUB_REF_NAME · macOS · Windows · Linux" \
             --notes-file docs/RELEASE.md packages/*.zip packages/SHA256SUMS.txt

@@ -8,6 +8,7 @@ import socket
 import stat
 import struct
 import subprocess
+import sys
 import time
 import uuid
 from .timing import BoundedQueries
@@ -35,6 +36,11 @@ class ThreadUnavailable(ConnectionUnavailable):
 
 def check_version(app_path):
     path = Path(app_path)
+    if sys.platform.startswith('linux'):
+        from codex_relay.util import linux_codex_entrypoint
+        if linux_codex_entrypoint(path) is None:
+            raise AppError('Codex CLI unavailable')
+        return {'version': None, 'build': None}
     if os.name == 'nt':
         if path.name.lower() != 'codex.exe' or not path.is_file():
             raise AppError('找不到可识别的 Codex App')
@@ -61,7 +67,8 @@ def open_selected_thread(app_path, thread_id):
     if os.name == 'nt':
         os.startfile('codex://threads/' + target)
         return
-    subprocess.run(['/usr/bin/open', '-g', '-a', str(app_path), 'codex://threads/' + target],
+    opener = ['xdg-open'] if sys.platform.startswith('linux') else ['/usr/bin/open', '-g', '-a', str(app_path)]
+    subprocess.run([*opener, 'codex://threads/' + target],
                    check=True, timeout=5, stdin=subprocess.DEVNULL,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

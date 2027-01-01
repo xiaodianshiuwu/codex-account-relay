@@ -61,6 +61,7 @@
 "Codex CLI" = "Codex CLI";
 "Codex app-server 已就绪" = "Codex app-server is ready";
 "Codex 多账号接力：原会话恢复、上下文/推理状态继承、缓存与用量诊断。" = "Codex multi-account handoff: restore the original session, carry over context and reasoning state, and diagnose cache and quota usage.";
+"Codex 拒绝了操作，请检查原会话" = "Codex declined the action. Check the original chat.";
 "Codex 数据" = "Codex data";
 "Codex 数据目录：{path}" = "Codex data directory: {path}";
 "Codex 未运行" = "Codex is not running";
@@ -74,6 +75,7 @@
 "SSH 主机连接或原聊天会话已改变，请重新选择监控" = "SSH connection or original chat session changed; select monitoring again";
 "SSH 状态缺少可核验的主机或会话绑定" = "SSH state lacks a verifiable host or session binding";
 "SSH 聊天不允许直接输入，或缺少执行模型信息" = "SSH chat disallows direct input or lacks model information";
+"SSH 连接已变化，请重新选择会话" = "The SSH connection changed. Select the chat again.";
 "Thread ID" = "Thread ID";
 "Tkinter 不可用" = "Tkinter is unavailable";
 "Token 汇总: 输入 {input} · 缓存 Token {cached} ({ratio}%) · 输出 {output} · 推理 Token {reasoning} · 合计 {total} · {requests} 请求" = "Token totals: input {input} · Cached tokens {cached} ({ratio}%) · output {output} · Reasoning tokens {reasoning} · total {total} · {requests} requests";
@@ -122,8 +124,6 @@
 "不支持的认证模式：{mode}" = "Unsupported authentication mode: {mode}";
 "不能删除当前活动账号；请先切换到其他账号" = "The active account cannot be deleted; switch to another account first";
 "与 --use 搭配，显式允许退出/重启 ChatGPT" = "Used with --use to explicitly allow quitting/restarting ChatGPT";
-"中断已确认，但两分钟内未同步到终止状态" = "Interrupt acknowledged but termination was not visible within two minutes";
-"中断已确认，等待额度恢复" = "Interrupt confirmed; waiting for quota recovery";
 "中断操作结果未确认，请检查原聊天；不会自动重试" = "Interrupt result is unconfirmed; inspect the original chat; no automatic retry";
 "临时目录清理" = "Temp cleanup";
 "临时聊天不支持自动监控" = "Temporary chats cannot be monitored automatically";
@@ -141,6 +141,10 @@
 "仍可切换账号。额度恢复前，新请求可能失败。" = "You can still switch. New requests may fail until the quota resets.";
 "从 auth.json 文件导入账号" = "Import an account from an auth.json file";
 "仓库" = "Stored";
+"任务已中断，守护已停止" = "The task was interrupted. Monitoring stopped.";
+"任务已恢复，正在更新会话" = "Task resumed. Updating the chat.";
+"任务已暂停，正在等待额度恢复" = "Task paused. Waiting for quota to reset.";
+"任务恢复后会话已变化，请在 Codex 中查看进度" = "The chat changed after the task resumed. Check its progress in Codex.";
 "会备份 auth.json 和 state，再写入目标凭据。" = "auth.json and state are backed up before writing the target credentials.";
 "会话" = "Sessions";
 "会话 ID" = "Session ID";
@@ -150,9 +154,12 @@
 "会话: {id}  {title}" = "Session: {id}  {title}";
 "会话: {thread_id}" = "Session: {thread_id}";
 "会话信息" = "Session info";
+"会话已变化，请检查原会话后再继续" = "The chat changed. Check it before resuming.";
 "会话已归档：{id}，请先 unarchive" = "The session is archived: {id}; unarchive it first";
+"会话或设置已变化，请重新选择要守护的会话" = "The chat or its settings changed. Select the chat to monitor again.";
 "会话接力" = "Session handoff";
 "会话数据库" = "Session database";
+"会话状态已变化，稍后会重新检查" = "The chat status changed. Relay will check again shortly.";
 "会话记录内" = "In session records";
 "位置参数" = "Positional arguments";
 "使用 K / M / B 简写，例如 1.2M。" = "Use K / M / B abbreviations, for example 1.2M.";
@@ -251,6 +258,7 @@
 "剩余额度" = "Remaining quota";
 "剩余额度低于多少百分比时切换" = "Switch when remaining quota falls below this percentage.";
 "剩余额度低于该百分比时准备切换；0% 表示只在额度耗尽时切换。" = "Prepare to switch when remaining quota falls below this percentage; 0% means switch only when exhausted.";
+"剩余额度已降至暂停阈值，正在暂停任务" = "Remaining quota reached the pause threshold. Pausing the task.";
 "剩余额度阈值" = "Remaining quota threshold";
 "剩余额度阈值必须在 0 到 100 之间" = "The remaining quota threshold must be between 0 and 100.";
 "剩余额度阈值必须是数字" = "The remaining quota threshold must be a number.";
@@ -324,6 +332,9 @@
 "存在结果不确定的操作，请先检查原聊天；禁止自动重试" = "An operation has an uncertain result; inspect the original chat before retrying";
 "存在非窗口额度限制" = "A non-window quota restriction is active";
 "存在额外账户限制，需在 Codex 中检查" = "Additional account limits require inspection in Codex";
+"守护中" = "Monitoring";
+"守护已停止，请在 Codex 中查看任务进度" = "Monitoring stopped. Check the task in Codex.";
+"守护已离线" = "Monitor offline";
 "守护设置" = "Guard settings";
 "安全边界" = "Safety boundaries";
 "安全重启 ChatGPT App 并恢复会话" = "Safely restart the ChatGPT app and restore the session";
@@ -349,6 +360,7 @@
 "已保存" = "Saved";
 "已保存账号: {alias} · {email} [{plan}]" = "Account saved: {alias} · {email} [{plan}]";
 "已停止共享 app-server daemon：{note}" = "Stopped the shared app-server daemon: {note}";
+"已停止守护" = "Monitoring stopped";
 "已切换: {from} → {to} ({email})" = "Switched: {from} → {to} ({email})";
 "已切换到" = "Switched to";
 "已切换到 %@" = "Switched to %@";
@@ -379,6 +391,7 @@
 "已用时 %d 秒" = "Elapsed %d s";
 "已用额度达到多少百分比时切换（与 --remaining-threshold 二选一）" = "Switch when used quota reaches this percentage (mutually exclusive with --remaining-threshold).";
 "已禁止擅自{action} ChatGPT。只有在你明确确认后，才允许执行重启/退出；CLI 请加 --allow-chatgpt-restart，GUI 请在确认框勾选。" = "Refused to {action} ChatGPT without explicit confirmation. Only restart/quit after you confirm; add --allow-chatgpt-restart in the CLI, or tick the checkbox in the GUI.";
+"已结束" = "Finished";
 "已续跑 %d 次" = "Continued %d times";
 "已自动切换: {from} → {to}" = "Automatically switched: {from} → {to}";
 "已设置显示名称: {name}" = "Display name set: {name}";
@@ -389,7 +402,6 @@
 "并重启 ChatGPT？" = "and restart ChatGPT?";
 "建议将 ~/.codex-relay 设为 0700" = "Set ~/.codex-relay to mode 0700";
 "开始" = "Start";
-"开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。" = "The guard keeps running after Relay quits. Stopping cancels future actions. Weekly quota is display only; uncertain operations are never resent.";
 "开始守护" = "Start guard";
 "开始登录" = "Start sign-in";
 "开始诊断" = "Run diagnostics";
@@ -419,6 +431,7 @@
 "当前额度已耗尽" = "Current quota is exhausted";
 "当前：%@ · %@" = "Current: %@ · %@";
 "影响 Token、缓存和推理等大数字的显示方式；简写只改变展示，不改变统计数据。" = "Controls how large Token, cache, and reasoning numbers are shown. Compact mode only changes display, not statistics.";
+"待确认" = "Needs confirmation";
 "总 Token（输入 + 输出）" = "Total tokens (input + output)";
 "总缓存" = "Total cached";
 "恢复会话" = "Restore session";
@@ -490,8 +503,12 @@
 "无法启动 codex-relay：%@" = "Could not start codex-relay: %@";
 "无法打开图形界面（无桌面环境或缺少显示服务）：%@" = "Cannot open the graphical interface (no desktop environment or display service): %@";
 "无法执行命令：{command}（{error}）" = "Cannot execute the command: {command} ({error})";
+"无法确认任务状态，请在 Codex 中重新打开会话" = "Could not check the task status. Reopen the chat in Codex.";
+"无法获取任务进度，请检查网络和登录状态" = "Could not check task progress. Check your connection and make sure you are signed in.";
 "无法解析 codex-relay 输出：%@" = "Could not parse codex-relay output: %@";
 "无法识别的参数：{args}" = "Unrecognized arguments: {args}";
+"无法读取 Codex 返回的结果，请检查原会话" = "Could not read the result from Codex. Check the original chat.";
+"无法读取任务设置，请在 Codex 中重新打开会话" = "Could not read task settings. Reopen the chat in Codex.";
 "无法读取图片文件。" = "Could not read the image file.";
 "无法读取认证文件：{path}（{error}）" = "Cannot read the auth file: {path} ({error})";
 "无法转换为 PNG 图片。" = "Could not convert the image to PNG.";
@@ -509,6 +526,7 @@
 "暂无可显示的聊天" = "No chats to display";
 "暂无数据" = "No data";
 "暂时无法切换账号，以下聊天仍在运行或状态尚未确认：\n{detail}\n请等待这些聊天结束；需要续跑时，在切换确认页选择原聊天并勾选续跑。账号尚未更改。" = "Cannot switch accounts yet. These chats are running or their status is unconfirmed:\n{detail}\nWait for them to finish. To continue a chat, select it and enable continuation in the switch confirmation. The account has not changed.";
+"暂时无法获取任务进度，稍后会重试" = "Could not check task progress. Relay will try again shortly.";
 "暂未核验聊天持久性，请在 Codex 中打开原聊天后刷新" = "Persistence not verified; open the original chat in Codex and refresh";
 "暗色" = "Dark";
 "更换头像" = "Change avatar";
@@ -560,6 +578,7 @@
 "本地文件" = "Local file";
 "本地监控记录格式不兼容；请保留记录并检查，不会自动重试" = "Local monitor record is incompatible; retain it for inspection; no automatic retry";
 "本机" = "Local";
+"本次执行已结束" = "This run has finished.";
 "本轮已中断" = "Turn interrupted";
 "本轮正常结束，停止监控" = "Turn completed normally; monitoring stopped";
 "来源" = "Source";
@@ -587,7 +606,6 @@
 "桌面主进程" = "Desktop main process";
 "桌面内置 CLI 检查仅适用于 macOS；Windows/Linux 使用独立 codex CLI" = "The embedded CLI check only applies to macOS; Windows and Linux use a standalone Codex CLI";
 "桌面版 %@" = "Desktop %@";
-"桌面状态正在变化，中断请求未发送，稍后重新检查" = "Desktop state changed; interrupt not sent; checking again later";
 "桌面端已确认续跑，继续监控原聊天" = "Continuation confirmed; monitoring the original chat";
 "桌面端确认运行中" = "Confirmed running by desktop";
 "桌面进程" = "Desktop processes";
@@ -605,6 +623,7 @@
 "模式" = "Mode";
 "模式: {mode} · 耗时 {ms} ms" = "Mode: {mode} · took {ms} ms";
 "正在使用隔离的 CODEX_HOME 登录；不会触碰当前活动账号。" = "Signing in with an isolated CODEX_HOME; the active account is not touched.";
+"正在停止守护" = "Stopping monitoring";
 "正在刷新账号用量" = "Refreshing account quotas";
 "正在启动 ChatGPT App" = "Launching the ChatGPT app";
 "正在启动官方登录流程…" = "Starting the official sign-in flow…";
@@ -613,6 +632,7 @@
 "正在打开 ChatGPT" = "Opening ChatGPT";
 "正在执行" = "Running";
 "正在执行，小时额度高于暂停阈值" = "Running; hourly quota is above the pause threshold";
+"正在暂停" = "Pausing";
 "正在等待桌面界面就绪" = "Waiting for the desktop UI";
 "正在读取缓存与推理数据…" = "Reading cache and reasoning data…";
 "正常" = "OK";
@@ -670,7 +690,6 @@
 "登录超时（{seconds}s），未保存任何凭据" = "Sign-in timed out ({seconds}s); no credentials were saved";
 "登录输出" = "Sign-in output";
 "登录进行中…" = "Signing in…";
-"监控已取消，不再中断或发送续跑消息" = "Monitoring cancelled; no further interrupts or continuation messages";
 "目录" = "Directory";
 "目录: {cwd}" = "Directory: {cwd}";
 "目标会话：%@" = "Target session: %@";
@@ -686,10 +705,11 @@
 "立即刷新用量" = "Refresh usage now";
 "立即同步" = "Sync now";
 "等待 Codex 的目标继续执行" = "Waiting for Codex to continue the active goal";
+"等待两分钟后仍无法确认任务是否已暂停，请检查原会话" = "After two minutes, Relay still cannot confirm that the task paused. Check the chat.";
+"等待中" = "Waiting";
 "等待原聊天加载完成" = "Waiting for the original chat to load";
 "等待小时额度恢复；最多 60 秒重读额度，持续检查原聊天" = "Waiting for hourly quota recovery; rereading quota within 60 seconds and checking the original chat";
 "等待期间终止原因改变，不再自动续跑" = "Termination reason changed while waiting; no automatic continuation";
-"等待期间聊天轮次或执行设置改变，请重新选择监控" = "Turn or execution settings changed while waiting; select monitoring again";
 "等待桌面端状态同步" = "Waiting for desktop state synchronization";
 "等待桌面端确认中断状态" = "Waiting for the desktop interrupt state";
 "简体中文" = "简体中文";
@@ -702,18 +722,13 @@
 "繁體中文" = "繁體中文";
 "结果: {failures} 个失败 · {warnings} 个警告 · {state}" = "Result: {failures} failed · {warnings} warnings · {state}";
 "继续" = "Continue";
-"续跑前状态改变，消息未发送，请检查原聊天" = "State changed before continuation; message not sent";
-"续跑后服务器再次拒绝额度，小时数据未能解释此限制；请检查原聊天，不会循环发送" = "Service rejected quota again after continuation; inspect the original chat; no repeated sends";
 "续跑命令超时秒数" = "Continuation command timeout in seconds.";
 "续跑失败（退出码 {code}）：{detail}" = "Continuation failed (exit code {code}): {detail}";
 "续跑失败：{error}" = "Continuation failed: {error}";
-"续跑已确认，等待新轮次同步" = "Continuation confirmed; waiting for the new turn";
 "续跑提示词" = "Continuation prompt";
-"续跑操作结果未确认，请检查原聊天；不会自动重发" = "Continuation result is unconfirmed; inspect the original chat; no automatic resend";
 "续跑文字不能为空，不能包含空字符" = "Continuation text must be nonempty and contain no NUL";
 "续跑次数已用完，停止监控；没有中断当前工作" = "Configured continuation count reached; monitoring stopped without interrupting current work";
 "续跑目标聊天" = "Continuation target chat";
-"续跑确认与桌面端最新轮次不匹配，请检查原聊天" = "Continuation receipt differs from the latest desktop turn";
 "缓存" = "Cached";
 "缓存 Token" = "Cached tokens";
 "缓存与推理分析" = "Cache & reasoning analysis";
@@ -751,7 +766,6 @@
 "自动续跑设置已保存" = "Auto-continue settings saved.";
 "自动续跑设置已变更，取消本次切换" = "Auto-continue settings changed; cancelling this switch.";
 "自定义名称会保存在账号仓库中，刷新和切换后仍会保留。" = "Custom names are saved in the account store and survive refresh and switching.";
-"被监控轮次已正常结束，不再续跑" = "Monitored turn completed normally; no continuation";
 "要恢复的会话 ID，或 last/none" = "Session ID to restore, or last/none";
 "要求：0 ≤ 停止阈值 < 恢复阈值 ≤ 100" = "Required: 0 ≤ pause threshold < recovery threshold ≤ 100";
 "覆盖 {path}? [y/N] " = "Overwrite {path}? [y/N] ";
@@ -788,6 +802,8 @@
 "请使用纯 CLI：codex-relay status / list / sessions / usage / switch" = "Use the CLI instead: codex-relay status / list / sessions / usage / switch";
 "请先在 ChatGPT/Codex 中登录，或添加账号。" = "Sign in to ChatGPT/Codex first, or add an account.";
 "请先在 Codex 中打开目标聊天；开始后会检查原轮次、模型、目录和权限。" = "Open the target chat in Codex first. The guard checks its turn, model, directory and permissions.";
+"请在 Codex 中确认任务是否已恢复" = "Check Codex to see if the task resumed.";
+"请在 Codex 中确认任务是否已暂停" = "Check Codex to see if the task paused.";
 "请提供账号别名" = "Please provide an account alias";
 "请求" = "Requests";
 "请输入一个容易辨认的账号名称。" = "Enter a name that is easy to recognize.";
@@ -825,7 +841,6 @@
 "跟随系统" = "System";
 "跨平台客户端设置会保存在 ~/.codex-relay/portable-ui.json。" = "Cross-platform client settings are stored in ~/.codex-relay/portable-ui.json.";
 "轮次与运行状态尚未同步，暂不操作" = "Turn and runtime states are not synchronized; no action taken";
-"轮次由用户或其他来源停止，不会自动重启" = "Turn stopped by the user or another source; no automatic restart";
 "轮次（最后 12 轮）:" = "Turns (last 12):";
 "辅助进程" = "Helper process";
 "输入" = "Input";
@@ -845,9 +860,10 @@
 "还没有账号" = "No accounts yet";
 "这条会话可能没有可读取的会话记录，或统计文件已被清理。" = "This session may have no readable record, or its statistics were cleaned up.";
 "进程控制 / 确认" = "Process control / confirm";
-"连接暂不可用，等待 Codex 或网络恢复；不会发送消息" = "Connection unavailable; waiting for Codex or network recovery; no message sent";
+"连接已断开，正在等待重新连接 Codex" = "Connection lost. Waiting to reconnect to Codex.";
 "退出" = "quit";
 "退出 Codex Relay" = "Quit Codex Relay";
+"退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。" = "Quota Guard keeps running after you quit Relay. Stopping it leaves active tasks running. Weekly quota is shown for reference.";
 "选择一个会话" = "Choose a session";
 "选择一个账号" = "Choose an account";
 "选择一张图片作为 %@ 的头像" = "Choose an image for %@'s avatar";
@@ -893,6 +909,7 @@
 "预计下一轮" = "Estimated next window";
 "预计耗时" = "Estimated time";
 "额度" = "Quota";
+"额度仍然不足，请在 Codex 中查看使用限制" = "Quota is still unavailable. Check your usage limits in Codex.";
 "额度同步" = "Quota sync";
 "额度同步失败：%@" = "Quota sync failed: %@";
 "额度响应不是可识别的数据" = "Unrecognized quota response";
@@ -901,7 +918,6 @@
 "额度显示" = "Quota display";
 "额度耗尽" = "Quota exhausted";
 "额度耗尽，等待账户额度恢复" = "Quota exhausted; waiting for recovery";
-"额度达到阈值，准备中断当前轮次" = "Quota reached threshold; preparing to interrupt this turn";
 "额度阈值自动接力（可 --once 用于 turn 边界）" = "Automatic quota-threshold handoff (use --once at turn boundaries)";
 "首缓存" = "First cached";
 "首请求输入增量: {delta} tokens" = "First-request input increase: {delta} tokens";

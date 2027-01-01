@@ -36,7 +36,7 @@ class Engine:
         if any(a.get('status') == 'intent' for a in self.store.data['attempts'].values()):
             return self.end('uncertain', '上次操作结果未确认，请检查原聊天；不会自动重试')
         if not self.store.live():
-            return self.end('stopped', '监控已取消，不再中断或发送续跑消息')
+            return self.end('stopped', '已停止守护')
         tid = self.store.thread_id
         try:
             with self.desktop_factory() as app:
@@ -65,12 +65,12 @@ class Engine:
                         if receipt.get('status') != 'confirmed' or receipt.get('resultId') != paused['turnId']:
                             return self.end('attention', '缺少匹配的中断确认，不能认定这轮由本工具暂停')
                     if t.turn_id != paused['turnId'] or identity(state) != paused['identity']:
-                        return self.end('attention', '等待期间聊天轮次或执行设置改变，请重新选择监控')
+                        return self.end('attention', '会话或设置已变化，请重新选择要守护的会话')
                     if t.kind == 'finished' or t.kind == 'goal_wait':
-                        return self.end('finished', '被监控轮次已正常结束，不再续跑')
+                        return self.end('finished', '本次执行已结束')
                     if t.kind == 'running':
                         if self.clock() - paused['at'] > 120:
-                            return self.end('attention', '中断已确认，但两分钟内未同步到终止状态')
+                            return self.end('attention', '等待两分钟后仍无法确认任务是否已暂停，请检查原会话')
                         return self.update('等待桌面端确认中断状态')
                     expected = 'interrupted' if paused['cause'] == 'threshold' else 'quota_error'
                     if t.kind != expected:
@@ -103,24 +103,24 @@ class Engine:
                         return True
                     except NotDispatched:
                         self.store.data['attempts'][key]['status'] = 'not_sent'
-                        return self.end('attention', '续跑前状态改变，消息未发送，请检查原聊天')
+                        return self.end('attention', '会话已变化，请检查原会话后再继续')
                     except Exception as exc:
                         self.store.save(lastError=diagnostic(exc, 'resume/confirmation'))
-                        return self.end('uncertain', '续跑操作结果未确认，请检查原聊天；不会自动重发')
+                        return self.end('uncertain', '请在 Codex 中确认任务是否已恢复')
 
                 # Allow acknowledged turn/start to become visible in the snapshot.
                 last_resumed = self.store.data.get('lastResumedTurn')
                 if last_resumed and t.turn_id != last_resumed and self.clock() < self.store.data.get('graceUntil', 0):
-                    return self.update('续跑已确认，等待新轮次同步')
+                    return self.update('任务已恢复，正在更新会话')
                 if last_resumed and t.turn_id != last_resumed:
-                    return self.end('attention', '续跑确认与桌面端最新轮次不匹配，请检查原聊天')
+                    return self.end('attention', '任务恢复后会话已变化，请在 Codex 中查看进度')
                 if last_resumed:
                     self.store.data.pop('lastResumedTurn', None)
                     self.store.data.pop('graceUntil', None)
                 if t.kind == 'finished':
                     return self.end('finished', t.reason)
                 if t.kind == 'interrupted':
-                    return self.end('stopped', '轮次由用户或其他来源停止，不会自动重启')
+                    return self.end('stopped', '任务已中断，守护已停止')
                 if t.kind == 'goal_wait':
                     return self.update(t.reason)
                 if t.kind == 'quota_error':
@@ -128,7 +128,7 @@ class Engine:
                         q = self.quota()
                         self.store.data['windows'] = q.windows
                         if q.ready:
-                            return self.end('attention', '续跑后服务器再次拒绝额度，小时数据未能解释此限制；请检查原聊天，不会循环发送')
+                            return self.end('attention', '额度仍然不足，请在 Codex 中查看使用限制')
                     self.store.save(paused={'turnId': t.turn_id, 'identity': identity(state),
                                             'cause': 'quota_error', 'at': self.clock()},
                                     phase='waiting', reason='额度耗尽，等待账户额度恢复')
@@ -143,7 +143,7 @@ class Engine:
                 baseline = identity(state)
                 self.store.save(paused={'turnId': t.turn_id, 'identity': baseline,
                                         'cause': 'threshold', 'at': self.clock()},
-                                phase='interrupting', reason='额度达到阈值，准备中断当前轮次')
+                                phase='interrupting', reason='剩余额度已降至暂停阈值，正在暂停任务')
                 key = self.store.claim('interrupt', t.turn_id, str(uuid.uuid4()))
                 try:
                     result = app.interrupt(tid, t.turn_id,
@@ -151,18 +151,18 @@ class Engine:
                                        self.task(fresh).turn_id == t.turn_id and identity(fresh) == baseline),
                         self.store.live)
                     self.store.data['attempts'][key].update(status='confirmed', resultId=result)
-                    self.store.save(phase='waiting', reason='中断已确认，等待额度恢复')
+                    self.store.save(phase='waiting', reason='任务已暂停，正在等待额度恢复')
                     self.next_quota_check = 0
                     return True
                 except NotDispatched:
                     self.store.data['attempts'][key]['status'] = 'not_sent'
                     # No request was written. Never label someone else's interruption as our own.
-                    self.store.save(paused=None, phase='watching', reason='桌面状态正在变化，中断请求未发送，稍后重新检查')
+                    self.store.save(paused=None, phase='watching', reason='会话状态已变化，稍后会重新检查')
                     return self.store.live()
                 except Exception as exc:
                     self.store.save(lastError=diagnostic(exc, 'interrupt/confirmation'))
                     return self.end('uncertain', '中断操作结果未确认，请检查原聊天；不会自动重试')
         except (ConnectionUnavailable, ConnectionError, FileNotFoundError, TimeoutError):
-            return self.update('连接暂不可用，等待 Codex 或网络恢复；不会发送消息')
+            return self.update('连接已断开，正在等待重新连接 Codex')
         except AppError as exc:
             return self.end('attention', str(exc))

@@ -11,6 +11,7 @@ import plistlib
 import signal
 import socket
 import stat
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -229,14 +230,29 @@ class InstallerSmokeTests(unittest.TestCase):
             relay_home = Path(tmp) / "relay"
             codex_home = Path(tmp) / "codex"
             codex_home.mkdir()
+            # Stage a complete release package: install.sh requires the
+            # bundled runtime and GUI binary, so point runtime at the
+            # test interpreter and add dummy GUI binaries.
+            stage = Path(tmp) / "package"
+            for name in ("codex_relay", "desktop_guard", "i18n"):
+                shutil.copytree(root / name, stage / name,
+                                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            shutil.copy2(root / "install.sh", stage / "install.sh")
+            runtime = stage / "runtime" / "bin"
+            runtime.mkdir(parents=True)
+            os.symlink(sys.executable, runtime / "python3.14")
+            for gui in ("codex-relay-gui", "codex-auto-resume-gui"):
+                gui_path = stage / gui
+                gui_path.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                gui_path.chmod(0o755)
             env = dict(
                 os.environ,
                 CODEX_RELAY_SHARE=str(share),
                 CODEX_RELAY_BIN_DIR=str(bin_dir),
-                CODEX_RELAY_PYTHON=sys.executable,
             )
+            env.pop("CODEX_RELAY_PYTHON", None)
             install = subprocess.run(
-                ["/bin/sh", str(root / "install.sh")],
+                ["/bin/sh", str(stage / "install.sh")],
                 env=env,
                 capture_output=True,
                 text=True,
@@ -274,6 +290,29 @@ class InstallerSmokeTests(unittest.TestCase):
             )
             self.assertEqual(guard_status.returncode, 0, guard_status.stderr + guard_status.stdout)
             self.assertEqual(json.loads(guard_status.stdout), [])
+            self.assertTrue(any(p.name.endswith("-gui") and p.is_file() for p in bin_dir.iterdir()))
+
+    def test_install_sh_rejects_incomplete_package_without_touching_install(self) -> None:
+        if sys.platform == "win32":
+            self.skipTest("POSIX installer smoke test")
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            share = Path(tmp) / "share"
+            bin_dir = Path(tmp) / "bin"
+            marker = share / "runtime" / "bin" / "python3.14"
+            marker.parent.mkdir(parents=True)
+            marker.write_text("existing\n", encoding="utf-8")
+            stage = Path(tmp) / "package"
+            stage.mkdir()
+            shutil.copy2(root / "install.sh", stage / "install.sh")
+            env = dict(os.environ, CODEX_RELAY_SHARE=str(share), CODEX_RELAY_BIN_DIR=str(bin_dir))
+            env.pop("CODEX_RELAY_PYTHON", None)
+            result = subprocess.run(
+                ["/bin/sh", str(stage / "install.sh")],
+                env=env, capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "existing\n")
 
 
 class LockScopeAndUsageTests(unittest.TestCase):

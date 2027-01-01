@@ -102,10 +102,17 @@ class RemoteReadOnlyServer(ReadOnlyServer):
         self.host = host
         self.initialization = None
 
+    def command(self):
+        return ssh_command(self.host)
+
+    def process_env(self):
+        return None
+
     def __enter__(self):
         self.deadline()
-        self.process = subprocess.Popen(ssh_command(self.host), stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(self.command(), stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                        env=self.process_env(),
                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         if os.name == 'nt':
             from .windows import StdoutSelector
@@ -229,3 +236,16 @@ class RemoteReadOnlyServer(ReadOnlyServer):
                     raise RuntimeError('SSH 返回了非对象响应')
                 return result
     METHODS = ReadOnlyServer.METHODS | {'thread/turns/list', 'thread/goal/get', 'thread/queue/list'}
+
+
+class LocalReadOnlyServer(RemoteReadOnlyServer):
+    """Local daemon view through `codex app-server proxy` (no SSH)."""
+    def __init__(self, binary, home, timeout=15):
+        RemoteReadOnlyServer.__init__(self, {'id': 'local'}, timeout)
+        self.binary, self.home = str(binary), str(home)
+
+    def command(self):
+        return [self.binary, 'app-server', 'proxy']
+
+    def process_env(self):
+        return dict(os.environ, CODEX_HOME=self.home)

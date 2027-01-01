@@ -168,7 +168,7 @@ struct GuardView: View {
                         }
                     }
                 }
-                Text(L10n.text("开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。"))
+                Text(L10n.text("退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。"))
                     .font(.caption).foregroundStyle(RelayTheme.textMuted)
             }.padding(24)
         }

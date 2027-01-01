@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import io
 import json
+import subprocess
 import sys
 import uuid
 
@@ -41,6 +42,14 @@ def dispatch(data):
     lang = data.get("lang", "zh-Hans")
     def call(*args):
         return invoke(op, list(args), lang)
+
+    if sys.platform.startswith("linux") and (
+        (op == "switch" and data.get("desktop") and data.get("confirmed") is True)
+        or (op == "auto" and load_auto_settings()["enabled"])
+    ):
+        from .codex_env import discover_desktop
+        if not discover_desktop().installed:
+            raise RelayError(Translator(lang).t("未找到 ChatGPT/Codex 桌面 App"))
 
     if op == "boot":
         return {"dict": {lang: Translator(lang).messages for lang in ("zh-Hans", "zh-Hant", "ja", "en")},
@@ -95,7 +104,13 @@ def dispatch(data):
     if op in ("doctor", "activity"):
         return call(op)
     if op == "sessions":
-        return call("sessions", "--limit", "0")
+        result = call("sessions", "--limit", "0")
+        if sys.platform.startswith("linux"):
+            # WebKitGTK sizes the native popup from the longest option.
+            for thread in result["threads"]:
+                title = " ".join(thread["title"].split())
+                thread["title"] = title if len(title) <= 128 else title[:125].rstrip() + "..."
+        return result
     if op == "inspect":
         return call("inspect", "--", str(uuid.UUID(data["thread"])))
     if op == "label":
@@ -115,11 +130,12 @@ def dispatch(data):
             return call("guard", "--host", data["host"], "background" if op == "guard-start" else "stop", thread)
         if op == "restart":
             return call("restart", "--allow-chatgpt-restart", "--thread=" + thread)
-        if op == "folder":
-            os.startfile(relay_home())
-            return True
-        if op == "docs":
-            os.startfile("https://github.com/xiaodianshiuwu/codex-account-relay#readme")
+        if op in ("folder", "docs"):
+            target = str(relay_home()) if op == "folder" else "https://github.com/xiaodianshiuwu/codex-account-relay#readme"
+            if sys.platform == "win32":
+                os.startfile(target)
+            else:
+                subprocess.run(["xdg-open", target], check=True, timeout=10, capture_output=True)
             return True
         if op == "open" and thread != "none":
             return call("resume", "--desktop", "--allow-chatgpt-restart", "--", thread)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,105 @@ from codex_relay.util import RelayError
 
 
 class PlatformTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop")
+    def test_chatgpt_share_starts_daemon_before_chatgpt(self):
+        launcher = Path(__file__).resolve().parents[1] / "linux/chatgpt-share"
+        with tempfile.TemporaryDirectory() as tmp, socket.socket(socket.AF_UNIX) as server:
+            home = Path(tmp)
+            cli = home / ".local/bin/codex"
+            cli.parent.mkdir(parents=True)
+            cli.write_text('#!/bin/sh\necho "$@"\n')
+            app = home / "ChatGPT Test"
+            app.write_text('#!/bin/sh\necho "$CODEX_APP_SERVER_USE_LOCAL_DAEMON" "$CODEX_APP_SERVER_WS_URL" "$1"\n')
+            for path in (cli, app):
+                path.chmod(0o755)
+            endpoint = home / ".codex/app-server-control/app-server-control.sock"
+            endpoint.parent.mkdir(parents=True)
+            server.bind(str(endpoint))
+            result = subprocess.run([launcher, "test argument"], capture_output=True, text=True, check=True,
+                                    env={"HOME": tmp, "CHATGPT_BIN": str(app), "PATH": "/usr/bin:/bin"})
+            self.assertEqual(result.stdout.splitlines(),
+                             ["app-server daemon start", f"1 ws+unix://localhost{endpoint}:/rpc test argument"])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop")
+    def test_linux_official_installer_layout_without_desktop(self):
+        from codex_relay.guard_cli import default_app
+        from codex_relay.windows_bridge import dispatch
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"HOME": tmp, "PATH": ""}, clear=True):
+            root = Path(tmp)
+            for custom in (False, True):
+                home = root / ("custom-home" if custom else ".codex")
+                install = root / ("custom-bin" if custom else ".local/bin")
+                if custom:
+                    os.environ.update(CODEX_HOME=str(home), CODEX_INSTALL_DIR=str(install))
+                bundle = home / "packages/standalone"
+                release = bundle / "releases/test"
+                release.mkdir(parents=True)
+                (bundle / "current").symlink_to(release)
+                binary = release / ("codex" if custom else "bin/codex")
+                binary.parent.mkdir(exist_ok=True)
+                binary.touch(mode=0o755)
+                install.mkdir(parents=True)
+                link = install / "codex"
+                link.symlink_to(bundle / "current" / binary.relative_to(release))
+                with patch.object(codex_env, "_desktop_candidates", return_value=[]):
+                    self.assertEqual(default_app(), link)
+                    self.assertFalse(codex_env.discover_desktop().installed)
+                    with self.assertRaises(RelayError), patch("codex_relay.windows_bridge.invoke") as invoke:
+                        dispatch(dict(op="switch", confirmed=True, desktop=True, alias="work"))
+                    invoke.assert_not_called()
+                link.unlink()
+                self.assertEqual(default_app().resolve(), binary)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop")
+    def test_linux_standalone_and_guard(self):
+        from codex_relay.guard_cli import binary_for, default_app
+        from desktop_guard.desktop import check_version, open_selected_thread, AppError
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"HOME": tmp}, clear=True):
+            root = Path(tmp)
+            bundle = root / ".codex/packages/standalone"
+            binary = bundle / "current/bin/codex"
+            binary.parent.mkdir(parents=True)
+            binary.touch(mode=0o755)
+            embedded = root / "chatgpt/resources/codex"
+            embedded.parent.mkdir(parents=True)
+            embedded.touch(mode=0o755)
+            link = root / "codex"
+            link.symlink_to(embedded)
+            os.environ["PATH"] = tmp
+            self.assertEqual(default_app(), binary)
+            self.assertEqual(binary_for(bundle), binary)
+            self.assertEqual(binary_for(default_app()), binary)
+            with self.assertRaises(AppError):
+                check_version(link)
+            with self.assertRaises(AppError):
+                check_version(root / "chatgpt")
+            tid = "11111111-1111-4111-8111-111111111111"
+            with patch("subprocess.run") as run:
+                open_selected_thread(bundle, tid)
+            self.assertEqual(run.call_args.args[0], ["xdg-open", "codex://threads/" + tid])
+            binary.chmod(0o644)
+            self.assertIsNone(util.which_codex())
+            other = root / "other/codex"
+            other.parent.mkdir()
+            other.touch(mode=0o755)
+            os.environ["PATH"] += os.pathsep + str(other.parent)
+            self.assertEqual(default_app(), other)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux desktop")
+    def test_linux_desktop_owns_only_its_child_server(self):
+        rows = [(10, 1, "/usr/lib/chatgpt/ChatGPT"),
+                (11, 10, "/usr/lib/chatgpt/ChatGPT --type=renderer"),
+                (12, 10, "/usr/lib/chatgpt/resources/codex app-server"),
+                (13, 1, "/usr/lib/chatgpt/resources/codex app-server"),
+                (14, 13, "/home/me/.codex/packages/standalone/current/bin/codex-code-mode-host"),
+                (15, 13, "/home/me/.local/bin/codex exec-server")]
+        listing = "".join(f"{pid} {parent} Mon Dec  7 01:02:03 2026 {cmd}\n" for pid, parent, cmd in rows)
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, listing)):
+            self.assertEqual([p.role for p in codex_env.process_table()],
+                             ["desktop-main", "desktop-helper", "desktop-app-server", "cli-app-server", "cli", "cli"])
+
     def test_process_roles_accept_windows_and_posix_paths(self) -> None:
         self.assertEqual(
             codex_env._role_for_command(r"C:\Program Files\ChatGPT\ChatGPT.exe --background"),

@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Optional
 
-from .config import configured_codex_binary
+from .config import configured_codex_binary, relay_codex_home
 
 
 class RelayError(RuntimeError):
@@ -194,6 +194,19 @@ def looks_like_jwt(value: str) -> bool:
     return bool(re.match(r"^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}$", value))
 
 
+def linux_codex_entrypoint(path: Path) -> Optional[Path]:
+    if path.is_dir():
+        if path.name == "standalone":
+            path = path / "current"
+        path = path / "bin/codex" if (path / "bin/codex").is_file() else path / "codex"
+    if path.name != "codex" or not path.is_file() or not os.access(path, os.X_OK):
+        return None
+    parent = path.resolve().parent
+    if parent.name.lower() == "resources" and parent.parent.name.lower() in ("chatgpt", "codex"):
+        return None
+    return path
+
+
 def which_codex() -> Optional[str]:
     explicit = os.environ.get("CODEX_RELAY_CODEX")
     if explicit and Path(explicit).exists():
@@ -201,6 +214,18 @@ def which_codex() -> Optional[str]:
     configured = configured_codex_binary()
     if configured and Path(configured).expanduser().exists():
         return str(Path(configured).expanduser())
+    if sys.platform.startswith("linux"):
+        home = relay_codex_home()
+        install = Path(os.environ.get("CODEX_INSTALL_DIR") or Path.home() / ".local/bin").expanduser()
+        for path in (install / "codex", home / "packages/standalone/current", home / "bin/codex"):
+            binary = linux_codex_entrypoint(path)
+            if binary:
+                return str(binary)
+        for directory in os.get_exec_path():
+            found = shutil.which("codex", path=directory)
+            if found and linux_codex_entrypoint(Path(found)):
+                return found
+        return None
     found = shutil.which("codex")
     if found:
         return found

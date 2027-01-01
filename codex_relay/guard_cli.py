@@ -18,7 +18,7 @@ from desktop_guard.engine import Engine
 from desktop_guard.policy import task, quota
 from desktop_guard.rpc import ReadOnlyServer
 from desktop_guard.remote import hosts, selected_host, RemoteReadOnlyServer, daemon_version, connection_key
-from desktop_guard.remote_control import RemoteController
+from desktop_guard.remote_control import LocalController, RemoteController
 from desktop_guard.store import Store, statuses, running
 from desktop_guard.diagnostics import diagnostic
 from desktop_guard import settings
@@ -46,10 +46,14 @@ def child_environment():
 def default_state_dir():
     return Path(os.environ.get('CODEX_RELAY_GUARD_HOME') or
                 (str(Path(os.environ['CODEX_RELAY_HOME']) / 'guard') if os.environ.get('CODEX_RELAY_HOME') else
-                 str(Path.home() / ('.codex-relay/guard' if os.name == 'nt' else 'Library/Application Support/CodexDesktopGuard'))))
+                 str(Path.home() / ('.codex-relay/guard' if sys.platform != 'darwin' else 'Library/Application Support/CodexDesktopGuard'))))
 
 
 def default_app():
+    if sys.platform.startswith('linux'):
+        from .util import which_codex
+        from .config import relay_codex_home
+        return Path(which_codex() or relay_codex_home() / 'packages/standalone/current/bin/codex')
     from .codex_env import discover_desktop
     return discover_desktop().path or Path('/Applications/ChatGPT.app')
 
@@ -81,6 +85,12 @@ def uuid_arg(value):
 
 
 def binary_for(app):
+    if sys.platform.startswith('linux'):
+        from .util import linux_codex_entrypoint
+        binary = linux_codex_entrypoint(app)
+        if binary is None:
+            raise RuntimeError('Codex CLI unavailable')
+        return binary
     if os.name == 'nt':
         from .util import which_codex
         binary = which_codex()
@@ -111,9 +121,16 @@ def local_metadata(args, thread_id, budget):
         return rpc.query('thread/read', {'threadId': thread_id, 'includeTurns': False}).get('thread')
 
 
+def linux_desktop(args, timeout=15, keep_alive=False):
+    """Linux local control through the existing app-server daemon via proxy."""
+    return LocalController(binary_for(args.app), args.home, timeout=timeout, keep_alive=keep_alive)
+
+
 def desktop(args):
     if getattr(args, 'host', 'local') != 'local':
         return RemoteController(selected_host(args.home, args.host), expected_key=getattr(args, 'connection_key', None))
+    if sys.platform.startswith('linux'):
+        return linux_desktop(args)
     return Desktop(args.home, str(args.app), metadata_reader=lambda tid, budget: local_metadata(args, tid, budget))
 
 
@@ -181,7 +198,7 @@ def preview(args):
             if checked['kind'] in ('blocked', 'finished', 'interrupted'):
                 return
         except (ConnectionError, FileNotFoundError, TimeoutError):
-            print('等待原聊天或网络连接恢复', flush=True)
+            print('连接已断开，正在等待重新连接 Codex', flush=True)
         time.sleep(args.interval)
 
 
@@ -193,7 +210,7 @@ def watch(args):
         args.connection_key = args.connection_key or connection_key(selected_host(args.home, args.host))
     store = Store(args.state_dir, args.thread_id, args.host)
     store.acquire()
-    remote_client = None
+    client = None
     cancelled = False
     def cancel(*unused):
         nonlocal cancelled
@@ -206,9 +223,12 @@ def watch(args):
         store.begin(getattr(args, 'requested_at_ns', REQUEST_TIME_NS))
         factory = lambda: desktop(args)
         if args.host != 'local':
-            remote_client = RemoteController(selected_host(args.home, args.host),
+            client = RemoteController(selected_host(args.home, args.host),
                 expected_key=args.connection_key, keep_alive=True)
-            factory = lambda: remote_client
+            factory = lambda: client
+        elif sys.platform.startswith('linux'):
+            client = linux_desktop(args, keep_alive=True)
+            factory = lambda: client
         engine = Engine(store, factory,
                         lambda: read_quota(args), args.threshold, args.resume_remaining,
                         args.limit_id, args.max_resumes, continuation=getattr(args, 'continuation', settings.DEFAULT_MESSAGE))
@@ -226,10 +246,10 @@ def watch(args):
                 errors += 1
                 store.save(lastError=diagnostic(exc, 'watch/read'))
                 if errors >= 3:
-                    store.end('attention', '连续三次状态读取失败，请检查登录、网络和本地记录')
+                    store.end('attention', '无法获取任务进度，请检查网络和登录状态')
                     active = False
                 else:
-                    store.save(reason='状态读取失败，稍后重查；不会续跑')
+                    store.save(reason='暂时无法获取任务进度，稍后会重试')
                     active = True
             result = {k: store.data.get(k) for k in ('phase', 'reason', 'resumeCount', 'nextQuotaCheck', 'windows')}
             if result != previous:
@@ -246,10 +266,10 @@ def watch(args):
         if cancelled or store.cancel_path.exists():
             uncertain = any(a.get('status') == 'intent' for a in store.data['attempts'].values())
             store.end('uncertain' if uncertain else 'stopped',
-                      '监控已取消；已有操作回执未确认，不会重发' if uncertain else '监控已取消；已被接受的操作无法撤回')
+                      '守护已停止，请在 Codex 中查看任务进度' if uncertain else '已停止守护')
     finally:
-        if remote_client is not None:
-            remote_client.close()
+        if client is not None:
+            client.close()
         store.close()
 
 
@@ -477,8 +497,8 @@ def gui_snapshot(args):
     with ThreadPoolExecutor(max_workers=min(4, len(inventory))) as pool:
         snapshots = list(pool.map(lambda h: host_snapshot(args, h, deadline), inventory))
     try:
-        ipc = Desktop(args.home, str(args.app), timeout=3)
-        with ipc.bounded(max(0, deadline - time.monotonic())), ipc:
+        control = linux_desktop(args, timeout=3) if sys.platform.startswith('linux') else Desktop(args.home, str(args.app), timeout=3)
+        with control.bounded(max(0, deadline - time.monotonic())), control:
             snapshots[0]['controlConnected'] = True
     except Exception:
         snapshots[0]['controlConnected'] = False
@@ -557,7 +577,8 @@ def parser():
 def main(argv=None):
     p = parser()
     args = p.parse_args(argv)
-    args.app, args.home, args.state_dir = (x.expanduser().resolve() for x in (args.app, args.home, args.state_dir))
+    args.app = args.app.expanduser().absolute() if sys.platform.startswith('linux') else args.app.expanduser().resolve()
+    args.home, args.state_dir = (x.expanduser().resolve() for x in (args.home, args.state_dir))
     if args.command in ('watch', 'background', 'interactive'):
         config = settings.validate(json.loads(args.config_file.read_text(encoding='utf-8'))) if args.config_file else settings.load(args.state_dir)
         for arg, key in (('threshold', 'threshold'), ('resume_remaining', 'resumeRemaining'), ('interval', 'interval')):

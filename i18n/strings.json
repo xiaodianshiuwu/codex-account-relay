@@ -329,17 +329,17 @@
     "zh-Hans": "不可用",
     "zh-Hant": "無法使用"
   },
-  "中断已确认，但两分钟内未同步到终止状态": {
-    "en": "Interrupt acknowledged but termination was not visible within two minutes",
-    "ja": "中断の応答後、2 分以内に終了状態を確認できませんでした",
-    "zh-Hans": "中断已确认，但两分钟内未同步到终止状态",
-    "zh-Hant": "中斷已確認，但兩分鐘內未同步到終止狀態"
+  "等待两分钟后仍无法确认任务是否已暂停，请检查原会话": {
+    "en": "After two minutes, Relay still cannot confirm that the task paused. Check the chat.",
+    "ja": "2 分経過しても一時停止を確認できません。元のチャットを確認してください。",
+    "zh-Hans": "等待两分钟后仍无法确认任务是否已暂停，请检查原会话",
+    "zh-Hant": "等候兩分鐘後仍無法確認工作是否已暫停，請檢查原會話"
   },
-  "中断已确认，等待额度恢复": {
-    "en": "Interrupt confirmed; waiting for quota recovery",
-    "ja": "中断を確認しました。利用枠の回復を待ちます",
-    "zh-Hans": "中断已确认，等待额度恢复",
-    "zh-Hant": "中斷已確認，等待額度恢復"
+  "任务已暂停，正在等待额度恢复": {
+    "en": "Task paused. Waiting for quota to reset.",
+    "ja": "タスクを一時停止しました。利用枠の回復を待っています。",
+    "zh-Hans": "任务已暂停，正在等待额度恢复",
+    "zh-Hant": "工作已暫停，正在等待額度恢復"
   },
   "中断操作结果未确认，请检查原聊天；不会自动重试": {
     "en": "Interrupt result is unconfirmed; inspect the original chat; no automatic retry",
@@ -1295,11 +1295,11 @@
     "zh-Hans": "并重启 ChatGPT？",
     "zh-Hant": "並重新啟動 ChatGPT？"
   },
-  "开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。": {
-    "en": "The guard keeps running after Relay quits. Stopping cancels future actions. Weekly quota is display only; uncertain operations are never resent.",
-    "ja": "Relay 終了後もバックグラウンドで動作します。停止は以後の操作を取り消します。週枠は表示のみ。不確定な操作は再送しません。",
-    "zh-Hans": "开始后在后台运行，退出 Relay 也会继续；停止守护仅取消后续操作。周额度只显示；未知回执不会自动重发。",
-    "zh-Hant": "開始後在背景執行，退出 Relay 也會繼續；停止守護僅取消後續操作。週額度僅顯示；未知回執不會自動重送。"
+  "退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。": {
+    "en": "Quota Guard keeps running after you quit Relay. Stopping it leaves active tasks running. Weekly quota is shown for reference.",
+    "ja": "Relay を終了しても監視は続きます。監視を停止しても実行中のタスクは続きます。週間の利用枠は参考値です。",
+    "zh-Hans": "退出 Relay 后，守护仍会在后台运行。停止守护会保留正在执行的任务。周额度仅供参考。",
+    "zh-Hant": "退出 Relay 後，守護仍會在背景執行。停止守護不會中斷執行中的工作。週額度僅供參考。"
   },
   "开始守护": {
     "en": "Start guard",
@@ -1967,11 +1967,11 @@
     "zh-Hans": "桌面版 %@",
     "zh-Hant": "桌面版 %@"
   },
-  "桌面状态正在变化，中断请求未发送，稍后重新检查": {
-    "en": "Desktop state changed; interrupt not sent; checking again later",
-    "ja": "状態が変化しました。中断要求は送信せず、後で再確認します",
-    "zh-Hans": "桌面状态正在变化，中断请求未发送，稍后重新检查",
-    "zh-Hant": "桌面狀態正在變化，中斷請求未發送，稍後重新檢查"
+  "会话状态已变化，稍后会重新检查": {
+    "en": "The chat status changed. Relay will check again shortly.",
+    "ja": "チャットの状態が変わりました。まもなく再確認します。",
+    "zh-Hans": "会话状态已变化，稍后会重新检查",
+    "zh-Hant": "會話狀態已變更，稍後會重新檢查"
   },
   "桌面端已确认续跑，继续监控原聊天": {
     "en": "Continuation confirmed; monitoring the original chat",
@@ -2225,11 +2225,11 @@
     "zh-Hans": "登录进行中…",
     "zh-Hant": "登入進行中…"
   },
-  "监控已取消，不再中断或发送续跑消息": {
-    "en": "Monitoring cancelled; no further interrupts or continuation messages",
-    "ja": "監視を取り消しました。以後の中断や続行メッセージは送信しません",
-    "zh-Hans": "监控已取消，不再中断或发送续跑消息",
-    "zh-Hant": "監控已取消，不再中斷或發送續跑消息"
+  "已停止守护": {
+    "en": "Monitoring stopped",
+    "ja": "監視を停止しました",
+    "zh-Hans": "已停止守护",
+    "zh-Hant": "已停止守護"
   },
   "目标会话：%@": {
     "en": "Target session: %@",
@@ -2315,11 +2315,11 @@
     "zh-Hans": "等待期间终止原因改变，不再自动续跑",
     "zh-Hant": "等待期間終止原因改變，不再自動續跑"
   },
-  "等待期间聊天轮次或执行设置改变，请重新选择监控": {
-    "en": "Turn or execution settings changed while waiting; select monitoring again",
-    "ja": "待機中にターンまたは実行設定が変わりました。監視を選び直してください",
-    "zh-Hans": "等待期间聊天轮次或执行设置改变，请重新选择监控",
-    "zh-Hant": "等待期間聊天輪次或執行設置改變，請重新選擇監控"
+  "会话或设置已变化，请重新选择要守护的会话": {
+    "en": "The chat or its settings changed. Select the chat to monitor again.",
+    "ja": "チャットまたは設定が変わりました。監視するチャットを選び直してください。",
+    "zh-Hans": "会话或设置已变化，请重新选择要守护的会话",
+    "zh-Hant": "會話或設定已變更，請重新選擇要守護的會話"
   },
   "等待桌面端状态同步": {
     "en": "Waiting for desktop state synchronization",
@@ -2381,23 +2381,23 @@
     "zh-Hans": "继续",
     "zh-Hant": "繼續"
   },
-  "续跑前状态改变，消息未发送，请检查原聊天": {
-    "en": "State changed before continuation; message not sent",
-    "ja": "続行前に状態が変化しました。メッセージは送信していません",
-    "zh-Hans": "续跑前状态改变，消息未发送，请检查原聊天",
-    "zh-Hant": "續跑前狀態改變，消息未發送，請檢查原聊天"
+  "会话已变化，请检查原会话后再继续": {
+    "en": "The chat changed. Check it before resuming.",
+    "ja": "チャットに変更があります。再開する前に内容を確認してください。",
+    "zh-Hans": "会话已变化，请检查原会话后再继续",
+    "zh-Hant": "會話已變更，請檢查原會話後再繼續"
   },
-  "续跑后服务器再次拒绝额度，小时数据未能解释此限制；请检查原聊天，不会循环发送": {
-    "en": "Service rejected quota again after continuation; inspect the original chat; no repeated sends",
-    "ja": "続行後もサービスが利用枠を拒否しました。元のチャットを確認してください。繰り返し送信しません",
-    "zh-Hans": "续跑后服务器再次拒绝额度，小时数据未能解释此限制；请检查原聊天，不会循环发送",
-    "zh-Hant": "續跑後服務器再次拒絕額度，小時數據未能解釋此限制；請檢查原聊天，不會循環發送"
+  "额度仍然不足，请在 Codex 中查看使用限制": {
+    "en": "Quota is still unavailable. Check your usage limits in Codex.",
+    "ja": "利用枠がまだ足りません。Codex で利用制限を確認してください。",
+    "zh-Hans": "额度仍然不足，请在 Codex 中查看使用限制",
+    "zh-Hant": "額度仍然不足，請在 Codex 中查看使用限制"
   },
-  "续跑已确认，等待新轮次同步": {
-    "en": "Continuation confirmed; waiting for the new turn",
-    "ja": "続行を確認しました。新しいターンの同期を待っています",
-    "zh-Hans": "续跑已确认，等待新轮次同步",
-    "zh-Hant": "續跑已確認，等待新輪次同步"
+  "任务已恢复，正在更新会话": {
+    "en": "Task resumed. Updating the chat.",
+    "ja": "タスクを再開しました。チャットを更新しています。",
+    "zh-Hans": "任务已恢复，正在更新会话",
+    "zh-Hant": "工作已恢復，正在更新會話"
   },
   "续跑提示词": {
     "en": "Continuation prompt",
@@ -2405,11 +2405,11 @@
     "zh-Hans": "续跑提示词",
     "zh-Hant": "續跑提示詞"
   },
-  "续跑操作结果未确认，请检查原聊天；不会自动重发": {
-    "en": "Continuation result is unconfirmed; inspect the original chat; no automatic resend",
-    "ja": "続行結果が不明です。元のチャットを確認してください。自動再送しません",
-    "zh-Hans": "续跑操作结果未确认，请检查原聊天；不会自动重发",
-    "zh-Hant": "續跑操作結果未確認，請檢查原聊天；不會自動重發"
+  "请在 Codex 中确认任务是否已恢复": {
+    "en": "Check Codex to see if the task resumed.",
+    "ja": "Codex でタスクが再開したか確認してください。",
+    "zh-Hans": "请在 Codex 中确认任务是否已恢复",
+    "zh-Hant": "請在 Codex 中確認工作是否已恢復"
   },
   "续跑文字不能为空，不能包含空字符": {
     "en": "Continuation text must be nonempty and contain no NUL",
@@ -2429,11 +2429,11 @@
     "zh-Hans": "续跑目标聊天",
     "zh-Hant": "續跑目標聊天"
   },
-  "续跑确认与桌面端最新轮次不匹配，请检查原聊天": {
-    "en": "Continuation receipt differs from the latest desktop turn",
-    "ja": "続行の応答と最新のデスクトップターンが一致しません",
-    "zh-Hans": "续跑确认与桌面端最新轮次不匹配，请检查原聊天",
-    "zh-Hant": "續跑確認與桌面端最新輪次不匹配，請檢查原聊天"
+  "任务恢复后会话已变化，请在 Codex 中查看进度": {
+    "en": "The chat changed after the task resumed. Check its progress in Codex.",
+    "ja": "再開後にチャットが変わりました。Codex で進み具合を確認してください。",
+    "zh-Hans": "任务恢复后会话已变化，请在 Codex 中查看进度",
+    "zh-Hant": "工作恢復後會話已變更，請在 Codex 中查看進度"
   },
   "缓存": {
     "en": "Cached",
@@ -2591,11 +2591,11 @@
     "zh-Hans": "自定义名称会保存在账号仓库中，刷新和切换后仍会保留。",
     "zh-Hant": "自訂名稱會保存在帳號倉庫中，重新整理與切換後仍會保留。"
   },
-  "被监控轮次已正常结束，不再续跑": {
-    "en": "Monitored turn completed normally; no continuation",
-    "ja": "監視中のターンが正常に完了したため続行しません",
-    "zh-Hans": "被监控轮次已正常结束，不再续跑",
-    "zh-Hant": "被監控輪次已正常結束，不再續跑"
+  "本次执行已结束": {
+    "en": "This run has finished.",
+    "ja": "今回の実行は終了しました。",
+    "zh-Hans": "本次执行已结束",
+    "zh-Hant": "本次執行已結束"
   },
   "要求：0 ≤ 停止阈值 < 恢复阈值 ≤ 100": {
     "en": "Required: 0 ≤ pause threshold < recovery threshold ≤ 100",
@@ -2891,11 +2891,11 @@
     "zh-Hans": "轮次与运行状态尚未同步，暂不操作",
     "zh-Hant": "輪次與運行狀態尚未同步，暫不操作"
   },
-  "轮次由用户或其他来源停止，不会自动重启": {
-    "en": "Turn stopped by the user or another source; no automatic restart",
-    "ja": "ユーザーまたは別の操作で停止したため自動再開しません",
-    "zh-Hans": "轮次由用户或其他来源停止，不会自动重启",
-    "zh-Hant": "輪次由用戶或其他來源停止，不會自動重啓"
+  "任务已中断，守护已停止": {
+    "en": "The task was interrupted. Monitoring stopped.",
+    "ja": "タスクが中断されたため、監視を停止しました。",
+    "zh-Hans": "任务已中断，守护已停止",
+    "zh-Hant": "工作已中斷，守護已停止"
   },
   "输入": {
     "en": "Input",
@@ -2975,11 +2975,11 @@
     "zh-Hans": "进程控制 / 确认",
     "zh-Hant": "程序控制 / 確認"
   },
-  "连接暂不可用，等待 Codex 或网络恢复；不会发送消息": {
-    "en": "Connection unavailable; waiting for Codex or network recovery; no message sent",
-    "ja": "接続できません。Codex またはネットワークの回復を待ち、送信しません",
-    "zh-Hans": "连接暂不可用，等待 Codex 或网络恢复；不会发送消息",
-    "zh-Hant": "連接暫不可用，等待 Codex 或網絡恢復；不會發送消息"
+  "连接已断开，正在等待重新连接 Codex": {
+    "en": "Connection lost. Waiting to reconnect to Codex.",
+    "ja": "接続が切れました。Codex への再接続を待っています。",
+    "zh-Hans": "连接已断开，正在等待重新连接 Codex",
+    "zh-Hant": "連線已中斷，正在等待重新連線至 Codex"
   },
   "退出 Codex Relay": {
     "en": "Quit Codex Relay",
@@ -3251,11 +3251,11 @@
     "zh-Hans": "额度耗尽，等待账户额度恢复",
     "zh-Hant": "額度耗盡，等待賬戶額度恢復"
   },
-  "额度达到阈值，准备中断当前轮次": {
-    "en": "Quota reached threshold; preparing to interrupt this turn",
-    "ja": "残量がしきい値に達したため現在のターンを中断します",
-    "zh-Hans": "额度达到阈值，准备中断当前轮次",
-    "zh-Hant": "額度達到閾值，準備中斷當前輪次"
+  "剩余额度已降至暂停阈值，正在暂停任务": {
+    "en": "Remaining quota reached the pause threshold. Pausing the task.",
+    "ja": "残りの利用枠が設定値に達したため、タスクを一時停止しています。",
+    "zh-Hans": "剩余额度已降至暂停阈值，正在暂停任务",
+    "zh-Hant": "剩餘額度已降至暫停門檻，正在暫停工作"
   },
   "首缓存": {
     "en": "First cached",
@@ -3280,5 +3280,101 @@
     "ja": "最初の入力",
     "zh-Hans": "首输入",
     "zh-Hant": "首次輸入"
+  },
+  "SSH 连接已变化，请重新选择会话": {
+    "en": "The SSH connection changed. Select the chat again.",
+    "ja": "SSH 接続が変わりました。チャットを選び直してください。",
+    "zh-Hans": "SSH 连接已变化，请重新选择会话",
+    "zh-Hant": "SSH 連線已變更，請重新選擇會話"
+  },
+  "请在 Codex 中确认任务是否已暂停": {
+    "en": "Check Codex to see if the task paused.",
+    "ja": "Codex でタスクが一時停止したか確認してください。",
+    "zh-Hans": "请在 Codex 中确认任务是否已暂停",
+    "zh-Hant": "請在 Codex 中確認工作是否已暫停"
+  },
+  "无法读取任务设置，请在 Codex 中重新打开会话": {
+    "en": "Could not read task settings. Reopen the chat in Codex.",
+    "ja": "タスクの設定を読み取れません。Codex でチャットを開き直してください。",
+    "zh-Hans": "无法读取任务设置，请在 Codex 中重新打开会话",
+    "zh-Hant": "無法讀取工作設定，請在 Codex 中重新開啟會話"
+  },
+  "无法确认任务状态，请在 Codex 中重新打开会话": {
+    "en": "Could not check the task status. Reopen the chat in Codex.",
+    "ja": "タスクの状態を確認できません。Codex でチャットを開き直してください。",
+    "zh-Hans": "无法确认任务状态，请在 Codex 中重新打开会话",
+    "zh-Hant": "無法確認工作狀態，請在 Codex 中重新開啟會話"
+  },
+  "Codex 拒绝了操作，请检查原会话": {
+    "en": "Codex declined the action. Check the original chat.",
+    "ja": "Codex が操作を拒否しました。元のチャットを確認してください。",
+    "zh-Hans": "Codex 拒绝了操作，请检查原会话",
+    "zh-Hant": "Codex 拒絕了操作，請檢查原會話"
+  },
+  "无法读取 Codex 返回的结果，请检查原会话": {
+    "en": "Could not read the result from Codex. Check the original chat.",
+    "ja": "Codex から結果を読み取れません。元のチャットを確認してください。",
+    "zh-Hans": "无法读取 Codex 返回的结果，请检查原会话",
+    "zh-Hant": "無法讀取 Codex 傳回的結果，請檢查原會話"
+  },
+  "守护中": {
+    "en": "Monitoring",
+    "ja": "監視中",
+    "zh-Hans": "守护中",
+    "zh-Hant": "守護中"
+  },
+  "等待中": {
+    "en": "Waiting",
+    "ja": "待機中",
+    "zh-Hans": "等待中",
+    "zh-Hant": "等待中"
+  },
+  "正在暂停": {
+    "en": "Pausing",
+    "ja": "一時停止中",
+    "zh-Hans": "正在暂停",
+    "zh-Hant": "正在暫停"
+  },
+  "正在停止守护": {
+    "en": "Stopping monitoring",
+    "ja": "監視を停止中",
+    "zh-Hans": "正在停止守护",
+    "zh-Hant": "正在停止守護"
+  },
+  "守护已离线": {
+    "en": "Monitor offline",
+    "ja": "監視がオフラインです",
+    "zh-Hans": "守护已离线",
+    "zh-Hant": "守護已離線"
+  },
+  "已结束": {
+    "en": "Finished",
+    "ja": "終了",
+    "zh-Hans": "已结束",
+    "zh-Hant": "已結束"
+  },
+  "待确认": {
+    "en": "Needs confirmation",
+    "ja": "要確認",
+    "zh-Hans": "待确认",
+    "zh-Hant": "待確認"
+  },
+  "守护已停止，请在 Codex 中查看任务进度": {
+    "en": "Monitoring stopped. Check the task in Codex.",
+    "ja": "監視を停止しました。Codex でタスクの進み具合を確認してください。",
+    "zh-Hans": "守护已停止，请在 Codex 中查看任务进度",
+    "zh-Hant": "守護已停止，請在 Codex 中查看工作進度"
+  },
+  "无法获取任务进度，请检查网络和登录状态": {
+    "en": "Could not check task progress. Check your connection and make sure you are signed in.",
+    "ja": "タスクの進み具合を取得できません。ネットワークとログイン状態を確認してください。",
+    "zh-Hans": "无法获取任务进度，请检查网络和登录状态",
+    "zh-Hant": "無法取得工作進度，請檢查網路和登入狀態"
+  },
+  "暂时无法获取任务进度，稍后会重试": {
+    "en": "Could not check task progress. Relay will try again shortly.",
+    "ja": "タスクの進み具合を取得できません。まもなく再試行します。",
+    "zh-Hans": "暂时无法获取任务进度，稍后会重试",
+    "zh-Hant": "暫時無法取得工作進度，稍後會重試"
   }
 }

@@ -3,7 +3,7 @@ import time
 import uuid
 
 from .desktop import AppError, ConnectionUnavailable, CONTINUATION, NotDispatched
-from .remote import RemoteReadOnlyServer, connection_key
+from .remote import LocalReadOnlyServer, RemoteReadOnlyServer, connection_key
 
 
 class RemoteController(RemoteReadOnlyServer):
@@ -15,10 +15,11 @@ class RemoteController(RemoteReadOnlyServer):
         self.pending_request = False
         self.keep_alive = keep_alive
         self.subscribed = False
+        self.local = False
 
     def __enter__(self):
         if self.expected_key and connection_key(self.host) != self.expected_key:
-            raise AppError('SSH 主机连接设置已改变，请重新选择监控')
+            raise AppError('SSH 连接已变化，请重新选择会话')
         if self.process is not None:
             if self.process.poll() is None:
                 return self
@@ -73,9 +74,9 @@ class RemoteController(RemoteReadOnlyServer):
             if reply.get('id') != request_id or 'method' in reply:
                 continue
             if 'error' in reply:
-                raise AppError('远程 Codex 拒绝请求；不会自动重发，请检查原聊天')
+                raise AppError('Codex 拒绝了操作，请检查原会话')
             if 'result' not in reply:
-                raise AppError('远程 Codex 响应格式不兼容')
+                raise AppError('无法读取 Codex 返回的结果，请检查原会话')
             return reply['result']
 
     def snapshot(self, thread_id):
@@ -86,11 +87,11 @@ class RemoteController(RemoteReadOnlyServer):
         self.thread_id = str(uuid.UUID(thread_id))
         summary = self.query('thread/read', {'threadId': self.thread_id, 'includeTurns': False}).get('thread')
         if not isinstance(summary, dict) or summary.get('id') != self.thread_id:
-            raise AppError('SSH 返回了不匹配的聊天状态')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         execution_settings = None
         runtime_summary = summary.get('status')
         if not isinstance(runtime_summary, dict):
-            raise AppError('SSH 聊天缺少运行状态')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         runtime_before = runtime_summary.get('type')
         if self.keep_alive and runtime_before in ('active', 'idle', 'systemError'):
             # For a loaded thread, resume with no overrides attaches this client
@@ -100,11 +101,11 @@ class RemoteController(RemoteReadOnlyServer):
             loaded = self._request('thread/resume', {'threadId': self.thread_id, 'excludeTurns': True})
             loaded_thread = loaded.get('thread') if isinstance(loaded, dict) else None
             if not isinstance(loaded_thread, dict) or loaded_thread.get('id') != self.thread_id:
-                raise AppError('SSH 订阅没有返回匹配的原聊天执行设置')
+                raise AppError('无法读取任务设置，请在 Codex 中重新打开会话')
             if loaded_thread.get('sessionId') != summary.get('sessionId'):
-                raise ConnectionUnavailable('SSH 原聊天会话正在切换，等待重新核对')
+                raise ConnectionUnavailable('会话状态已变化，稍后会重新检查')
             if loaded.get('cwd') != loaded_thread.get('cwd') or loaded.get('model') != loaded_thread.get('model'):
-                raise ConnectionUnavailable('SSH 执行设置正在切换，等待重新核对')
+                raise ConnectionUnavailable('会话状态已变化，稍后会重新检查')
             self.subscribed = True
             execution_settings = {k: loaded.get(k) for k in ('approvalPolicy', 'approvalsReviewer', 'sandbox',
                 'activePermissionProfile', 'collaborationMode', 'runtimeWorkspaceRoots', 'disabledPluginIds',
@@ -114,11 +115,11 @@ class RemoteController(RemoteReadOnlyServer):
         if isinstance(turns, list) and not turns:
             raise AppError('这个聊天还没有轮次，请先在 Codex 中开始任务')
         if not isinstance(turns, list) or len(turns) != 1 or not isinstance(turns[0], dict):
-            raise AppError('SSH 聊天缺少可核验的最新轮次')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         goal_reply = self.query('thread/goal/get', {'threadId': self.thread_id})
         queue = self.query('thread/queue/list', {'threadId': self.thread_id, 'limit': 1})
         if not isinstance(goal_reply, dict) or 'goal' not in goal_reply or not isinstance(queue.get('data'), list):
-            raise AppError('SSH 聊天缺少目标或排队消息状态')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         # Runtime and persisted turn information are separate reads. A second
         # metadata/turn read prevents using a tail that changed during collection.
         again = self.query('thread/read', {'threadId': self.thread_id, 'includeTurns': False}).get('thread')
@@ -129,13 +130,13 @@ class RemoteController(RemoteReadOnlyServer):
         if (not isinstance(again, dict) or not isinstance(tail, list) or len(tail) != 1 or
                 any(summary.get(k) != again.get(k) for k in stable_keys) or
                 not isinstance(tail[0], dict) or turns[0].get('id') != tail[0].get('id')):
-            raise ConnectionUnavailable('SSH 聊天状态正在切换，等待下一次检查')
+            raise ConnectionUnavailable('会话状态已变化，稍后会重新检查')
         runtime = again.get('status')
         if not isinstance(runtime, dict):
-            raise AppError('SSH 聊天缺少实时运行状态')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         turn = tail[0]
         if not isinstance(turn.get('id'), str) or not turn['id']:
-            raise AppError('SSH 聊天缺少轮次 ID')
+            raise AppError('无法确认任务状态，请在 Codex 中重新打开会话')
         # Normalize only the fields used by the decision policy. No full history,
         # messages, credentials or explicit settings overrides are persisted.
         return {'id': self.thread_id, 'hostId': self.host['id'], 'ephemeral': again.get('ephemeral'),
@@ -148,7 +149,7 @@ class RemoteController(RemoteReadOnlyServer):
                 'latestThreadSettings': execution_settings,
                 'daybreakEnabled': again.get('daybreakEnabled'),
                 'remoteBinding': {k: again.get(k) for k in ('sessionId', 'environments', 'extra')},
-                'remoteConnectionKey': connection_key(self.host),
+                'remoteConnectionKey': None if self.local else connection_key(self.host),
                 'canAcceptDirectInput': again.get('canAcceptDirectInput'),
                 'turns': [{'turnId': turn['id'], 'status': turn.get('status'), 'error': turn.get('error'),
                            'params': {'rootTurnId': turn.get('rootTurnId')}}]}
@@ -159,22 +160,22 @@ class RemoteController(RemoteReadOnlyServer):
             if not self.buffer and not self.selector.select(0):
                 return
             self._observe(self._line(deadline))
-        raise NotDispatched('SSH 状态仍在变化，取消本次操作')
+        raise NotDispatched('会话状态已变化，稍后会重新检查')
 
     def _validate(self, thread_id, validate, dispatch_guard):
         try:
             state = self.snapshot(thread_id)
             if not validate(state):
-                raise NotDispatched('SSH 操作前任务状态已改变，请检查原聊天')
+                raise NotDispatched('会话状态已变化，稍后会重新检查')
             generation = self.generation
             self._drain()
             if self.generation != generation or self.pending_request:
-                raise NotDispatched('SSH 操作前收到新状态，请稍后重查')
+                raise NotDispatched('会话状态已变化，稍后会重新检查')
             if dispatch_guard is not None and not dispatch_guard():
                 raise NotDispatched('监控已取消，未发送操作')
             return state
         except (ConnectionUnavailable, TimeoutError, OSError) as exc:
-            raise NotDispatched('SSH 操作前连接不可用，未发送操作') from exc
+            raise NotDispatched('连接已断开，正在等待重新连接 Codex') from exc
         except AppError as exc:
             raise NotDispatched(str(exc)) from exc
 
@@ -186,7 +187,7 @@ class RemoteController(RemoteReadOnlyServer):
         self._validate(thread_id, validate, dispatch_guard)
         reply = self._request('turn/interrupt', {'threadId': thread_id, 'turnId': turn_id})
         if reply != {}:
-            raise AppError('SSH 中断响应格式不兼容，请检查原聊天')
+            raise AppError('请在 Codex 中确认任务是否已暂停')
         # {} acknowledges cancellation dispatch, not completion. Require the
         # same turn to reach interrupted before allowing recovery ownership.
         deadline = self.operation_deadline if self.operation_deadline is not None else self.deadline()
@@ -194,13 +195,13 @@ class RemoteController(RemoteReadOnlyServer):
             state = self.snapshot(thread_id)
             turn = state['turns'][0]
             if turn['turnId'] != turn_id:
-                raise AppError('SSH 中断后最新轮次改变，结果需人工核对')
+                raise AppError('请在 Codex 中确认任务是否已暂停')
             if turn['status'] == 'interrupted':
                 return turn_id
             if turn['status'] != 'inProgress':
-                raise AppError('SSH 本轮没有进入已中断状态，不能自动续跑')
+                raise AppError('请在 Codex 中确认任务是否已暂停')
             time.sleep(0.2)
-        raise AppError('SSH 中断终止状态尚未确认，请检查原聊天')
+        raise AppError('请在 Codex 中确认任务是否已暂停')
 
     def resume(self, thread_id, message_id, validate, dispatch_guard=None):
         with self.bounded(30):
@@ -220,5 +221,18 @@ class RemoteController(RemoteReadOnlyServer):
         result = self._request('turn/start', params)
         turn_id = result.get('turn', {}).get('id') if isinstance(result, dict) else None
         if not isinstance(turn_id, str) or not turn_id or turn_id == turn['turnId']:
-            raise AppError('SSH 续跑响应缺少新轮次确认，请检查原聊天')
+            raise AppError('请在 Codex 中确认任务是否已恢复')
         return turn_id
+
+
+class LocalController(RemoteController, LocalReadOnlyServer):
+    """Control a local loaded thread through the existing app-server daemon."""
+    def __init__(self, binary, home, timeout=15, keep_alive=False):
+        LocalReadOnlyServer.__init__(self, binary, home, timeout)
+        self.expected_key = None
+        self.thread_id = None
+        self.generation = 0
+        self.pending_request = False
+        self.keep_alive = keep_alive
+        self.subscribed = False
+        self.local = True
